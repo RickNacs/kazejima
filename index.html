@@ -33,7 +33,7 @@
     <svg class="balken" viewBox="0 0 420 50" preserveAspectRatio="none" aria-hidden="true"><path fill="#d92f17" d="M14 17Q210 39 406 17L400 34Q210 54 20 34Z"/><path fill="#1a1512" d="M0 0Q210 25 420 0L410 20Q210 43 10 20Z"/></svg>
     <h1 class="logo"><span class="sonne" aria-hidden="true"><span class="insel">風島</span></span><span><strong>Kazejima</strong><small>Die Windinsel</small></span></h1>
     <button id="goRace" class="schild rot"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 23H30v21H18V23H7z"/></svg><span><b>Rennen</b><small>Drei Strecken, fünf Gegner</small></span><i class="ja" lang="ja" aria-hidden="true">レース</i></button>
-    <button id="goFree" class="schild"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M42 6v24l-8-8-18 20-9-8 18-20-7-8z"/></svg><span><b>Freie Fahrt</b><small>Einfach los und die Insel erkunden</small></span><i class="ja" lang="ja" aria-hidden="true">ドライブ</i></button>
+    <button id="goFree" class="schild"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M42 6v24l-8-8-18 20-9-8 18-20-7-8z"/></svg><span><b>Freie Fahrt</b><small id="freiText">Einfach los und die Insel erkunden</small></span><i class="ja" lang="ja" aria-hidden="true">ドライブ</i></button>
     <button id="goShop" class="schild schwarz"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M44 13a12 12 0 0 1-16 11L14 38a5.6 5.6 0 0 1-8-8l14-14A12 12 0 0 1 35 4l-7 7 1 7 7 1z"/></svg><span><b>Werkstatt</b><small>Autos wechseln und tunen</small></span><i class="ja" lang="ja" aria-hidden="true">改造</i></button>
   </div>
   <div class="garage">
@@ -45,6 +45,7 @@
     <div class="werte" id="carStats"></div>
     <div class="lack"><div id="paints" class="farben" role="radiogroup" aria-label="Farbe"></div><div class="chips"><button id="stripe" class="chip" aria-pressed="false">Streifen</button><button id="neon" class="chip"><i></i>Neon</button></div></div>
     <div class="extra">
+      <div class="seg karten" id="karteWahl" role="radiogroup" aria-label="Karte"><button data-v="insel">Insel</button><button data-v="miami">Miami</button></div>
       <label class="kennzeichen" for="plate"><span lang="ja" aria-hidden="true">横浜 330</span><i lang="ja" aria-hidden="true">ぜ</i><input id="plate" maxlength="11" autocomplete="off" spellcheck="false" aria-label="Dein Kennzeichen"></label>
       <div class="seg" id="zeit" role="radiogroup" aria-label="Tageszeit"><button data-v="tag">Tag</button><button data-v="abend">Abend</button><button data-v="nacht">Nacht</button></div>
     </div>
@@ -121,6 +122,7 @@
         <button id="pShop" class="blau2">Auto wechseln und tunen</button>
         <button id="pReset" class="blau2">Auto zurücksetzen</button>
         <button id="pAuftrag" class="blau2" hidden>Auftrag abbrechen</button>
+        <div class="zeile"><span>Karte</span><div class="seg" id="pKarte" role="radiogroup" aria-label="Karte"><button data-v="insel">Insel</button><button data-v="miami">Miami</button></div></div>
         <div class="zeile"><span>Tageszeit</span><div class="seg" id="pZeit" role="radiogroup" aria-label="Tageszeit"><button data-v="tag">Tag</button><button data-v="abend">Abend</button><button data-v="nacht">Nacht</button></div></div>
         <div class="zeile"><span>Grafik</span><div class="seg" id="pGrafik" role="radiogroup" aria-label="Grafik"><button data-v="auto">Auto</button><button data-v="niedrig">Niedrig</button><button data-v="hoch">Hoch</button></div></div>
         <div class="zeile" id="zHilfe"><span>Fahrhilfe im Rennen</span><div class="seg" id="pHilfe" role="radiogroup" aria-label="Fahrhilfe im Rennen"><button data-v="an">An</button><button data-v="aus">Aus</button></div></div>
@@ -145,12 +147,14 @@
 <script>if (window.THREE) THREE.ColorManagement.legacyMode = false; else ladeFehler('Die 3D-Technik konnte nicht geladen werden. Bitte prüfe deine Internetverbindung.');</script>
 <script src="js/util.js"></script>
 <script src="js/neues.js"></script>
+<script src="js/karten.js"></script>
 <script src="js/world.js"></script>
 <script src="js/env.js"></script>
 <script src="js/city.js"></script>
 <script src="js/japan.js"></script>
 <script src="js/gipfel.js"></script>
 <script src="js/props.js"></script>
+<script src="js/miami.js"></script>
 <script src="js/tracks.js"></script>
 <script src="js/cars.js"></script>
 <script src="js/physics.js"></script>

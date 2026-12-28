@@ -22,7 +22,15 @@ const Tracks = (() => {
     for (let q = 2 * n - 1; q >= 0; q--) { const i = q % n, j = (i + 1) % n; v[i] = Math.min(v[i], Math.sqrt(v[j] * v[j] + 2 * brake * ds)); }
     return v;
   }
+  function miami() {
+    const R = World.road('track'), K = World.road('ring'), X = STADT.X, Z = STADT.Z, nodes = [[35, 25], [35, 22], [35, 19], [35, 16], [34, 16], [34, 18], [33, 18], [33, 21], [34, 21], [34, 23], [33, 23], [33, 27], [34, 27], [35, 27]].flatMap(([i, j], q, L) => { const [a, b] = L[(q + 1) % L.length], n = Math.abs(a - i) + Math.abs(b - j); return Array.from({ length: n }, (_, k) => [X(i + (a - i) / n * k), Z(j + (b - j) / n * k)]); }), c = roundedPath(nodes, 17, 3); c.y.fill(STADT.Y);
+    make({ id: 'mtrack', name: 'Palmenring', text: 'Rennstrecke rund um das Stadion', path: R, w: 14, laps: 3, start: Props.near(R, -430, -1114) });
+    make({ id: 'mring', name: 'Miami-Runde', text: 'Einmal um ganz Miami, über alle großen Brücken', path: K, w: 13, laps: 1, start: Props.near(K, 900, -200) });
+    make({ id: 'mcity', name: 'Ocean Drive', text: 'Am Strand entlang und durch South Beach', path: c, w: 15, laps: 3, margin: 2.6, start: Props.near(c, X(35), Z(21) + 30), nodes });
+    return list;
+  }
   function build() {
+    if (KARTE.miami) return miami();
     const R = World.road('track'), K = World.road('ring');
     const nodes = [[-68, 494], [4, 494], [76, 494], [148, 494], [220, 494], [220, 422], [220, 350], [148, 350], [148, 278], [148, 206], [76, 206], [4, 206], [-68, 206], [-68, 278], [-140, 278], [-140, 350], [-140, 422], [-68, 422]];
     const c = roundedPath(nodes, 17, 3); c.y.fill(7);

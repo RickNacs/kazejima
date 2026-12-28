@@ -1,7 +1,7 @@
 'use strict';
 /* Menschen in der Stadt: laufen auf den Gehwegen, gehen über Zebrastreifen, unterhalten sich und springen vor Autos zur Seite. Überfahren kann man niemanden. */
 const NPC = (() => {
-  const X = i => -140 + i * 72, BX = i => -104 + i * 72, BZ = j => 242 + j * 72, Y = 7, YS = 7.14, NX = 5, NZ = 4, BAHN = [24.7, 25.7];
+  const { BX, BZ, Y, YS, bloecke, hat } = STADT, MI = KARTE.miami, BAHN = [24.7, 25.7];
   const list = [], einzel = [], arten = [], wege = {}, ecken = []; let r = rng(77), rennen = false, da = false, huiT = 0;
   const HAUT = ['#f3cfa8', '#e8b98c', '#d49a6a', '#a86f45', '#74482c'], OBEN = ['#d92f17', '#1d2f5e', '#fbf4e4', '#ffcf5c', '#2f8f6a', '#e987a8', '#5b7fa8', '#26282c', '#e07a1f', '#7a5aa0'], UNTEN = ['#2b3550', '#26282c', '#6a5a48', '#8a93a0', '#3f5a86', '#c9bb9c'], HAAR = ['#17120f', '#17120f', '#2a1c14', '#5a3a22', '#8b5a2b', '#9a9a9a', '#d8a24a'];
 
@@ -9,11 +9,11 @@ const NPC = (() => {
   function figur(art) {
     const m = new Mesher(), T = [], kug = new THREE.SphereGeometry(1, 10, 8), W = [1, 1, 1];
     const teil = (t, s, fn) => { const a = m.p.length / 3; fn(); for (let i = a; i < m.p.length / 3; i++) T.push(t, s); };
-    const ball = (x, y, z, a, b, c, f = W) => m.add(kug, Mesher.mat(x, y, z, a, b, c, 0, 0, 0, 0), f), rock = art === 'frau', robe = art === 'kimono', kind = art === 'kind', schuh = col(robe ? '#8a5a35' : kind ? '#f3efe2' : '#1d1b1e');
+    const ball = (x, y, z, a, b, c, f = W) => m.add(kug, Mesher.mat(x, y, z, a, b, c, 0, 0, 0, 0), f), rock = art === 'frau', robe = art === 'kimono', kind = art === 'kind', sport = art === 'sport', schuh = col(robe ? '#8a5a35' : kind || sport ? '#f3efe2' : '#1d1b1e');
     for (const s of [-1, 1]) {
       const t = s < 0 ? 1 : 2, x = s * .095;
-      teil(t, rock || kind || robe ? 1 : 3, () => { m.cyl(.078, .066, .44, x, .44, 0, W, 8); m.cyl(.064, .05, .4, x, .06, 0, W, 8); }); teil(t, 0, () => { m.box(.105, .075, .25, x, 0, .035, schuh); });
-      if (kind) teil(t, 3, () => m.cyl(.1, .095, .3, x, .6, 0, W, 8));
+      teil(t, rock || kind || robe || sport ? 1 : 3, () => { m.cyl(.078, .066, .44, x, .44, 0, W, 8); m.cyl(.064, .05, .4, x, .06, 0, W, 8); }); teil(t, 0, () => { m.box(.105, .075, .25, x, 0, .035, schuh); });
+      if (kind || sport) teil(t, 3, () => m.cyl(.1, .095, .3, x, .6, 0, W, 8));
       teil(s < 0 ? 3 : 4, 2, () => { m.cyl(.06, robe ? .1 : .052, robe ? .4 : .32, s * .245, robe ? .98 : 1.06, 0, W, 8); ball(s * .235, 1.38, 0, .075, .07, .075); }); teil(s < 0 ? 3 : 4, art === 'mann' ? 2 : 1, () => m.cyl(.046, .038, .25, s * .245, .82, 0, W, 7)); teil(s < 0 ? 3 : 4, 1, () => ball(s * .245, .79, .01, .045, .06, .045));
     }
     if (robe) { teil(0, 2, () => { m.cyl(.175, .215, .82, 0, .16, 0, W, 12); m.cyl(.16, .175, .46, 0, .96, 0, W, 12); }); teil(0, 3, () => { m.cyl(.186, .186, .2, 0, .98, 0, W, 12); m.box(.24, .22, .09, 0, .98, -.2, W); }); }
@@ -23,6 +23,7 @@ const NPC = (() => {
     teil(0, 4, () => { ball(0, 1.655, -.028, .148, .13, .148); if (rock) { ball(0, 1.52, -.075, .135, .2, .085); } if (robe) ball(0, 1.8, -.06, .07, .065, .07); if (kind) for (const s of [-1, 1]) ball(s * .14, 1.6, -.03, .035, .075, .05); });
     if (kind) teil(0, 0, () => { m.box(.27, .33, .15, 0, 1.02, -.23, col('#c9261a')); m.box(.275, .15, .155, 0, 1.2, -.232, col('#a51d13')); });
     if (robe) teil(0, 0, () => { m.cyl(.012, .012, .24, 0, 1.79, -.06, col('#e8a317'), 6, 0, 0, Math.PI / 2 - .3); });
+    if (sport) teil(0, 0, () => { for (const s of [-1, 1]) m.box(.085, .055, .02, s * .052, 1.592, .133, col('#15171b')); m.box(.03, .012, .02, 0, 1.62, .138, col('#15171b')); m.cyl(.155, .162, .07, 0, 1.7, -.025, col('#fbf8ee'), 12); m.cyl(.26, .26, .015, 0, 1.695, -.025, col('#fbf8ee'), 14); });
     if (rock) teil(4, 0, () => m.box(.07, .17, .2, .3, .58, 0, col('#8b3a2a')));
     const g = m.build(); g.setAttribute('glied', new THREE.Float32BufferAttribute(T, 2)); return g;
   }
@@ -53,31 +54,33 @@ const NPC = (() => {
   function route(p) { // an der Ecke: weiter am Block entlang oder über den Zebrastreifen
     const { i, j, sx, sz } = p.e, W = [];
     W.push([{ i, j, sx: -sx, sz }, 0], [{ i, j, sx, sz: -sz }, 0]);
-    if (!rennen) { if (i + sx >= 0 && i + sx < NX) W.push([{ i: i + sx, j, sx: -sx, sz }, 1], [{ i: i + sx, j, sx: -sx, sz }, 1]); if (j + sz >= 0 && j + sz < NZ) W.push([{ i, j: j + sz, sx, sz: -sz }, 1], [{ i, j: j + sz, sx, sz: -sz }, 1]); }
+    if (!rennen) { if (hat(i + sx, j)) W.push([{ i: i + sx, j, sx: -sx, sz }, 1], [{ i: i + sx, j, sx: -sx, sz }, 1]); if (hat(i, j + sz)) W.push([{ i, j: j + sz, sx, sz: -sz }, 1], [{ i, j: j + sz, sx, sz: -sz }, 1]); }
     const gl = (a, b) => b && a.i === b.i && a.j === b.j && a.sx === b.sx && a.sz === b.sz, w = W.filter(q => !gl(q[0], p.vor)), [e, zebra] = w[r() * w.length | 0], L = BAHN[p.b];
     if (zebra) p.w = [[BX(i) + sx * L, BZ(j) + sz * L], [BX(e.i) + e.sx * L, BZ(e.j) + e.sz * L]];
     else { const s = e.sx !== sx ? (sz > 0 ? 0 : 1) : sx > 0 ? 2 : 3, P = weg(i, j, s, p.b); p.w = (e.sx !== sx ? sx : sz) > 0 ? P.slice().reverse() : P; }
     p.vor = p.e; p.e = e; p.k = 1; p.zebra = !!zebra; p.warte = zebra ? .3 + r() * .9 : 0;
   }
   function setzen(p, px, pz, min, max) { // irgendwo an einem Gehweg absetzen
+    const B = max < 1e8 ? bloecke.filter(b => Math.hypot(b.x - px, b.z - pz) < max + 40) : bloecke; if (!B.length) return;
     for (let v = 0; v < 40; v++) {
-      const i = r() * NX | 0, j = r() * NZ | 0; p.e = { i, j, sx: r() < .5 ? 1 : -1, sz: r() < .5 ? 1 : -1 }; p.vor = null; p.b = r() * 2 | 0; const alt = rennen; rennen = true; route(p); rennen = alt;
+      const { i, j } = B[r() * B.length | 0]; p.e = { i, j, sx: r() < .5 ? 1 : -1, sz: r() < .5 ? 1 : -1 }; p.vor = null; p.b = r() * 2 | 0; const alt = rennen; rennen = true; route(p); rennen = alt;
       p.k = 1 + (r() * (p.w.length - 2) | 0); const [x, z] = p.w[p.k], d = Math.hypot(x - px, z - pz); if ((d < min || d > max) && v < 39) continue; p.x = x; p.z = z; break;
     }
     Object.assign(p, { y: YS, vy: 0, h: 0, sx: 0, sz: 0, schreck: 0, ruhe: 0, wink: 0, amp: 0, yaw: r() * TAU, warte: 0 });
   }
+  const GB = MI ? bloecke.filter(b => (b.t === 'beach' && b.j > 13) || b.t === 'downtown') : bloecke;
   function gruppe(a, b) { // zwei Leute bleiben stehen und unterhalten sich, wo neben dem Weg Platz ist
     for (let v = 0; v < 60; v++) {
-      const i = r() * NX | 0, j = r() * NZ | 0, s = r() * 4 | 0, u = r() * 40 - 20, o = 22.6 + r() * 1.1, [x, z] = punkt(i, j, s, u, o); if (frei(x, z) < 1 || list.some(q => q.fest && Math.hypot(q.fx - x, q.fz - z) < 6)) continue;
+      const { i, j } = GB[r() * GB.length | 0], s = r() * 4 | 0, u = r() * 40 - 20, o = 22.6 + r() * 1.1, [x, z] = punkt(i, j, s, u, o); if (frei(x, z) < 1 || list.some(q => q.fest && Math.hypot(q.fx - x, q.fz - z) < 6)) continue;
       if ([0, 1].some(k => weg(i, j, s, k).some(q => Math.hypot(q[0] - x, q[1] - z) < 1.1))) continue;
       const w = r() * TAU, c = Math.cos(w) * .48, d = Math.sin(w) * .48; for (const [p, m] of [[a, 1], [b, -1]]) Object.assign(p, { fest: true, fx: x + c * m, fz: z + d * m, x: x + c * m, z: z + d * m, fyaw: Math.atan2(-c * m, -d * m), yaw: Math.atan2(-c * m, -d * m) }); return;
     }
   }
   function init(scene) {
-    ['mann', 'frau', 'kimono', 'kind'].forEach((k, ai) => {
+    ['mann', 'frau', MI ? 'sport' : 'kimono', 'kind'].forEach((k, ai) => {
       const n = [60, 58, 27, 25][ai], g = figur(k), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), tief = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); mat.onBeforeCompile = stoff; tief.onBeforeCompile = stoff; mat.customProgramCacheKey = tief.customProgramCacheKey = () => 'npc';
       const im = new THREE.InstancedMesh(g, mat, n), at = (nm, z) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * z), z); g.setAttribute(nm, a); return a; }; im.customDepthMaterial = tief; im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      const gang = at('gang', 4), F = [['cHaut', HAUT], ['cOben', k === 'kimono' ? ['#c2185b', '#1d2f5e', '#2f6f5e', '#6d3f8a', '#e987a8', '#b3541e'] : OBEN], ['cUnten', k === 'kimono' ? ['#ffcf5c', '#fbf4e4', '#d92f17'] : k === 'frau' ? [...UNTEN, '#d92f17', '#ffcf5c'] : UNTEN], ['cHaar', k === 'kind' ? HAAR.filter(h => h !== '#9a9a9a') : HAAR]].map(([nm, f]) => [at(nm, 3), f]);
+      const gang = at('gang', 4), F = [['cHaut', HAUT], ['cOben', k === 'kimono' ? ['#c2185b', '#1d2f5e', '#2f6f5e', '#6d3f8a', '#e987a8', '#b3541e'] : OBEN], ['cUnten', k === 'kimono' ? ['#ffcf5c', '#fbf4e4', '#d92f17'] : k === 'sport' ? ['#2f9ad0', '#ff7a5c', '#ffd23a', '#35b98a', '#f2f2ee'] : k === 'frau' ? [...UNTEN, '#d92f17', '#ffcf5c'] : UNTEN], ['cHaar', k === 'kind' ? HAAR.filter(h => h !== '#9a9a9a') : HAAR]].map(([nm, f]) => [at(nm, 3), f]);
       for (let i = 0; i < n; i++) { for (const [a, f] of F) a.setXYZ(i, ...col(f[r() * f.length | 0])); list.push({ art: ai, nr: i, gr: k === 'kind' ? .68 + r() * .1 : (k === 'mann' ? 1 : .94) + r() * .08, v: (k === 'kimono' ? .95 : k === 'kind' ? 1.45 : 1.2) + r() * .4, ph: r() * 6 }); }
       arten.push({ im, gang, n }); scene.add(im);
     });
@@ -88,7 +91,7 @@ const NPC = (() => {
   let bau; function extra(scene, k) {
     const g = figur(k), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), tief = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); mat.onBeforeCompile = tief.onBeforeCompile = bau.stoff; mat.customProgramCacheKey = tief.customProgramCacheKey = () => 'npc';
     const im = new THREE.InstancedMesh(g, mat, 1), gang = new THREE.InstancedBufferAttribute(new Float32Array(4), 4), F = bau.F(k); g.setAttribute('gang', gang); for (const n in F) g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(col(F[n][r() * F[n].length | 0])), 3)); im.customDepthMaterial = tief; im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.visible = false; scene.add(im);
-    const p = { A: { im, gang }, art: ['mann', 'frau', 'kimono', 'kind'].indexOf(k), nr: 0, gr: 1, v: 1.3, ph: r() * 6, fest: true, aus: true, x: 0, z: 0, fx: 0, fz: 0, y: Y, yaw: 0, fyaw: 0, h: 0, vy: 0, sx: 0, sz: 0, schreck: 0, ruhe: 0, wink: 0, amp: 0, warte: 0 }; einzel.push(p); return p;
+    const p = { A: { im, gang }, art: Math.max(0, ['mann', 'frau', 'kimono', 'kind'].indexOf(k)), nr: 0, gr: 1, v: 1.3, ph: r() * 6, fest: true, aus: true, x: 0, z: 0, fx: 0, fz: 0, y: Y, yaw: 0, fyaw: 0, h: 0, vy: 0, sx: 0, sz: 0, schreck: 0, ruhe: 0, wink: 0, amp: 0, warte: 0 }; einzel.push(p); return p;
   }
   /* zur Seite springen: weg von der Fahrlinie, aber nicht in eine Wand */
   function sprung(p, c, l, vx, vz, zeit) {
@@ -97,7 +100,7 @@ const NPC = (() => {
     if (c.player && huiT <= 0) { huiT = .5; Snd.play.hui(); }
   }
   function update(dt, cars, me, cam, imRennen, hupe) {
-    const nah = Math.hypot(Math.max(0, Math.abs(cam.x - 40) - 180), Math.max(0, Math.abs(cam.z - 350) - 144)); const an = nah < 230; if (an !== da) { da = an; for (const a of arten) a.im.visible = an; } for (const p of einzel) p.A.im.visible = !p.aus; const alle = (an ? list : []).concat(einzel.filter(p => !p.aus)); if (!alle.length) return;
+    const nah = Math.max(0, STADT.abstand(cam.x, cam.z) - 8); const an = nah < 230; if (an !== da) { da = an; for (const a of arten) a.im.visible = an; } for (const p of einzel) p.A.im.visible = !p.aus; const alle = (an ? list : []).concat(einzel.filter(p => !p.aus)); if (!alle.length) return;
     huiT -= dt; if (rennen !== imRennen) { rennen = imRennen; for (const p of list) if (!p.fest && p.zebra) setzen(p, me.x, me.z, 0, 1e9); }
     for (const p of alle) {
       const dm = Math.hypot(p.x - cam.x, p.z - cam.z); if (!p.fest && nah < 40 && dm > 150 && r() < dt) setzen(p, cam.x, cam.z, 95, 145);
@@ -124,8 +127,8 @@ const NPC = (() => {
       }
       if (hupe && p.h <= 0 && p.wink <= 0 && Math.hypot(p.x - me.x, p.z - me.z) < 16 && me.speed < 9) p.wink = 1.8 + r();
       if (p.wink > 0) { p.wink -= dt; if (!tempo) ziel = Math.atan2(me.x - p.x, me.z - p.z); }
-      const bx = Math.abs(((p.x - X(0)) % 72 + 72) % 72 - 36), bz = Math.abs(((p.z - 206) % 72 + 72) % 72 - 36), drin = p.x > X(0) && p.x < X(5) && p.z > 206 && p.z < 494 && bx < 28 && bz < 28; p.y = p.boden ? World.ground(p.x, p.z).by : damp(p.y, drin ? YS : Y, 14, dt);
-      if (p.h <= 0) p.yaw += angDiff(ziel, p.yaw) * (1 - Math.exp(-9 * dt)); p.amp = damp(p.amp, p.h > 0 ? .7 : tempo ? (p.art === 2 ? .24 : .52) : 0, 10, dt); p.ph += dt * (tempo ? tempo * 4.6 / p.gr : 2.2);
+      const bx = Math.abs(((p.x - STADT.X0) % 72 + 72) % 72 - 36), bz = Math.abs(((p.z - STADT.Z0) % 72 + 72) % 72 - 36), drin = bx < 28 && bz < 28 && hat(Math.floor((p.x - STADT.X0) / 72), Math.floor((p.z - STADT.Z0) / 72)); p.y = p.boden ? World.ground(p.x, p.z).by : damp(p.y, drin ? YS : Y, 14, dt);
+      if (p.h <= 0) p.yaw += angDiff(ziel, p.yaw) * (1 - Math.exp(-9 * dt)); p.amp = damp(p.amp, p.h > 0 ? .7 : tempo ? (p.art === 2 && !MI ? .24 : .52) : 0, 10, dt); p.ph += dt * (tempo ? tempo * 4.6 / p.gr : 2.2);
       zeichne(p);
     }
     for (const a of arten.concat(einzel.map(p => p.A))) { a.im.instanceMatrix.needsUpdate = true; a.gang.needsUpdate = true; }

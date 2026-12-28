@@ -9,7 +9,7 @@ Mesher.prototype.rod = function (a, b, r, c, seg = 5) {
 };
 
 const World = (() => {
-  const N = 361, CELL = 5, HALF = 900;
+  const CELL = 5, HALF = KARTE.miami ? MIAMI.HALF : 900, N = 2 * HALF / CELL + 1, SN = HALF / 5; // SN = Zahl der 10-m-Felder je Seite
   const H = new Float32Array(N * N);            // Höhe
   const PR = new Float32Array(N * N);           // geschützt (hier liegt schon etwas Gebautes)
   const RD = new Float32Array(N * N).fill(200); // Abstand zur nächsten Straße
@@ -18,8 +18,8 @@ const World = (() => {
   const BAY = .62, MTN = { x: -250, z: -330, h: 108, s: 92 };
 
   /* ebene Flächen: Stadt, Flugplatz, Bolzplatz ... */
-  const AREAS = [
-    { id: 'city', x: 40, z: 350, hw: 188, hd: 152, h: 7, m: 46, surf: 1 },
+  const AREAS = KARTE.miami ? MIAMI.AREAS : [
+    { id: 'city', x: 40, z: 350, hw: 188, hd: 152, h: 7, m: 46, surf: 1, gitter: STADT.teile[0] },
     { id: 'runway', x: -420, z: 110, hw: 20, hd: 250, h: 6, m: 40, surf: 1 },
     { id: 'apron', x: -362, z: 140, hw: 40, hd: 100, h: 6, m: 36, surf: 1 },
     { id: 'paddock', x: 300, z: 134, hw: 110, hd: 20, h: 8, m: 30, surf: 1 },
@@ -30,13 +30,14 @@ const World = (() => {
   ];
   const area = id => AREAS.find(a => a.id === id);
 
-  const roads = [], ramps = [], SEG = new Array(180 * 180);
+  const roads = [], ramps = [], SEG = new Array(SN * SN);
 
   function coastR(a) {
     let d = angDiff(a, BAY);
     return 740 + 34 * Math.sin(3 * a + .5) + 22 * Math.sin(5 * a + 2.1) + 10 * Math.sin(9 * a + .7) - 330 * Math.exp(-(d * d) / (.105 * .105));
   }
   function baseH(x, z) {
+    if (KARTE.miami) return MIAMI.baseH(x, z);
     const inl = coastR(Math.atan2(z, x)) - Math.hypot(x, z) + noise2(x * .018, z * .018) * 10;
     if (inl < 0) return Math.max(-14, inl * .13);
     let h = 3 * Math.min(1, inl / 48);
@@ -80,8 +81,8 @@ const World = (() => {
   /* ---------- Straßen ---------- */
   function roadAt(x, z, out) {
     const ci = Math.floor((x + HALF) / 10), cj = Math.floor((z + HALF) / 10);
-    if (ci < 0 || cj < 0 || ci > 179 || cj > 179) return null;
-    const L = SEG[cj * 180 + ci]; if (!L) return null;
+    if (ci < 0 || cj < 0 || ci >= SN || cj >= SN) return null;
+    const L = SEG[cj * SN + ci]; if (!L) return null;
     let best = 1e9; const o = out || RQ; o.r = null;
     for (let k = 0; k < L.length; k += 2) {
       const r = roads[L[k]], i = L[k + 1], j = (i + 1) % r.n, ax = r.x[i], az = r.z[i], dx = r.x[j] - ax, dz = r.z[j] - az;
@@ -94,16 +95,18 @@ const World = (() => {
   const RQ = { r: null, i: 0, t: 0, e: 0, y: 0, lat: 0 };
 
   function addRoad(o) {
-    const r = Object.assign(resample(o.pts, o.closed, 3), { name: o.name, w: o.w, kind: o.kind, prio: o.prio || 0, b0: 0, b1: -1 });
+    const r = Object.assign(resample(o.pts, o.closed, 3), { name: o.name, w: o.w, kind: o.kind, prio: o.prio || 0, b0: 0, b1: -1, br: [] });
     const n = r.n, base = new Float32Array(n), pin = new Uint8Array(n), at = i => o.closed ? (i + n) % n : clamp(i, 0, n - 1);
     for (let i = 0; i < n; i++) {
-      const x = r.x[i], z = r.z[i], a = AREAS.find(A => areaDist(A, x, z) < 1), q = roadAt(x, z);
+      const x = r.x[i], z = r.z[i], a = o.viadukt && z > o.viadukt[0] && z < o.viadukt[1] ? null : AREAS.find(A => areaDist(A, x, z) < 1), q = roadAt(x, z);
       if (q && q.e < 1) { base[i] = q.y; pin[i] = 1; } else if (a) { base[i] = a.h; pin[i] = 1; } else base[i] = Math.max(3.6, terrainY(x, z));
     }
-    if (o.bridge) {
+    if (o.deck) abschnitte(r, o, base, pin);
+    else if (o.bridge) {
       let i0 = -1, i1 = -1; for (let i = 0; i < n; i++) if (terrainY(r.x[i], r.z[i]) < 1.2) { if (i0 < 0) i0 = i; i1 = i; }
       r.b0 = i0 - 5; r.b1 = i1 + 5; const c = (r.b0 + r.b1) / 2, hw = (r.b1 - r.b0) / 2 + 28;
       for (let i = Math.ceil(c - hw); i <= c + hw; i++) { const q = at(i); base[q] = Math.max(base[q], 3.6 + 9.5 * (.5 + .5 * Math.cos(Math.PI * (i - c) / hw))); }
+      r.br.push([r.b0, r.b1]);
     }
     r.y.set(base); const y = r.y, lam = o.lam || .005;
     for (let it = 0; it < 600; it++) for (let i = 0; i < n; i++) if (!pin[i]) y[i] = (y[at(i - 1)] + y[at(i + 1)]) * .5 * (1 - lam) + base[i] * lam;
@@ -112,15 +115,24 @@ const World = (() => {
     for (let i = 0; i < (o.closed ? n : n - 1); i++) {
       const j = (i + 1) % n, x0 = Math.min(r.x[i], r.x[j]) - m, x1 = Math.max(r.x[i], r.x[j]) + m, z0 = Math.min(r.z[i], r.z[j]) - m, z1 = Math.max(r.z[i], r.z[j]) + m;
       for (let a = Math.floor((x0 + HALF) / 10); a <= Math.floor((x1 + HALF) / 10); a++) for (let b = Math.floor((z0 + HALF) / 10); b <= Math.floor((z1 + HALF) / 10); b++)
-        (SEG[b * 180 + a] || (SEG[b * 180 + a] = [])).push(ri, i);
+        (SEG[b * SN + a] || (SEG[b * SN + a] = [])).push(ri, i);
     }
     return r;
   }
+  /* Miami: beliebig viele Brücken je Straße. deck = Höhe der Fahrbahn, rampe = Länge der Auffahrt in Punkten, buckel = zusätzliche Höhe in der Mitte langer Brücken */
+  function abschnitte(r, o, base, pin) {
+    const n = r.n, at = i => r.closed ? (i + n) % n : clamp(i, 0, n - 1), R = o.rampe || 24, L = r.br; let a = -1;
+    if (o.viadukt) { let i0 = -1, i1 = 0; for (let i = 0; i < n; i++) if (r.z[i] > o.viadukt[0] && r.z[i] < o.viadukt[1]) { if (i0 < 0) i0 = i; i1 = i; } L.push([i0, i1]); }
+    else for (let i = 0; i <= n; i++) { const w = i < n && terrainY(r.x[i], r.z[i]) < 1.2; if (w && a < 0) a = i; if (!w && a >= 0) { const l = L[L.length - 1]; if (l && a - 5 - l[1] < 12) l[1] = i + 4; else L.push([a - 5, i + 4]); a = -1; } }
+    for (const [p, q] of L) { const c = (p + q) / 2, h = (q - p) / 2; for (let i = p - R; i <= q + R; i++) { const k = at(i), t = smooth(0, 1, 1 - Math.max(0, Math.abs(i - c) - h) / R), y = o.deck + (o.buckel && h > 50 ? o.buckel * Math.pow(Math.cos(clamp((i - c) / h, -1, 1) * Math.PI / 2), 2) : 0); if (pin[k] && !(i > p && i < q)) continue; base[k] = Math.max(base[k], lerp(base[k], y, t)); } }
+    if (L.length) [r.b0, r.b1] = L[0];
+  }
+  const aufBruecke = (r, i, m = 0) => { for (const b of r.br) if (i >= b[0] + m && i <= b[1] - m) return b; return null; };
   /* Gelände an die Straße anpassen: Dämme und Einschnitte */
   function carve(r, verge, blend) {
     const R = r.w / 2 + verge + blend, D = new Float32Array(N * N).fill(1e9), Y = new Float32Array(N * N), n = r.n;
     for (let i = 0; i < (r.closed ? n : n - 1); i++) {
-      if (i >= r.b0 + 3 && i <= r.b1 - 3) continue;
+      if (aufBruecke(r, i, 3)) continue;
       const j = (i + 1) % n, ax = r.x[i], az = r.z[i], dx = r.x[j] - ax, dz = r.z[j] - az, l2 = dx * dx + dz * dz;
       const i0 = Math.max(0, Math.ceil((Math.min(ax, r.x[j]) - R + HALF) / CELL)), i1 = Math.min(N - 1, Math.floor((Math.max(ax, r.x[j]) + R + HALF) / CELL));
       const j0 = Math.max(0, Math.ceil((Math.min(az, r.z[j]) - R + HALF) / CELL)), j1 = Math.min(N - 1, Math.floor((Math.max(az, r.z[j]) + R + HALF) / CELL));
@@ -145,7 +157,7 @@ const World = (() => {
   };
   const ringPts = () => { const p = []; for (let i = 0; i < 30; i++) { const a = Math.PI / 2 + i / 30 * TAU, r = 628 + 20 * Math.sin(2 * a + 1) + 12 * Math.sin(5 * a + .4); p.push([Math.cos(a) * r, Math.sin(a) * r]); } return p; };
 
-  function makeRoads() {
+  function inselStrassen() {
     addRoad({ name: 'track', w: 14, kind: 'track', prio: 3, closed: true, lam: .003, blend: 28, pts: [[180, 70], [300, 78], [430, 72], [512, 42], [540, -30], [505, -98], [484, -160], [508, -222], [478, -290], [415, -326], [345, -318], [300, -268], [322, -208], [385, -165], [395, -98], [338, -48], [260, -62], [222, -130], [160, -152], [108, -96], [110, 8]] });
     addRoad({ name: 'ring', w: 13, kind: 'road', prio: 3, closed: true, bridge: true, lam: .003, pts: ringPts() });
     addRoad({ name: 'north', w: 11, kind: 'road', prio: 2, pts: [[4, 204], [0, 150], [16, 70], [40, -20], [24, -110], [0, -180], [10, -260], [52, -360], [54, -460], [36, -540], [28.6, -600]] });
@@ -157,13 +169,16 @@ const World = (() => {
     addRoad({ name: 'boxen2', w: 10, kind: 'plain', prio: 1, pts: [[215, 118], [214, 98], [214, 76]] });
     addRoad({ name: 'hafen', w: 10, kind: 'road', prio: 1, pts: [[224, 350], [285, 350], [345, 378], [400, 418], [437, 450]] });
     addRoad({ name: 'rummel', w: 9, kind: 'plain', prio: 1, pts: [[77, 545], [40, 547], [-12, 547]] });
+  }
+  function makeRoads() {
+    if (KARTE.miami) for (const o of MIAMI.strassen) addRoad(o); else inselStrassen();
     // unter festen Flächen das Gelände etwas absenken, damit nichts durchscheint
     for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) for (const a of AREAS) if (a.surf && areaDist(a, i * CELL - HALF, j * CELL - HALF) < -1) H[k] = a.h - .3;
     rampenplaetze(); einmuendungen(); freilegen();
   }
   /* ---------- Holzrampen am Hang: [x, z, Richtung, Länge, Höhe] ----------
      Unter jeder wird der Boden eingeebnet, sonst ragt die Wiese durch die Bretter. y = Höhe des Platzes */
-  const HOLZ = [[-150, 655, -1.7, 11, 2.2], [-40, 0, 2.6, 12, 2.6], [-90, -430, 2.2, 12, 2.4], [610, -250, .4, 11, 2.2], [330, -430, -1.9, 12, 2.6], [-560, -250, 2.9, 11, 2.2], [110, 152, -1.2, 10, 2]].map(([x, z, yaw, l, h]) => ({ x, z, yaw, l, h, w: 7, y: 0 }));
+  const HOLZ = (KARTE.miami ? MIAMI.HOLZ : [[-150, 655, -1.7, 11, 2.2], [-40, 0, 2.6, 12, 2.6], [-90, -430, 2.2, 12, 2.4], [610, -250, .4, 11, 2.2], [330, -430, -1.9, 12, 2.6], [-560, -250, 2.9, 11, 2.2], [110, 152, -1.2, 10, 2]]).map(([x, z, yaw, l, h]) => ({ x, z, yaw, l, h, w: 7, y: 0 }));
   function rampenplaetze() {
     for (const r of HOLZ) {
       const s = Math.sin(r.yaw), c = Math.cos(r.yaw); let n = 0; r.y = 0;
@@ -256,15 +271,15 @@ const World = (() => {
   /* y, s = oberste Fläche; st = Bauwerk (Rampe, Steg, Brücke), dem sie gehört; by, bs = Boden ohne Bauwerk */
   const Q = { y: 0, s: 1, ramp: null, st: null, by: 0, bs: 1, stufe: .3 };
   function ground(x, z) {
-    let y = terrainY(x, z), s = y < 3.1 ? SAND : GRASS; Q.ramp = Q.st = null;
+    let y = terrainY(x, z), s = (KARTE.miami ? MIAMI.sand(x, z, y) : y < 3.1) ? SAND : GRASS; Q.ramp = Q.st = null;
     for (let k = 0; k < AREAS.length; k++) {
       const a = AREAS[k]; if (!a.surf || x < a.x - a.hw || x > a.x + a.hw || z < a.z - a.hd || z > a.z + a.hd) continue;
       y = a.h; s = ASPHALT;
-      if (k === 0) { const u = (x + 148) % 72, v = (z - 198) % 72; if (u > 16 && v > 16) y += .14 * Math.min(1, Math.min(u - 16, 72 - u, v - 16, 72 - v) / .35); }
+      if (a.gitter) { const u = (x - STADT.X0 + 8) % 72, v = (z - STADT.Z0 + 8) % 72; if (u > 16 && v > 16) y += .14 * Math.min(1, Math.min(u - 16, 72 - u, v - 16, 72 - v) / .35); }
       break;
     }
-    const q = roadAt(x, z);
-    if (q && q.e < .9 && q.i >= q.r.b0 + 3 && q.i <= q.r.b1 - 3) { Q.by = y; Q.bs = s; Q.st = q.r; Q.stufe = q.e < 0 && (q.i < q.r.b0 + 7 || q.i > q.r.b1 - 7) ? 2 : .3; y = q.y; s = ASPHALT; } // Brücke: bis zum Geländer eben, darunter liegt der Strand oder das Meer
+    const q = roadAt(x, z), br = q && q.e < .9 && aufBruecke(q.r, q.i, 3);
+    if (br) { Q.by = y; Q.bs = s; Q.st = q.r; Q.stufe = q.e < 0 && (q.i < br[0] + 7 || q.i > br[1] - 7) ? 2 : .3; y = q.y; s = ASPHALT; } // Brücke: bis zum Geländer eben, darunter liegt der Strand oder das Meer
     else if (q && q.e < .9) { y = q.e < 0 ? q.y : lerp(q.y, y, q.e / .9); if (q.e < .3) s = ASPHALT; }
     if (!Q.st && !(q && q.e < 0)) { const h = trichter(x, z, y); if (h !== null) { y = h; s = ASPHALT; } }
     for (let k = 0; k < ramps.length; k++) {
@@ -277,11 +292,7 @@ const World = (() => {
 
   /* Nächste Straßenstelle, zum Zurücksetzen */
   function nearestRoad(x, z, yaw) {
-    const c = AREAS[0];
-    if (areaDist(c, x, z) < 4) {
-      const i = clamp(Math.round((x + 140) / 72), 0, 5) * 72 - 140, j = clamp(Math.round((z - 206) / 72), 0, 4) * 72 + 206;
-      return Math.abs(x - i) < Math.abs(z - j) ? { x: i, z: clamp(z, 206, 494), y: c.h, yaw: Math.cos(yaw) > 0 ? 0 : Math.PI } : { x: clamp(x, -140, 220), z: j, y: c.h, yaw: Math.sin(yaw) > 0 ? Math.PI / 2 : -Math.PI / 2 };
-    }
+    const c = AREAS.find(a => a.gitter && areaDist(a, x, z) < 4); if (c) return STADT.linie(c.gitter, x, z, yaw);
     let b = 1e12, R = null, I = 0;
     for (const r of roads) for (let i = 0; i < r.n; i++) { const d = (r.x[i] - x) ** 2 + (r.z[i] - z) ** 2; if (d < b) { b = d; R = r; I = i; } }
     let y = Math.atan2(R.tx[I], R.tz[I]); if (Math.cos(y - yaw) < 0) y += Math.PI;
@@ -308,10 +319,11 @@ const World = (() => {
       if (RD[k] < 3) c = mixCol(c, gv, .55 * (1 - smooth(0, 3, RD[k])));
       if (y < 4) c = mixCol(cs, c, smooth(2.7, 3.7, y + n2 * .5 + (PR[k] > .5 ? 1.2 : 0)));
       if (y < .7) c = mixCol(cw, c, smooth(-.1, .7, y));
+      if (KARTE.miami) c = MIAMI.farbe(x, z, y, n1, n2, RD[k], PR[k]);
       C.set(mulCol(c, .94 + n2 * .1), k * 3);
     }
-    const S = 36;
-    for (let cj = 0; cj < 10; cj++) for (let ci = 0; ci < 10; ci++) {
+    const S = KARTE.miami ? 39 : 36, T = (N - 1) / S;
+    for (let cj = 0; cj < T; cj++) for (let ci = 0; ci < T; ci++) {
       const ix = []; let top = -99;
       for (let b = 0; b < S; b++) for (let a = 0; a < S; a++) {
         const k = (cj * S + b) * N + ci * S + a, q = Math.max(H[k], H[k + 1], H[k + N], H[k + N + 1]); if (q < -2.5) continue; top = Math.max(top, q);
@@ -414,17 +426,19 @@ const World = (() => {
 
   /* Karte der Insel als Bild (2 m je Bildpunkt) */
   function mapCanvas() {
-    const c = document.createElement('canvas'), tmp = document.createElement('canvas'); c.width = c.height = 900; tmp.width = tmp.height = N;
+    const c = document.createElement('canvas'), tmp = document.createElement('canvas'); c.width = c.height = HALF; tmp.width = tmp.height = N;
     const t = tmp.getContext('2d'), d = t.createImageData(N, N);
     for (let k = 0; k < N * N; k++) {
-      const y = H[k], sh = k % N ? clamp((H[k] - H[k - 1]) * 9, -26, 26) : 0; let q = y < 0 ? [58 + y * 1.6, 156 + y * 3, 184 + y * 2] : y < 3 ? [235, 216, 165] : y > 62 ? [176, 168, 156] : [142 - y * .35, 186 - y * .3, 96 - y * .1];
+      const y = H[k], sh = k % N ? clamp((H[k] - H[k - 1]) * 9, -26, 26) : 0; let q = KARTE.miami && y > 0 && y < 4 && (i => i < -1040)(k % N * CELL - HALF) ? [128 - y * 6, 142, 84] : y < 0 ? [58 + y * 1.6, 156 + y * 3, 184 + y * 2] : y < 3 ? [235, 216, 165] : y > 62 ? [176, 168, 156] : [142 - y * .35, 186 - y * .3, 96 - y * .1];
       d.data.set([q[0] - sh, q[1] - sh, q[2] - sh, 255], k * 4);
     }
-    t.putImageData(d, 0, 0); const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(tmp, 0, 0, 900, 900);
+    t.putImageData(d, 0, 0); const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(tmp, 0, 0, HALF, HALF);
     const X = v => (v + HALF) / 2;
     const rect = (a, f) => { g.fillStyle = f; g.fillRect(X(a.x - a.hw), X(a.z - a.hd), a.hw, a.hd); };
+    if (KARTE.miami) { for (const a of AREAS) if (a.f) rect(a, a.f); g.fillStyle = '#c9c3b4'; for (const b of STADT.bloecke) g.fillRect(X(b.x - 28), X(b.z - 28), 28, 28); } else {
     rect(area('city'), '#f4f2ea'); g.fillStyle = '#c9c3b4'; for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) g.fillRect(X(-132 + i * 72), X(214 + j * 72), 28, 28);
     rect(area('runway'), '#8d9095'); rect(area('apron'), '#a5a7aa'); rect(area('paddock'), '#c9c9c6'); rect(area('fair'), '#e2d2b4'); g.fillStyle = '#5ea846'; g.fillRect(X(-285), X(213), 50, 32);
+    }
     g.lineJoin = g.lineCap = 'round';
     for (const pass of [0, 1]) for (const r of [...roads].reverse()) {
       g.beginPath(); for (let i = 0; i < r.n; i += 2) g[i ? 'lineTo' : 'moveTo'](X(r.x[i]), X(r.z[i])); if (r.closed) g.closePath();
@@ -433,5 +447,5 @@ const World = (() => {
     return c;
   }
 
-  return { N, CELL, HALF, H, PR, RD, AREAS, MTN, BAY, ASPHALT, GRASS, SAND, WOOD, area, areaDist, coastR, roads, road, ramps, HOLZ, addRamp, makeTerrain, makeRoads, terrainY, ground, roadAt, roadDist, nearestRoad, terrainMesh, roadMeshes, muendungen, trichter, amTrichter, ribbon, mapCanvas };
+  return { N, CELL, HALF, H, PR, RD, AREAS, MTN, BAY, ASPHALT, GRASS, SAND, WOOD, area, areaDist, coastR, roads, road, ramps, HOLZ, addRamp, makeTerrain, makeRoads, terrainY, ground, roadAt, roadDist, aufBruecke, nearestRoad, terrainMesh, roadMeshes, muendungen, trichter, amTrichter, ribbon, mapCanvas };
 })();

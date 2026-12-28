@@ -7,7 +7,7 @@ const Hud = (() => {
   const F = 'px "Barlow Semi Condensed",sans-serif', WASSER = '#24729c';
   const km = v => Math.round(Math.abs(v) * 3.6), num = v => Math.round(v).toLocaleString('de-DE');
   const zeit = s => { if (!s || !isFinite(s)) return '–'; const c = Math.round(s * 100), r = c % 6000; return Math.floor(c / 6000) + ':' + String(Math.floor(r / 100)).padStart(2, '0') + ',' + String(r % 100).padStart(2, '0'); };
-  let map, mini, mg, tac, tg, dial; const line = {};
+  const HALF = World.HALF; let map, mini, mg, tac, tg, dial; const line = {};
 
   function init() {
     map = World.mapCanvas(); mini = $('mini'); mg = mini.getContext('2d'); tac = $('tacho'); tg = tac.getContext('2d');
@@ -24,8 +24,8 @@ const Hud = (() => {
   function drawMini(me, others, track, stars) {
     const s = mini.width, r = s / 2, q = s / 190, z = q * .62 * lerp(1, .68, clamp(me.speed / 65, 0, 1)), R = r * 1.55 / z, phi = me.yaw - Math.PI, g = mg;
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = WASSER; g.fillRect(0, 0, s, s); g.translate(r, r * 1.2); g.rotate(phi); g.scale(z, z); g.translate(-me.x, -me.z);
-    const x0 = Math.max(-900, me.x - R), z0 = Math.max(-900, me.z - R), x1 = Math.min(900, me.x + R), z1 = Math.min(900, me.z + R);
-    if (x1 > x0 && z1 > z0) g.drawImage(map, (x0 + 900) / 2, (z0 + 900) / 2, (x1 - x0) / 2, (z1 - z0) / 2, x0, z0, x1 - x0, z1 - z0);
+    const x0 = Math.max(-HALF, me.x - R), z0 = Math.max(-HALF, me.z - R), x1 = Math.min(HALF, me.x + R), z1 = Math.min(HALF, me.z + R);
+    if (x1 > x0 && z1 > z0) g.drawImage(map, (x0 + HALF) / 2, (z0 + HALF) / 2, (x1 - x0) / 2, (z1 - z0) / 2, x0, z0, x1 - x0, z1 - z0);
     if (track) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 17; g.stroke(line[track.id]); g.strokeStyle = '#1d2f5e'; g.lineWidth = 11; g.stroke(line[track.id]); }
     const A = track ? null : auftrag, auf = track ? [] : Auftrag.punkte();
     if (A && A.weg.length > 1) { g.beginPath(); A.weg.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#0f3d22'; g.lineWidth = 8.5 * q / z; g.stroke(); g.strokeStyle = '#3fdc7c'; g.lineWidth = 5 * q / z; g.stroke(); }
@@ -60,11 +60,11 @@ const Hud = (() => {
 
   /* Übersichtskarte in der Pause */
   function drawMap(cv, me, track, stars) {
-    const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(map, 0, 0); g.setTransform(.5, 0, 0, .5, 450, 450);
-    if (track) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 34; g.stroke(line[track.id]); g.strokeStyle = '#1d2f5e'; g.lineWidth = 22; g.stroke(line[track.id]); }
-    if (stars) for (const o of stars) if (o.got) dot(g, o.x, o.z, 12, '#ffcf1a', '#151618', 5);
-    if (!track) { if (auftrag && auftrag.weg.length > 1) { g.beginPath(); auftrag.weg.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#0f3d22'; g.lineWidth = 20; g.stroke(); g.strokeStyle = '#3fdc7c'; g.lineWidth = 12; g.stroke(); } if (auftrag && auftrag.ziel) dot(g, auftrag.ziel.x, auftrag.ziel.z, 20, '#3fdc7c', '#151618', 7); for (const p of Auftrag.punkte()) dot(g, p.x, p.z, 15, '#ffc21a', '#151618', 6); }
-    g.setTransform(1, 0, 0, 1, 450 + me.x / 2, 450 + me.z / 2); g.rotate(Math.PI - me.yaw); arrow(g, 19);
+    const g = cv.getContext('2d'), k = 450 / HALF; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(map, 0, 0, 900, 900); g.setTransform(k, 0, 0, k, 450, 450); const q = .5 / k;
+    if (track) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 34 * q; g.stroke(line[track.id]); g.strokeStyle = '#1d2f5e'; g.lineWidth = 22 * q; g.stroke(line[track.id]); }
+    if (stars) for (const o of stars) if (o.got) dot(g, o.x, o.z, 12 * q, '#ffcf1a', '#151618', 5 * q);
+    if (!track) { if (auftrag && auftrag.weg.length > 1) { g.beginPath(); auftrag.weg.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#0f3d22'; g.lineWidth = 20 * q; g.stroke(); g.strokeStyle = '#3fdc7c'; g.lineWidth = 12 * q; g.stroke(); } if (auftrag && auftrag.ziel) dot(g, auftrag.ziel.x, auftrag.ziel.z, 20 * q, '#3fdc7c', '#151618', 7 * q); for (const p of Auftrag.punkte()) dot(g, p.x, p.z, 15 * q, '#ffc21a', '#151618', 6 * q); }
+    g.setTransform(1, 0, 0, 1, 450 + me.x * k, 450 + me.z * k); g.rotate(Math.PI - me.yaw); arrow(g, 19);
   }
 
   let mT, pT;

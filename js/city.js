@@ -48,19 +48,27 @@ const schilderbild = (S, T, licht) => {
 /* Signs = Straßenschilder, Banden, Tafeln; Neon = Leuchtreklame, die nachts richtig strahlt */
 const Signs = schilderbild(2048, 2048, n => n * .3), Neon = schilderbild(2048, 1024, n => n > .8 ? 1 : n > .2 ? .55 : .1);
 
+/* Fernes ausblenden: auf der großen Karte wird nur gezeichnet, was nah genug ist */
+const Fern = (() => {
+  const L = []; let n = 0;
+  return { dazu(o, x, z, weit) { L.push([o, x, z, weit]); }, liste: L, update(p, k = 1) { for (let i = n % 6; i < L.length; i += 6) { const q = L[i]; q[0].visible = Math.hypot(q[1] - p.x, q[2] - p.z) < q[3] * k + Math.max(0, p.y - 40) * 3; } n++; }, alles(p, k) { for (let i = 0; i < 6; i++) this.update(p, k); } };
+})();
+
 /* ---------- Umwerfbares: Pylonen, Kisten, Laternen, Leitpfosten ... ---------- */
 const Dyn = (() => {
   const types = {}, all = [], live = [], grid = new Grid(12), d = new THREE.Object3D();
   function type(name, geo, o) { types[name] = Object.assign({ name, geo, list: [], mesh: null, r: .4, loss: .01, up: 3, hy: .4 }, o); }
   function add(name, x, y, z, yaw = 0, s = 1) {
-    const T = types[name], o = { T, i: T.list.length, x, y, z, yaw, s, px: x, py: y, pz: z, q: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), q0: null, v: [0, 0, 0], w: [0, 0, 0], on: false, t: 0, hit: false };
+    let T = types[name]; if (KARTE.miami) { const k = name + '@' + Math.floor(x / 300) + '|' + Math.floor(z / 300); T = types[k] || (types[k] = Object.assign({}, T, { list: [], mesh: null, feld: [(Math.floor(x / 300) + .5) * 300, (Math.floor(z / 300) + .5) * 300] })); } // Miami: je Feld ein eigenes Netz, damit nur Nahes gezeichnet wird
+    const o = { T, i: T.list.length, x, y, z, yaw, s, px: x, py: y, pz: z, q: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), q0: null, v: [0, 0, 0], w: [0, 0, 0], on: false, t: 0, hit: false };
     o.q0 = o.q.clone(); T.list.push(o); all.push(o); grid.put(o, x - 2.6, z - 2.6, x + 2.6, z + 2.6); return o;
   }
   const put = o => { d.position.set(o.px, o.py, o.pz); d.quaternion.copy(o.q); d.scale.setScalar(o.s); d.updateMatrix(); o.T.mesh.setMatrixAt(o.i, d.matrix); o.T.mesh.instanceMatrix.needsUpdate = true; };
   function build(scene, mat) {
     for (const k in types) {
       const T = types[k]; if (!T.list.length) continue;
-      T.mesh = new THREE.InstancedMesh(T.geo, T.mat || mat, T.list.length); T.mesh.castShadow = true; T.mesh.receiveShadow = true; T.mesh.frustumCulled = false; T.list.forEach(put); scene.add(T.mesh);
+      let geo = T.geo; if (T.feld) { geo = new THREE.BufferGeometry(); for (const a in T.geo.attributes) geo.setAttribute(a, T.geo.attributes[a]); geo.setIndex(T.geo.index); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(T.feld[0], 8, T.feld[1]), 235); }
+      T.mesh = new THREE.InstancedMesh(geo, T.mat || mat, T.list.length); T.mesh.castShadow = true; T.mesh.receiveShadow = true; T.mesh.frustumCulled = !!T.feld; T.list.forEach(put); scene.add(T.mesh); if (T.feld) Fern.dazu(T.mesh, T.feld[0], T.feld[1], T.weit || 420);
     }
   }
   /* Auto trifft etwas: wegschleudern */
@@ -110,7 +118,7 @@ const Mat = {
 };
 
 const City = (() => {
-  const X = i => -140 + i * 72, Z = j => 206 + j * 72, BX = i => -104 + i * 72, BZ = j => 242 + j * 72, Y = 7, YS = 7.14;
+  const { X, Z, BX, BZ, Y, YS } = STADT;
   const PLAN = [
     ['alt', 'alt', 'buero', 'tanke', 'alt'],
     ['alt', 'turm', 'turm', 'alt', 'buero'],
@@ -119,7 +127,7 @@ const City = (() => {
   ];
   const parked = [], lamps = [], F = {}, mats = {};
   const WAND = [[13.4, 7.54, BX(2) + 12, YS + 6.4, BZ(1) + 18.8, 0], [13.4, 7.54, BX(2) + 19.8, YS + 6.4, BZ(1) + 11, Math.PI / 2], [15.6, 8.78, BX(3) - 9, YS + 6.4, BZ(2) - 17.3, Math.PI], [15.6, 8.78, BX(3) - 18.3, YS + 6.4, BZ(2) - 8, -Math.PI / 2]]; // Videowände: Breite, Höhe, Ort, Richtung
-  const WERK = { x: BX(1) + 13, z: BZ(2), yaw: 0 }, WUERFEL = 133; // Platz vor der Werkstatt
+  const WERK = KARTE.miami ? { x: BX(33) + 13, z: BZ(24), yaw: 0 } : { x: BX(1) + 13, z: BZ(2), yaw: 0 }, WUERFEL = 133; // Platz vor der Werkstatt
   let pl, two, white, pave, sc;
 
   /* Fassaden als gezeichnete Kacheln: 4 Fenster breit, 4 Stockwerke hoch */
@@ -395,5 +403,7 @@ const City = (() => {
     Signs.draw('tankeS', 640, 70, g => { g.fillStyle = '#d3342c'; g.fillRect(0, 0, 640, 70); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; Signs.fit(g, 'TURBO-TANKE', 210, 37, 340, 60); g.font = `44px ${DELA}`; g.fillText('ターボ給油', 510, 36, 220); });
     Signs.draw('markt', 512, 88, g => { g.fillStyle = '#ffd23a'; g.fillRect(0, 0, 512, 88); g.fillStyle = '#c9160f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `60px ${DELA}`; g.fillText('ねこ', 92, 46); g.fillStyle = '#1b1d22'; Signs.fit(g, 'NEKO-MARKT', 336, 47, 320, 74); });
   }
-  return { X, Z, BX, BZ, Y, YS, PLAN, WERK, build, drawSigns, parked, lamps, gable, flat, bude };
+  /* für Miami: Fassaden und die Werkstatt mitbenutzen */
+  function leihen(scene, m1, m2, m3) { sc = scene; pl = m1; two = m2; white = m3; return { facade, tex2, werkstatt: BLOCK.werkstatt }; }
+  return { leihen, X, Z, BX, BZ, Y, YS, PLAN, WERK, build, drawSigns, parked, lamps, gable, flat, bude };
 })();

@@ -7,6 +7,11 @@ const Env = (() => {
     abend: { dir: [-.74, .27, .5], sun: '#ffac5e', si: 1.75, sky: '#b7b2e4', gnd: '#8a6547', hi: .66, zen: '#3b63b8', hor: '#ffcb96', glow: '#ffd68a', fog: [190, 1700], exp: 1.04, deep: '#275a80', shal: '#79b4ae', cloud: '#ffd9b8', cs: '#a884a8', night: .4, disc: [.9966, .9969], sc: '#ff4a26', berg: '#94617c', schnee: '#ffd9cb' },
     nacht: { dir: [.36, .6, -.52], sun: '#a9c0ff', si: .55, sky: '#5068a6', gnd: '#2a3348', hi: .72, zen: '#050b20', hor: '#1f3460', glow: '#34528e', fog: [130, 1500], exp: 1.2, deep: '#081c36', shal: '#14465c', cloud: '#33436a', cs: '#141d38', night: 1, disc: [.9985, .9988], sc: '#eef3ff', berg: '#1a2b52', schnee: '#7f95c8' }
   };
+  if (KARTE.miami) { // Miami: kräftiges Türkis am Tag, rosa-violetter Abend, warme Nacht
+    Object.assign(TIMES.tag, { zen: '#1c7fe0', hor: '#c4ecf5', deep: '#0a6e9c', shal: '#3fd6cb', si: 1.6, fog: [280, 2500] });
+    Object.assign(TIMES.abend, { sun: '#ff9d6e', sky: '#d3a8e6', gnd: '#8a5560', zen: '#4a4fb0', hor: '#ff9fb0', glow: '#ffc37a', fog: [220, 2100], deep: '#3a5590', shal: '#c78fb4', cloud: '#ffb6c4', cs: '#a773b4', sc: '#ffd25a', disc: [.9966, .9971] });
+    Object.assign(TIMES.nacht, { zen: '#080a24', hor: '#33305f', glow: '#5a3f86', fog: [150, 1900], gnd: '#33304a', deep: '#0a1c3a', shal: '#1b4f6a' });
+  }
   const uT = { value: 0 }, dir = new THREE.Vector3();
   const V = () => new THREE.Color();
   const su = { zen: { value: V() }, hor: { value: V() }, glow: { value: V() }, sunc: { value: V() }, sd: { value: dir }, night: { value: 0 }, disc: { value: new THREE.Vector2(.9991, .9995) }, berg: { value: V() }, schnee: { value: V() } };
@@ -30,7 +35,7 @@ const Env = (() => {
       }`
     });
     sky = new THREE.Mesh(new THREE.SphereGeometry(3400, 32, 20), sm); sky.renderOrder = -5; sky.frustumCulled = false; scene.add(sky);
-    makeWater(); makeClouds(); makeFuji();
+    makeWater(); makeClouds(); if (!KARTE.miami) makeFuji();
   }
   function shadow(size) {
     sun.castShadow = size > 0; if (!size) return;
@@ -58,8 +63,8 @@ const Env = (() => {
       float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
       vec2 wv(vec2 p,vec2 d,float f,float s){return d*cos(dot(p,d)*f+t*s);}
       void main(){
-        vec2 uv=(w.xz+900.)/1800.;float ins=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
-        float dep=mix(12.,12.-texture2D(hm,uv*(360./361.)+.5/361.).r*16.,ins);
+        vec2 uv=(w.xz+${World.HALF}.)/${2 * World.HALF}.;float ins=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
+        float dep=mix(12.,12.-texture2D(hm,uv*(${World.N - 1}./${World.N}.)+.5/${World.N}.).r*16.,ins);
         vec3 v=cameraPosition-w;float dist=length(v);v/=dist;
         vec2 p=w.xz+2.5*sin(w.zx*.11+t*.25);
         vec2 g=wv(p,vec2(.8,.6),.32,1.)*.5+wv(p,vec2(-.51,.86),.57,1.4)*.45+wv(p,vec2(.2,-.98),1.05,2.)*.35+wv(p,vec2(-.93,-.37),1.9,2.7)*.25;
@@ -69,7 +74,7 @@ const Env = (() => {
         c=mix(c,skyc,.08+.62*fr);
         vec3 r=reflect(-v,n);c+=sunc*(pow(max(dot(r,sd),0.),220.)*1.5+pow(max(dot(r,sd),0.),24.)*.1);
         float nz=vn(w.xz*.45+vec2(t*.35,-t*.22)),sh=dep+.32*sin(t*.8+vn(w.xz*.07)*7.)+(nz-.5)*.7;
-        float foam=smoothstep(.62,.12,sh)*(.55+.45*nz)*ins;c=mix(c,vec3(.95,.98,1.)*(1.-night*.75),foam*.85);
+        float foam=smoothstep(.62,.12,sh)*(.55+.45*nz)*ins;${KARTE.miami ? 'float su=smoothstep(-1030.,-1080.,w.x)*step(-1490.,w.x)*(1.-smoothstep(1.,2.2,dep));c=mix(c,vec3(.13,.17,.085)*(1.-night*.8)+skyc*fr*.35,su*.86);foam*=1.-su;' : ''}c=mix(c,vec3(.95,.98,1.)*(1.-night*.75),foam*.85);
         gl_FragColor=vec4(c,1.);
         #include <encodings_fragment>
         #include <fog_fragment>

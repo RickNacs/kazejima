@@ -2,8 +2,8 @@
 /* Alles, was auf der Insel herumsteht: Bäume, Brücke, Rennstrecke, Stuntpark, Leuchtturm ... */
 
 const Props = (() => {
-  const r = rng(555), T = { kirsche: [], laub: [], tanne: [], bambus: [], palme: [], busch: [], fels: [] }, anim = [], glow = [], blitzer = [], stars = [];
-  const ball = { x: -235, z: 245, r: 1.7 };
+  const r = rng(555), T = { kirsche: [], laub: [], tanne: [], bambus: [], palme: [], busch: [], fels: [], zypresse: [], schilf: [], bluete: [], mango: [] }, anim = [], glow = [], blitzer = [], stars = [];
+  const ball = { x: World.area('field').x, z: World.area('field').z, r: 1.7 };
   let ms, two, em, scene;
 
   const P = (R, i, lat, dy = 0) => { i = R.closed ? (i + R.n) % R.n : clamp(i, 0, R.n - 1); return [R.x[i] + R.tz[i] * lat, R.y[i] + dy, R.z[i] - R.tx[i] * lat]; };
@@ -20,10 +20,11 @@ const Props = (() => {
 
   /* ---------- Natur ---------- */
   /* Rund um den Platz des Autos im Hauptmenü bleibt die Sicht frei */
-  const menuNah = (x, z) => { const R = World.road('ring'), i = R.b0 - 24; return Math.hypot(x - R.x[i], z - R.z[i]) < 25; };
+  const NIEDRIG = { busch: 1, schilf: 1, bluete: 1 };
+  const menuNah = (x, z) => { if (KARTE.miami) return Math.hypot(x - Miami.START.x, z - Miami.START.z) < 9; const R = World.road('ring'), i = R.b0 - 24; return Math.hypot(x - R.x[i], z - R.z[i]) < 25; };
   function tree(k, x, z, s = 1) {
-    const y = gy(x, z), a = r() * TAU, b = r(); if (k !== 'busch' && menuNah(x, z)) return; T[k].push([x, y - .12, z, s, a, b]);
-    if (k === 'kirsche') Japan.baum(x, z); if (k !== 'busch') Col.circle(x, z, (k === 'fels' ? 1.25 : k === 'bambus' ? .8 : .4) * s, y + (k === 'fels' ? 1.3 : 6) * s);
+    const y = gy(x, z), a = r() * TAU, b = r(); if (!NIEDRIG[k] && menuNah(x, z)) return; T[k].push([x, y - .12, z, s, a, b]);
+    if (k === 'kirsche') Japan.baum(x, z); if (!NIEDRIG[k]) Col.circle(x, z, (k === 'fels' ? 1.25 : k === 'bambus' ? .8 : k === 'zypresse' ? .6 : .4) * s, y + (k === 'fels' ? 1.3 : 6) * s);
   }
   function treeGeo(k) {
     const m = new Mesher(), br = col('#7a573a'), g0 = k === 'tanne' ? col('#2f5f3a') : k === 'kirsche' ? col('#e0628f') : col('#4b7d2f'), g1 = k === 'tanne' ? col('#4c8a4f') : k === 'kirsche' ? col('#ffc4d9') : col('#8fc04f');
@@ -40,9 +41,20 @@ const Props = (() => {
         m.quad([x0, y0, z0], [M[0] - dz * b, M[1] - .05, M[2] + dx * b], [x0 + dx * l, y0 - .42, z0 + dz * l], [M[0] + dz * b, M[1] - .05, M[2] - dx * b], g);
       }
     }
+    if (k === 'zypresse') { // Sumpfzypresse: breiter Fuß, flache Krone, hängendes Moos
+      const b2 = col('#8a7f70'), mo = col('#a3ab8a'); m.cyl(.3, .85, 1.5, 0, -.5, 0, b2, 7); m.cyl(.16, .3, 6.2, 0, 1, 0, b2, 6); for (let i = 0; i < 4; i++) { const a = i * 1.7, h = 4.6 + i * .7; m.rod([0, h, 0], [Math.cos(a) * 1.9, h + .8, Math.sin(a) * 1.9], .09, b2, 4); for (let q = 1; q < 3; q++) m.tri([Math.cos(a) * q * .8 - .14, h + q * .3, Math.sin(a) * q * .8], [Math.cos(a) * q * .8 + .14, h + q * .3, Math.sin(a) * q * .8], [Math.cos(a) * q * .8, h - 1.3, Math.sin(a) * q * .8], mo); }
+      blob(0, 7.6, 0, 1.9, .5, 5, 8.6); blob(1.5, 6.2, .6, 1.3, .45, 5, 8.6); blob(-1.4, 6.5, -.5, 1.35, .45, 5, 8.6); blob(.2, 5.6, -1.6, 1.1, .45, 5, 8.6);
+    }
+    if (k === 'schilf') for (let i = 0; i < 22; i++) { const a = i * 2.4, d = .2 + i * .075, x = Math.cos(a) * d, z = Math.sin(a) * d, h = 1.1 + i * 7 % 5 * .22, w = .06, c = Math.cos(a * 3), s = Math.sin(a * 3), g = mixCol(col('#7d8a3a'), col('#c3b565'), i * 5 % 7 / 7); m.tri([x - c * w, -.3, z - s * w], [x + c * w, -.3, z + s * w], [x + s * h * .22, h, z - c * h * .22], g); }
+    if (k === 'bluete') { const P = [col('#d81e7a'), col('#ff5ca8')], G = [col('#3f7a34'), col('#5c9a3e')]; for (const [x, y, z, s] of [[0, .55, 0, .95], [.8, .45, .3, .7], [-.7, .5, -.3, .75]]) { const g = new THREE.IcosahedronGeometry(1, 1); m.add(g, Mesher.mat(x, y, z, s, s * .8, s), (a, b, c, i) => (i / 3 | 0) % 5 < 3 ? P[(i / 3 | 0) % 2] : G[(i / 3 | 0) % 2]); } }
+    if (k === 'mango') { m.cyl(.16, .24, 1.6, 0, 0, 0, br, 6); blob(0, 2.7, 0, 1.75, .85, 1.4, 4.4); for (let i = 0; i < 9; i++) { const a = i * 2.4, h = 2 + i % 3 * .5; m.box(.24, .3, .24, Math.cos(a) * 1.55, h, Math.sin(a) * 1.55, col(i % 2 ? '#ff9a2a' : '#ffc23a')); } }
     if (k === 'busch') { blob(0, .5, 0, .95, .75, 0, 1.6); blob(.8, .35, .3, .65, .8, 0, 1.6); blob(-.7, .4, -.2, .7, .8, 0, 1.6); }
     if (k === 'tanne') { m.cyl(.16, .3, 2, 0, 0, 0, br, 6); [[2.25, 3.2, 1.2], [1.8, 2.9, 3], [1.35, 2.6, 4.7], [.85, 2.3, 6.3]].forEach(([w, h, y], i) => { const g = new THREE.ConeGeometry(w, h, 9, 1); m.add(g, Mesher.mat(0, y, 0, 1, 1, 1, i * .5, 0, 0, h / 2), (a, b, c) => mixCol(g0, g1, clamp((b - y) / h * .7 + .05 * i, 0, 1))); }); }
-    if (k === 'palme') {
+    if (k === 'palme' && KARTE.miami) { // hohe Kokospalme mit gefiederten, hängenden Wedeln
+      let a = [0, -.3, 0]; const st = col('#a08a6c'); for (let i = 1; i <= 7; i++) { const b = [Math.pow(i / 7, 2) * 1.1, i * 1.12, 0]; m.rod(a, b, (i < 2 ? .3 : .2) - i * .009, i % 2 ? st : mulCol(st, .8), 6); a = b; }
+      for (let i = 0; i < 13; i++) { const w = i * 2.4, c = Math.cos(w), s = Math.sin(w), auf = 1.15 - i / 13 * 1.25, L = 2.9 + i % 3 * .25; let p = null; for (let q = 0; q <= 5; q++) { const t = q / 5, l = L * (t * .95), n = [a[0] + c * l, a[1] + .05 + auf * t * 1.5 - (1.1 + auf * .9) * t * t * 1.25, a[2] + s * l], b = [.1, .46, .56, .5, .32, .03][q], cc = mixCol(mixCol(col('#3f7d2c'), col('#76ad3f'), i / 13), col('#b7cf62'), t * .55); if (p) for (const e of [1, -1]) { const v = [[p.n[0] - s * p.b * e, p.n[1] - p.b * .55, p.n[2] + c * p.b * e], p.n, n, [n[0] - s * b * e, n[1] - b * .55, n[2] + c * b * e]]; m.quad(...(e > 0 ? v : v.reverse()), e > 0 ? cc : mulCol(cc, .86)); } p = { n, b }; } }
+      for (const q of [0, 1.6, 3.2, 4.8]) m.add(new THREE.IcosahedronGeometry(.19, 0), Mesher.mat(a[0] + Math.cos(q) * .26, a[1] - .22, a[2] + Math.sin(q) * .26, 1, 1.15, 1), col('#7a5a2e'));
+    } else if (k === 'palme') {
       let a = [0, 0, 0]; for (let i = 1; i <= 6; i++) { const b = [Math.pow(i / 6, 2) * 1.5, i * 1.05, 0]; m.rod(a, b, .24 - i * .018, i % 2 ? br : mulCol(br, 1.25), 6); a = b; }
       for (let i = 0; i < 9; i++) { const w = i / 9 * TAU + .2, c = Math.cos(w), s = Math.sin(w); let p = a, wd = .16; for (let q = 1; q <= 4; q++) { const l = q * .78, n = [a[0] + c * l, a[1] + .5 * Math.sin(q * .9) - q * q * .1, a[2] + s * l], w2 = [.42, .46, .3, .03][q - 1], cc = mixCol(g0, col('#a3c95a'), q / 5); m.quad([p[0] - s * wd, p[1], p[2] + c * wd], [p[0] + s * wd, p[1], p[2] - c * wd], [n[0] + s * w2, n[1], n[2] - c * w2], [n[0] - s * w2, n[1], n[2] + c * w2], cc); p = n; wd = w2; } }
       for (const q of [0, 2, 4]) m.add(new THREE.IcosahedronGeometry(.17, 0), Mesher.mat(a[0] + Math.cos(q) * .22, a[1] - .2, a[2] + Math.sin(q) * .22, 1, 1, 1), col('#6b4526'));
@@ -79,18 +91,19 @@ const Props = (() => {
     for (const l of [3.6, 6.6]) allee(Ha, near(Ha, 246, 350), near(Ha, 420, 435), 1.9, 'bambus', l, 1.6); // Bambushain am Hafenweg
     for (let i = near(T, 240, 76); i < near(T, 455, 68); i += 3.2) { const p = P(T, Math.round(i), -19.5 - r() * 2); if (World.roadDist(p[0], p[2]) > 5) tree('kirsche', p[0], p[2], 1 + r() * .25); }
   }
+  const HA = World.HALF, WEIT = { busch: 260, bluete: 260, schilf: 230, fels: 400, palme: 620 };
   function buildTrees() {
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     mat.onBeforeCompile = s => { s.uniforms.uT = Env.uT; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ph=instanceMatrix[3][0]*.13+instanceMatrix[3][2]*.17;float sw=smoothstep(1.2,7.,position.y)*(sin(uT*1.3+ph)+.5*sin(uT*2.9+ph*1.7))*.1;transformed.x+=sw;transformed.z+=sw*.6;\n#endif'); };
     const d = new THREE.Object3D(), c = new THREE.Color(), C = 300;
     for (const k in T) {
-      const g = treeGeo(k), B = {}; for (const t of T[k]) (B[Math.floor((t[0] + 900) / C) + '|' + Math.floor((t[2] + 900) / C)] ||= []).push(t);
+      const g = treeGeo(k), B = {}; for (const t of T[k]) (B[Math.floor((t[0] + HA) / C) + '|' + Math.floor((t[2] + HA) / C)] ||= []).push(t);
       for (const b in B) {
         const L = B[b], [i, j] = b.split('|').map(Number), h = new THREE.BufferGeometry(); for (const a in g.attributes) h.setAttribute(a, g.attributes[a]); h.setIndex(g.index);
-        h.boundingSphere = new THREE.Sphere(new THREE.Vector3((i + .5) * C - 900, 20, (j + .5) * C - 900), C * .75 + 14);
+        h.boundingSphere = new THREE.Sphere(new THREE.Vector3((i + .5) * C - HA, 20, (j + .5) * C - HA), C * .75 + 14);
         const im = new THREE.InstancedMesh(h, mat, L.length); im.frustumCulled = true; im.castShadow = true; im.receiveShadow = k !== 'laub' && k !== 'kirsche';
         L.forEach((t, q) => { d.position.set(t[0], t[1], t[2]); d.rotation.set((t[5] - .5) * .1, t[4], (t[5] * 7 % 1 - .5) * .1); d.scale.set(t[3], t[3] * (.9 + t[5] * .25), t[3]); d.updateMatrix(); im.setMatrixAt(q, d.matrix); if (k === 'fels') c.setRGB(.9 + t[5] * .2, .9 + t[5] * .2, .92 + t[5] * .16); else if (k === 'kirsche') c.setRGB(1 + t[5] * .1, .82 + (t[5] * 13 % 1) * .34, .9 + (t[5] * 29 % 1) * .2); else c.setRGB(.82 + t[5] * .42, .88 + (t[5] * 13 % 1) * .2, .75 + (t[5] * 29 % 1) * .3); im.setColorAt(q, c); });
-        scene.add(im);
+        scene.add(im); if (KARTE.miami) Fern.dazu(im, (i + .5) * C - HA, (j + .5) * C - HA, (WEIT[k] || 800) + 150);
       }
     }
   }
@@ -112,9 +125,9 @@ const Props = (() => {
   let gp, pool; const glowIdx = new Map(), poolIdx = [];
   function glowBuild() {
     const WARM = [1, .8, .5]; for (const o of City.lamps) { const s = Math.sin(o.yaw), c = Math.cos(o.yaw); glowIdx.set(o, glow.length); glow.push([o.x - s * 1.4, o.y + 6.25, o.z - c * 1.4, 6.25, WARM, 10]); }
-    for (const l of Japan.lichter) glow.push(l); for (let i = 0; i < 3; i++) { const T = Dyn.types['automat' + i]; T.onHit = o => glowMove(o, -200); T.onReset = o => glowMove(o, 0); for (const o of T.list) { glowIdx.set(o, glow.length); glow.push([o.x + Math.sin(o.yaw) * .8, o.y + 1.3, o.z + Math.cos(o.yaw) * .8, 1.3, [.6, .85, 1], 3.6, .55]); } }
+    for (const l of Japan.lichter) glow.push(l); for (let i = 0; i < 3; i++) { for (const T of Object.values(Dyn.types)) if (T.name === 'automat' + i) { T.onHit = o => glowMove(o, -200); T.onReset = o => glowMove(o, 0); } for (const o of Object.values(Dyn.types).filter(T => T.name === 'automat' + i).flatMap(T => T.list)) { glowIdx.set(o, glow.length); glow.push([o.x + Math.sin(o.yaw) * .8, o.y + 1.3, o.z + Math.cos(o.yaw) * .8, 1.3, [.6, .85, 1], 3.6, .55]); } }
     const pt = canvasTex(64, 64, g => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.16, 'rgba(255,255,255,.62)'); q.addColorStop(.45, 'rgba(255,255,255,.17)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); });
-    const g = new THREE.BufferGeometry(), F = q => (q[4] || WARM).map(v => Math.pow(v, 2.2)); g.setAttribute('position', new THREE.Float32BufferAttribute(glow.flatMap(q => [q[0], q[1], q[2]]), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(glow.flatMap(q => F(q).map(v => v * 1.7)), 3)); g.setAttribute('gr', new THREE.Float32BufferAttribute(glow.map(q => q[6] || (q[4] && q[4] !== WARM ? .8 : 1)), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 2000);
+    const g = new THREE.BufferGeometry(), F = q => (q[4] || WARM).map(v => Math.pow(v, 2.2)); g.setAttribute('position', new THREE.Float32BufferAttribute(glow.flatMap(q => [q[0], q[1], q[2]]), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(glow.flatMap(q => F(q).map(v => v * 1.7)), 3)); g.setAttribute('gr', new THREE.Float32BufferAttribute(glow.map(q => q[6] || (q[4] && q[4] !== WARM ? .8 : 1)), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3200);
     const m0 = new THREE.PointsMaterial({ map: pt, size: 4.6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, vertexColors: true }); m0.onBeforeCompile = s => { s.vertexShader = 'attribute float gr;\n' + s.vertexShader.replace('gl_PointSize = size;', 'gl_PointSize = size*gr;'); }; gp = new THREE.Points(g, m0); scene.add(gp);
     const pm = canvasTex(64, 64, g => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,.95)'); q.addColorStop(.35, 'rgba(255,255,255,.55)'); q.addColorStop(.7, 'rgba(255,255,255,.16)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); });
     const m = new Mesher(), flach = new Set(glowIdx.values()); glow.forEach((q, i) => {
@@ -245,13 +258,19 @@ const Props = (() => {
 
   /* ---------- Rennstrecke ---------- */
   function gantry(R, i, lat, m = ms, sg = true) {
-    const p = P(R, i, 0), yaw = Math.atan2(R.tx[i], R.tz[i]); Japan.torii(m, p[0], p[1], p[2], yaw, 2 * lat, GATE, { r: .5, tief: 1.5 });
+    const p = P(R, i, 0), yaw = Math.atan2(R.tx[i], R.tz[i]); if (KARTE.miami) Miami.tor(m, p, yaw, lat, GATE); else Japan.torii(m, p[0], p[1], p[2], yaw, 2 * lat, GATE, { r: .5, tief: 1.5 });
     if (sg) for (const s of [0, Math.PI]) Signs.put('ziel', 12.6, 1.66, p[0] + Math.sin(yaw + s) * .62, p[1] + GATE * .745, p[2] + Math.cos(yaw + s) * .62, yaw + s, null);
     return [P(R, i, lat), P(R, i, -lat)];
   }
   const GATE = 11.6; // Höhe der Start-und-Ziel-Tore
   function startLine(R, i, w, m) { for (let k = 0; k < Math.round(w); k++) for (let j = 0; j < 2; j++) { const u = -w / 2 + k * w / Math.round(w), s = w / Math.round(w), tx = R.tx[i], tz = R.tz[i], Q = (lat, f) => [R.x[i] + tz * lat + tx * f, R.y[i] + .085, R.z[i] - tx * lat + tz * f]; m.quad(Q(u + s, j - 1), Q(u, j - 1), Q(u, j), Q(u + s, j), (k + j) % 2 ? col('#f4f2ec') : col('#17181a')); } }
   function gridBoxes(R, i, m) { for (let k = 0; k < 6; k++) { const lat = k % 2 ? -2.9 : 2.9, s = -(5 + k * 7) / R.ds, a = i + Math.floor(s), f = s - Math.floor(s), Q = (u, v) => { const A = P(R, a, lat + u), B = P(R, a + 1, lat + u), t = f + v / R.ds; return [lerp(A[0], B[0], t), lerp(A[1], B[1], t) + .085, lerp(A[2], B[2], t)]; }, W = col('#f4f2ec'); m.quad(Q(1.25, 2.3), Q(-1.25, 2.3), Q(-1.25, 2.45), Q(1.25, 2.45), W); for (const q of [1.25, -1.13]) m.quad(Q(q, .9), Q(q - .12, .9), Q(q - .12, 2.3), Q(q, 2.3), W); } }
+  /* Zuschauer, die auf ihren Plätzen hüpfen: [x, y, z, Blickrichtung] */
+  function publikum(seats, mitte, R) {
+    const sm = new Mesher(); sm.box(.46, .62, .3, 0, 0, 0, [1, 1, 1]); sm.add(new THREE.IcosahedronGeometry(.15, 1), Mesher.mat(0, .8, 0, 1, 1, 1), [.95, .72, .58]); const smat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    smat.onBeforeCompile = s => { s.uniforms.uT = Env.uT; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat ph=instanceMatrix[3][0]*7.3+instanceMatrix[3][2]*3.1;transformed.y+=max(0.,sin(uT*(3.+fract(ph)*4.)+ph))*.16;'); };
+    const im = new THREE.InstancedMesh(sm.build(), smat, seats.length), d = new THREE.Object3D(), c = new THREE.Color(); im.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(...mitte), R); seats.forEach((s, i) => { d.position.set(...s); d.rotation.y = s[3] === undefined ? Math.PI : s[3]; d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, c.set(['#d3342c', '#ffd000', '#2f6fb0', '#f3f1ea', '#2f8f5b', '#e07a1f', '#8d4bb0', '#39424b'][r() * 8 | 0])); }); scene.add(im); if (KARTE.miami) Fern.dazu(im, mitte[0], mitte[2], 420);
+  }
   function circuit(startI) {
     const R = World.road('track'), W = col('#f1efe8'), dark = col('#33383d'); const [a, b] = gantry(R, startI, 9.8); Col.box(a[0], a[2], .6, .6, 0, 30); Col.box(b[0], b[2], .6, .6, 0, 30); startLine(R, startI, 13.4, two); gridBoxes(R, startI, two);
     // Banden innen, Boxenmauer außen
@@ -260,9 +279,7 @@ const Props = (() => {
     const s0 = near(R, 236, 76), s1 = near(R, 470, 66); wall(s0 - 6, s1, 12.4); wall(s0 + 5, s1 - 4, -12.4);
     // Tribünen mit Zuschauern
     const seats = []; for (const cx of [285, 368]) { const L = 66, z0 = 97.5; for (let k = 0; k < 8; k++) { ms.box(L, .55 + k * .55, .95, cx, 7.9, z0 + k * .95, k % 2 ? col('#c9ccd0') : col('#b7bbc0')); for (let i = 0; i < 74; i++) if (r() < .8) seats.push([cx - L / 2 + .7 + i * .88, 8.45 + k * .55, z0 + k * .95]); } ms.box(L, 6.6, .4, cx, 7.9, z0 + 8, dark); ms.box(L + 2, .25, 11, cx, 16.4, z0 + 3.4, col('#d3342c'), 0, -.09); for (let i = 0; i < 6; i++) ms.box(.25, 8.6, .25, cx - L / 2 + 1 + i * (L - 2) / 5, 7.9, z0 + 7.6, dark); Col.box(cx, z0 + 3.8, L / 2, 4.4, 0, 18); }
-    const sm = new Mesher(); sm.box(.46, .62, .3, 0, 0, 0, [1, 1, 1]); sm.add(new THREE.IcosahedronGeometry(.15, 1), Mesher.mat(0, .8, 0, 1, 1, 1), [.95, .72, .58]); const smat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    smat.onBeforeCompile = s => { s.uniforms.uT = Env.uT; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat ph=instanceMatrix[3][0]*7.3+instanceMatrix[3][2]*3.1;transformed.y+=max(0.,sin(uT*(3.+fract(ph)*4.)+ph))*.16;'); };
-    const im = new THREE.InstancedMesh(sm.build(), smat, seats.length), d = new THREE.Object3D(), c = new THREE.Color(); im.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(326, 11, 101), 82); seats.forEach((s, i) => { d.position.set(...s); d.rotation.y = Math.PI; d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, c.set(['#d3342c', '#ffd000', '#2f6fb0', '#f3f1ea', '#2f8f5b', '#e07a1f', '#8d4bb0', '#39424b'][r() * 8 | 0])); }); scene.add(im);
+    publikum(seats, [326, 11, 101], 82);
     // Reifenstapel an den Außenseiten der engen Kurven
     let last = -9; for (let i = 0; i < R.n; i++) if (Math.abs(R.k[i]) > .013 && i - last >= 1) { const p = P(R, i, -Math.sign(R.k[i]) * 14.5), q = World.roadAt(p[0], p[2]); if (q && q.e < 4) continue; Dyn.add('reifen', p[0], gy(p[0], p[2]), p[2], r() * 6); last = i; if (i % 2) { const u = P(R, i, -Math.sign(R.k[i]) * 15.6); Dyn.add('reifen', u[0], gy(u[0], u[2]), u[2], 0); } }
     for (let i = 0; i < R.n; i += 9) if (Math.abs(R.k[i]) > .011) { const s = -Math.sign(R.k[i]), p = P(R, i, s * 18.5), key = R.k[i] > 0 ? 'kurveL' : 'kurveR', yaw = Math.atan2(R.x[i] - p[0], R.z[i] - p[2]) + s * -.75; const h = gy(p[0], p[2]); Signs.put(key, 3, 1.17, p[0], h + .7, p[2], yaw); for (const q of [-1, 1]) ms.box(.1, 1.8, .1, p[0] + Math.cos(yaw) * q, h, p[2] - Math.sin(yaw) * q, dark); Col.circle(p[0], p[2], .8, h + 2); }
@@ -305,6 +322,11 @@ const Props = (() => {
       const C = Props.auge; if (C) { const q = zu.subVectors(C, blende.position), w = q.length(), k = Math.pow(Math.max(0, q.dot(r) / w), 90) * U.kraft.value; blende.material.opacity = .25 * U.kraft.value + .75 * k; blende.scale.setScalar(3.5 + k * Math.min(26, w * .16)); }
     });
   }
+  /* Spielfeld mit Streifenrasen, Linien und Toren */
+  function bolzplatz() {
+      const W = col('#f5f3ec'), y = World.area('field').h - .03, wm = new Mesher(), F = World.area('field'), q = (x, z, w, d, m = wm, c = [1, 1, 1], h = y + .05) => m.quad([F.x + x - w / 2, h, F.z + z + d / 2], [F.x + x + w / 2, h, F.z + z + d / 2], [F.x + x + w / 2, h, F.z + z - d / 2], [F.x + x - w / 2, h, F.z + z - d / 2], c); for (let i = 0; i < 10; i++) q(-45 + i * 10, 0, 10, 64, two, i % 2 ? col('#6cb04a') : col('#7cc055'), y + .02);
+      for (const s of [-1, 1]) { q(0, s * 32, 100, .25); q(s * 50, 0, .25, 64); q(s * 42, 0, .2, 30); q(s * 46, 15, 8, .2); q(s * 46, -15, 8, .2); const gx = F.x + s * 50; for (const k of [-7, 7]) { ms.cyl(.13, .13, 5, gx, y, F.z + k, W, 8); ms.rod([gx, y + 5, F.z + k], [gx + s * 3, y, F.z + k], .06, W, 4); Col.circle(gx, F.z + k, .16, y + 5); } ms.rod([gx, y + 5, F.z - 7], [gx, y + 5, F.z + 7], .13, W, 8); for (let k = -7; k <= 7; k++) ms.rod([gx, y + 5, F.z + k], [gx + s * 3, y, F.z + k], .02, W, 3); for (let k = 1; k < 5; k++) ms.rod([gx + s * k * .6, y + 5 - k, F.z - 7], [gx + s * k * .6, y + 5 - k, F.z + 7], .02, W, 3); } q(0, 0, .2, 64); for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, b = (i + 1) / 28 * TAU, R0 = 8.9, R1 = 9.1; wm.quad([F.x + Math.cos(a) * R0, y + .05, F.z + Math.sin(a) * R0], [F.x + Math.cos(b) * R0, y + .05, F.z + Math.sin(b) * R0], [F.x + Math.cos(b) * R1, y + .05, F.z + Math.sin(b) * R1], [F.x + Math.cos(a) * R1, y + .05, F.z + Math.sin(a) * R1], [1, 1, 1]); } scene.add(wm.mesh(Mat.white, false));
+  }
   function landmarks() {
     const W = col('#f5f3ec'), red = col('#cf3a30'), M = World.MTN;
     { // Leuchtturm
@@ -336,10 +358,7 @@ leuchtfeuer(x, y + 27.2, z); glow.push([x, y + 27.2, z, 0]);
       flugzeug(-330, 6, 205);
       const wm = new Mesher(), q = (x, z, w, d) => wm.quad([x - w / 2, 6.03, z + d / 2], [x + w / 2, 6.03, z + d / 2], [x + w / 2, 6.03, z - d / 2], [x - w / 2, 6.03, z - d / 2], [1, 1, 1]); for (let z = -110; z < 350; z += 22) q(-420, z, .7, 12); for (const z of [-128, 348]) for (let i = 0; i < 10; i++) q(-435 + i * 3.3, z, 1.4, 14); for (const s of [-1, 1]) q(-420 + s * 18.6, 110, .5, 480); scene.add(wm.mesh(Mat.white, false));
     }
-    { // Bolzplatz
-      const y = 5.97, wm = new Mesher(), F = World.area('field'), q = (x, z, w, d, m = wm, c = [1, 1, 1], h = y + .05) => m.quad([F.x + x - w / 2, h, F.z + z + d / 2], [F.x + x + w / 2, h, F.z + z + d / 2], [F.x + x + w / 2, h, F.z + z - d / 2], [F.x + x - w / 2, h, F.z + z - d / 2], c); for (let i = 0; i < 10; i++) q(-45 + i * 10, 0, 10, 64, two, i % 2 ? col('#6cb04a') : col('#7cc055'), y + .02);
-      for (const s of [-1, 1]) { q(0, s * 32, 100, .25); q(s * 50, 0, .25, 64); q(s * 42, 0, .2, 30); q(s * 46, 15, 8, .2); q(s * 46, -15, 8, .2); const gx = F.x + s * 50; for (const k of [-7, 7]) { ms.cyl(.13, .13, 5, gx, y, F.z + k, W, 8); ms.rod([gx, y + 5, F.z + k], [gx + s * 3, y, F.z + k], .06, W, 4); Col.circle(gx, F.z + k, .16, y + 5); } ms.rod([gx, y + 5, F.z - 7], [gx, y + 5, F.z + 7], .13, W, 8); for (let k = -7; k <= 7; k++) ms.rod([gx, y + 5, F.z + k], [gx + s * 3, y, F.z + k], .02, W, 3); for (let k = 1; k < 5; k++) ms.rod([gx + s * k * .6, y + 5 - k, F.z - 7], [gx + s * k * .6, y + 5 - k, F.z + 7], .02, W, 3); } q(0, 0, .2, 64); for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, b = (i + 1) / 28 * TAU, R0 = 8.9, R1 = 9.1; wm.quad([F.x + Math.cos(a) * R0, y + .05, F.z + Math.sin(a) * R0], [F.x + Math.cos(b) * R0, y + .05, F.z + Math.sin(b) * R0], [F.x + Math.cos(b) * R1, y + .05, F.z + Math.sin(b) * R1], [F.x + Math.cos(a) * R1, y + .05, F.z + Math.sin(a) * R1], [1, 1, 1]); } scene.add(wm.mesh(Mat.white, false));
-    }
+    bolzplatz();
     { // Torii-Tore: Küstenstraße, Bergpass, Tor-Allee am Südstrand, eins draußen im Wasser, der Windtempel auf dem Gipfel (gipfel.js)
       const R = World.road('ring'), B = World.road('berg'), S = World.road('south'); tor(R, R.b0 - 40, 8.6, 10.4, '全開'); tor(R, R.b1 + 26, 8.6, 10.4, '全開'); tor(B, 8, 6.6, 8, '峠'); tor(B, B.n - 9, 6.4, 8, '峠');
       const s0 = near(S, 78, 560), s1 = near(S, 81.4, 606), n = 12; for (let i = 0; i < n; i++) tor(S, lerp(s0, s1, i / (n - 1)), 6.9, 7.8, i === 0 || i === n - 1 ? '島' : null, i % 2 === 0);
@@ -383,8 +402,8 @@ leuchtfeuer(x, y + 27.2, z); glow.push([x, y + 27.2, z, 0]);
         const n = t.nodes.length, p = t.nodes[(i + n - 1) % n], q = t.nodes[(i + 1) % n], din = [Math.sign(x - p[0]), Math.sign(z - p[1])], dout = [Math.sign(q[0] - x), Math.sign(q[1] - z)];
         for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           if ((dx === -din[0] && dz === -din[1]) || (dx === dout[0] && dz === dout[1])) continue; const cx = x + dx * 11, cz = z + dz * 11, yw = Math.atan2(-dx, -dz);
-          for (let k = -4; k <= 4; k++) m.box(dx ? .5 : 1.86, .95, dx ? 1.86 : .5, cx + (dx ? 0 : k * 1.95), 7, cz + (dx ? k * 1.95 : 0), k % 2 ? red : wht); Col.seg(cx - (dx ? 0 : 9), cz - (dx ? 9 : 0), cx + (dx ? 0 : 9), cz + (dx ? 9 : 0), .3, 8.3, t.id);
-          if (dx === din[0] && dz === din[1]) { const left = din[0] * dout[1] - din[1] * dout[0] < 0; for (const k of [-4.5, 0, 4.5]) sign(left ? 'kurveL' : 'kurveR', cx + (dx ? -.3 * dx : k), 8.05, cz + (dx ? k : -.3 * dz), yw, 4, 1.56); }
+          for (let k = -4; k <= 4; k++) m.box(dx ? .5 : 1.86, .95, dx ? 1.86 : .5, cx + (dx ? 0 : k * 1.95), STADT.Y, cz + (dx ? k * 1.95 : 0), k % 2 ? red : wht); Col.seg(cx - (dx ? 0 : 9), cz - (dx ? 9 : 0), cx + (dx ? 0 : 9), cz + (dx ? 9 : 0), .3, STADT.Y + 1.3, t.id);
+          if (dx === din[0] && dz === din[1]) { const left = din[0] * dout[1] - din[1] * dout[0] < 0; for (const k of [-4.5, 0, 4.5]) sign(left ? 'kurveL' : 'kurveR', cx + (dx ? -.3 * dx : k), STADT.Y + 1.05, cz + (dx ? k : -.3 * dz), yw, 4, 1.56); }
         }
       });
       g.add(m.mesh(Mat.two), sg.mesh(Signs.material, false, false));
@@ -396,19 +415,23 @@ leuchtfeuer(x, y + 27.2, z); glow.push([x, y + 27.2, z, 0]);
     const S = (x, z, dy = 1.3) => stars.push({ x, z, y: gy(x, z) + dy, got: false }), M = World.MTN; const R = World.road('ring'), Tq = World.road('track');
     S(M.x + 34, M.z + 10, 0); stars[0].y = 115; S(M.x - 6, M.z - 8); S(-431, 12, 0); stars[2].y = 11; S(-409, 85, 0); stars[3].y = 14; S(-420, 243, 0); stars[4].y = 21.4; S(-24, 776); S(-150 - 14, 655, 0); stars[6].y += 4.6; S(-32, -14, 4.8); S(-80, -438, 4.8); S(615, -238, 4.6); S(319, -434, 2.3); S(-557, -263, 4.6); S(101, 155, 4.4);
     const L = (() => { const a = -.86, d = World.coastR(a) - 24; return [Math.cos(a) * d, Math.sin(a) * d]; })(); S(L[0] - 9, L[1] + 4); S(-235, 268); S(City.BX(2) + 2, City.BZ(2) - 2); S(City.BX(0) + 14, City.BZ(2) + 2); S(City.BX(3) - 4, City.BZ(0) + 6); S(City.BX(1), City.BZ(1) - 26.5 + 4); S(-8, 546); S(-78, 82); S(300, 122); S(345, -262); S(440, -230); S(R.x[(R.b0 + R.b1) >> 1], R.z[(R.b0 + R.b1) >> 1]); S(-306, 122); S(330, 262, 1.2); S(190, -500); S(-560, 420); S(560, 60);
+    sterne();
+  }
+  function sterne() { // die Sterne aus der Liste zeichnen
     const g = new THREE.ExtrudeGeometry((() => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + Math.PI / 2, q = i % 2 ? .42 : .95; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } return s; })(), { depth: .22, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 1 }); g.translate(0, 0, -.11);
     const im = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: '#ffc400', metalness: .5, roughness: .25, emissive: '#ff9d00', emissiveIntensity: .45 }), stars.length); im.frustumCulled = false; im.castShadow = true; scene.add(im); api.starMesh = im; const d = new THREE.Object3D();
     anim.push(t => { for (let i = 0; i < stars.length; i++) { const s = stars[i]; d.position.set(s.x, s.y + Math.sin(t * 2 + i) * .18, s.z); d.rotation.y = t * 1.8 + i; d.scale.setScalar(s.got ? .0001 : 1.05); d.updateMatrix(); im.setMatrixAt(i, d.matrix); } im.instanceMatrix.needsUpdate = true; });
   }
 
+  const intern = { get ms() { return ms; }, get two() { return two; }, get scene() { return scene; }, r, T, glow, anim, rail, ramp, roadSign, addBlitzer, stelle, frei, allee, gy, flugzeug, split, leuchtfeuer, publikum, bolzplatz, startLine, gridBoxes };
   function begin(sc) { scene = sc; ms = new Mesher(); two = new Mesher(); Japan.init(scene); dynTypes(); signTexts(); City.drawSigns(); Japan.schilder(); Japan.dynTypes(); }
-  function finish(tracks) { raceOnly(tracks); buildTrees(); Japan.teppich(T.kirsche.filter(t => World.roadDist(t[0], t[2]) < 24)); Dyn.build(scene, Mat.plain); glowBuild(); Signs.finish(scene); Neon.finish(scene); split(ms, Mat.plain); split(two, Mat.two); split(Japan.gl, Japan.material); }
+  function finish(tracks) { raceOnly(tracks); buildTrees(); Japan.teppich(T.kirsche.filter(t => World.roadDist(t[0], t[2]) < 24)); Dyn.build(scene, Mat.plain); glowBuild(); Signs.finish(scene); Neon.finish(scene); split(ms, Mat.plain); split(two, Mat.two); split(Japan.gl, Japan.material, 3000); }
   /* große Sammelgeometrie in Kacheln teilen, damit nur Sichtbares gezeichnet wird */
-  function split(m, mat) {
-    const C = 260, B = {}; for (let t = 0; t < m.ix.length; t += 3) { const a = m.ix[t] * 3, k = Math.floor((m.p[a] + 900) / C) + '|' + Math.floor((m.p[a + 2] + 900) / C); (B[k] ||= []).push(m.ix[t], m.ix[t + 1], m.ix[t + 2]); }
-    for (const k in B) { const o = new Mesher(), map = new Map(); for (const v of B[k]) { let q = map.get(v); if (q === undefined) { q = o.p.length / 3; map.set(v, q); for (let j = 0; j < 3; j++) { o.p.push(m.p[v * 3 + j]); o.n.push(m.n[v * 3 + j]); o.c.push(m.c[v * 3 + j]); } o.u.push(m.u[v * 2], m.u[v * 2 + 1]); } o.ix.push(q); } scene.add(o.mesh(mat)); }
+  function split(m, mat, weit = 1500, cast = true) {
+    const C = KARTE.miami ? 312 : 260, B = {}; for (let t = 0; t < m.ix.length; t += 3) { const a = m.ix[t] * 3, k = Math.floor((m.p[a] + HA) / C) + '|' + Math.floor((m.p[a + 2] + HA) / C); (B[k] ||= []).push(m.ix[t], m.ix[t + 1], m.ix[t + 2]); }
+    for (const k in B) { const o = new Mesher(), map = new Map(); for (const v of B[k]) { let q = map.get(v); if (q === undefined) { q = o.p.length / 3; map.set(v, q); for (let j = 0; j < 3; j++) { o.p.push(m.p[v * 3 + j]); o.n.push(m.n[v * 3 + j]); o.c.push(m.c[v * 3 + j]); } o.u.push(m.u[v * 2], m.u[v * 2 + 1]); } o.ix.push(q); } const e = o.mesh(mat, cast); scene.add(e); if (KARTE.miami) { const s = e.geometry.boundingSphere; Fern.dazu(e, s.center.x, s.center.z, weit + s.radius); } }
   }
-  let t = 0; function update(dt) { t += dt; for (const f of anim) f(t, dt); }
-  const api = { begin, finish, tree, forest, alleen, bridge, stunts, circuit, landmarks, roadside, starPlaces, update, blitzer, stars, ball, near, P, starMesh: null, auge: null };
+  let t = 0; function update(dt, p) { t += dt; if (p && Fern.liste.length) Fern.update(p); for (const f of anim) f(t, dt); }
+  const api = { intern, sterne, begin, finish, tree, forest, alleen, bridge, stunts, circuit, landmarks, roadside, starPlaces, update, blitzer, stars, ball, near, P, starMesh: null, auge: null };
   return api;
 })();
