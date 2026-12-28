@@ -1,10 +1,11 @@
 {
-  "version": 8,
-  "neu": "Updates kommen jetzt über das Internet",
+  "version": 9,
+  "neu": "Fenster mit allen Neuigkeiten",
   "dateien": [
     "index.html",
     "css/style.css",
     "js/util.js",
+    "js/neues.js",
     "js/world.js",
     "js/env.js",
     "js/city.js",
@@ -19,9 +20,10 @@
     "js/game.js"
   ],
   "pruefsummen": {
-    "index.html": "313dd18aba1ffe96f24d57b0839fb2e4627c30cd9f5434d80819a67274fffc45",
-    "css/style.css": "913cd35681051cdbbfb13daf5b21378038ced02553a1d5b57db45e1ac1d04a6d",
+    "index.html": "0b9e60de4aa596a6fff2a2e9be21a78cecad32f646a93407b388ca6a2ac1c351",
+    "css/style.css": "7676853a47642fa135b8a216730e7dc1e3f57695854e8bc53f2fdbc66df9e885",
     "js/util.js": "eab011720bbbd14ef7b52682b9e91c687846012d716fe8c21e4f06270932daec",
+    "js/neues.js": "c4201da11cf49187761960cd9de489cb728e65d323303d15afacdc3880647c2c",
     "js/world.js": "ad1ea81a57d0a82110ec2d59b3acfc3c3c7ce38c6217bae898cda5c9ed332c95",
     "js/env.js": "40ee8b9b939fd24c67d06d3d1f2ce776d81ca69db1c5b98594514a7be5d8595f",
     "js/city.js": "71d23d7bb4b44e37c60ddd5206bc8ae316ce2f1f9f58eaf6762cec25ff60f9c2",
@@ -33,6 +35,6 @@
     "js/ai.js": "c8f8aec365272321e6fb4e08f00cf0048a76754eb2e38de831803eeba8f4002c",
     "js/fx.js": "de55e8b47756a38d53bdd6a54ef0a595965f62de4b3f3e45b62b58b71d1ce58b",
     "js/hud.js": "fff625cd9b3eefa82cf6762be88293b2b1d5f0fb46df28a5bab7b0f12289dff9",
-    "js/game.js": "0cf6fe7245e7c41e92615926dfcec019eaff3e00bd298d18ee408e8f71ad61e1"
+    "js/game.js": "78c69bed81659899971933df3db1a48826a3c2b4092a9c1a327b4482f9bf2c1a"
   }
 }

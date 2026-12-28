@@ -61,6 +61,7 @@
     for (const c of down) use(KEYS[c]); for (const f of fingers.values()) use(f.k); inp.st = l - r;
     let g = null; try { for (const q of navigator.getGamepads ? navigator.getGamepads() : []) if (q && q.connected && q.mapping === 'standard') { g = q; break; } } catch (e) { }
     if (!g) return; const v = i => g.buttons[i] ? g.buttons[i].value : 0, tap = i => { const p = v(i) > .5, w = pb[i]; pb[i] = p; return p && !w; };
+    if (Neues.offen) { const a = tap(0), b = tap(9); if (a || b) Neues.zu(); return; }
     const x = g.axes[0] || 0; if (Math.abs(x) > .1) { inp.st = -Math.sign(x) * Math.pow((Math.abs(x) - .1) / .9, 1.4); inp.ana = true; } if (v(14) > .5) inp.st = 1; if (v(15) > .5) inp.st = -1;
     if (v(7) > .04) inp.thr = v(7); if (v(6) > .04) inp.brk = v(6); if (v(1) > .5 || v(5) > .5 || v(2) > .5) inp.hb = true; if (v(0) > .5) inp.nitro = true; if (v(4) > .5) inp.back = true; if (v(11) > .5) inp.horn = true;
     if (tap(9) && (state === 'race' || state === 'free')) setPause(!paused); if (tap(3)) hot.KeyC(); if (tap(8)) hot.KeyR();
@@ -365,7 +366,7 @@
     const schau = async () => { const r = await fetch('/stand.json'); if (!r.ok) throw 0; stand = await r.json(); zeig(); };
     b.addEventListener('click', async () => {
       if (laeuft) return; laeuft = true; zeig();
-      try { await schau(); if (stand.neueste <= stand.version) sag(`Du hast schon die neueste Version (${stand.version}).`); else { store(); merken(); const r = await fetch('/aktualisieren', { method: 'POST' }); if (!r.ok) throw 0; location.reload(); return; } }
+      try { await schau(); if (stand.neueste <= stand.version) { sag(`Du hast schon die neueste Version (${stand.version}).`); Neues.alle(); } else { store(); merken(); const r = await fetch('/aktualisieren', { method: 'POST' }); if (!r.ok) throw 0; location.reload(); return; } }
       catch (e) { sag('Das Aktualisieren hat nicht geklappt. Dein Spiel läuft unverändert weiter. Versuche es noch einmal.'); }
       laeuft = false; zeig();
     });
@@ -429,6 +430,7 @@
     ];
     for (let i = 0; i < L.length; i++) { $('loadText').textContent = L[i][0]; $('loadBar').style.width = Math.round((i + .6) / L.length * 100) + '%'; $('loadBar').parentNode.setAttribute('aria-valuenow', Math.round(i / L.length * 100)); await nap(); if (i === L.length - 1) body.dataset.state = 'load'; L[i][1](); }
     addEventListener('resize', resize); setState('menu'); requestAnimationFrame(frame); const f = fahrtLesen(data && data.f); if (f) try { weiter(f); } catch (e) { console.error(e); try { localStorage.removeItem(FKEY); } catch (q) { } toMenu(); }
+    Neues.nachUpdate();
   }
   // Für Fehlersuche und Neuladen mitten im Spiel
   const Spiel = window.Spiel = { S, C, Q, inp, cam, scene, advance, draw, setPause, startFree, startRace, toMenu, toShop, shopEnd, goTo, ORTE, hot, down, ball, merken, fahrtJetzt, watch, quality, test: false, get me() { return me; }, get cars() { return cars; }, get race() { return race; }, get state() { return state; }, get ren() { return ren; }, get paused() { return paused; } };

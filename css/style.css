@@ -253,3 +253,7 @@ body:not(.touch) #hilfe.an ~ #punkte { bottom: 142px; }
 .paused #ecke { flex-direction: column-reverse; align-items: flex-end; justify-content: flex-end; }
 @media (max-width: 1220px) { .paused #btnNeu span { display: none; } .paused #ecke #btnNeu { padding: 0 11px; } }
 @media (max-width: 760px) { #btnNeu span { display: none; } [data-state=menu] #neuInfo { top: 0; right: 56px; width: 230px; } }
+/* Das ist neu */
+#neues { margin: auto; border: 0; color: var(--schwarz); width: min(500px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: hidden; } #neues:not([open]) { display: none; } #neues::backdrop { background: #1a1512a6; }
+#neues .liste { overflow-y: auto; padding-right: 14px; min-height: 0; scrollbar-width: thin; outline-offset: -3px; } #neues h3 { font-size: 17px; font-weight: 700; color: var(--rot); } #neues ul { margin: 4px 0 16px; padding: 0 0 0 20px; font-size: 19px; line-height: 1.35; } #neues ul:last-child { margin-bottom: 0; } #neues li + li { margin-top: 5px; } #neues li::marker { color: var(--rot); } #neues .haupt { flex: none; }
+@media (max-width: 560px), (max-height: 420px) { #neues { padding: 18px; gap: 12px; } #neues h2 { font-size: 24px; } #neues ul { font-size: 17px; } }
