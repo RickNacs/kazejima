@@ -159,8 +159,23 @@ const World = (() => {
     addRoad({ name: 'rummel', w: 9, kind: 'plain', prio: 1, pts: [[77, 545], [40, 547], [-12, 547]] });
     // unter festen Flächen das Gelände etwas absenken, damit nichts durchscheint
     for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) for (const a of AREAS) if (a.surf && areaDist(a, i * CELL - HALF, j * CELL - HALF) < -1) H[k] = a.h - .3;
-    einmuendungen(); freilegen();
+    rampenplaetze(); einmuendungen(); freilegen();
   }
+  /* ---------- Holzrampen am Hang: [x, z, Richtung, Länge, Höhe] ----------
+     Unter jeder wird der Boden eingeebnet, sonst ragt die Wiese durch die Bretter. y = Höhe des Platzes */
+  const HOLZ = [[-150, 655, -1.7, 11, 2.2], [-40, 0, 2.6, 12, 2.6], [-90, -430, 2.2, 12, 2.4], [610, -250, .4, 11, 2.2], [330, -430, -1.9, 12, 2.6], [-560, -250, 2.9, 11, 2.2], [110, 152, -1.2, 10, 2]].map(([x, z, yaw, l, h]) => ({ x, z, yaw, l, h, w: 7, y: 0 }));
+  function rampenplaetze() {
+    for (const r of HOLZ) {
+      const s = Math.sin(r.yaw), c = Math.cos(r.yaw); let n = 0; r.y = 0;
+      for (const u of [-1, -.5, 0, .5, 1]) for (const v of [-1, 0, 1]) { r.y += terrainY(r.x + u * r.l / 2 * s + v * r.w / 2 * c, r.z + u * r.l / 2 * c - v * r.w / 2 * s); n++; } r.y /= n;
+      for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) {
+        const dx = i * CELL - HALF - r.x, dz = j * CELL - HALF - r.z; if (dx * dx + dz * dz > 1600) continue;
+        const u = Math.max(0, Math.abs(dx * s + dz * c) - r.l / 2), v = Math.max(0, Math.abs(dx * c - dz * s) - r.w / 2);
+        H[k] = lerp(H[k], r.y, (1 - smooth(7.2, 25, Math.hypot(u, v))) * smooth(3, 14, RD[k]));
+      }
+    }
+  }
+
   /* ---------- Einmündungen: wo eine Straße auf eine andere oder auf einen Platz trifft ----------
      Die Nebenstraße hört vor der Hauptstraße auf; dazwischen liegt ein Trichter mit runden Ecken. g[a][b] = Punkte des Trichters, a = 0 an der Hauptstraße */
   const muendungen = [], hoch = r => .02 + r.prio * .014;
@@ -418,5 +433,5 @@ const World = (() => {
     return c;
   }
 
-  return { N, CELL, HALF, H, PR, RD, AREAS, MTN, BAY, ASPHALT, GRASS, SAND, WOOD, area, areaDist, coastR, roads, road, ramps, addRamp, makeTerrain, makeRoads, terrainY, ground, roadAt, roadDist, nearestRoad, terrainMesh, roadMeshes, muendungen, trichter, amTrichter, ribbon, mapCanvas };
+  return { N, CELL, HALF, H, PR, RD, AREAS, MTN, BAY, ASPHALT, GRASS, SAND, WOOD, area, areaDist, coastR, roads, road, ramps, HOLZ, addRamp, makeTerrain, makeRoads, terrainY, ground, roadAt, roadDist, nearestRoad, terrainMesh, roadMeshes, muendungen, trichter, amTrichter, ribbon, mapCanvas };
 })();

@@ -269,9 +269,10 @@ const Cars = (() => {
     wheelMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .5, side: THREE.DoubleSide });
     hlMat = new THREE.MeshStandardMaterial({ color: '#eef4f6', roughness: .12, metalness: .3, emissive: '#fff4d8', emissiveIntensity: .55 }); Env.onSet.push(n => { hlMat.emissiveIntensity = .55 + n * 1.8; neonK = lerp(.34, 1, Math.min(1, n * 1.15)); });
   }
+  const ROSE = '#e58a7b'; // Belohnung für zehn Aufträge
   const GOLD = '#e8a317'; // Belohnung für alle Sterne: echter Metalllack
   const LACK = [[.2, .42, .8, 1, 0], [.72, .34, 1.15, 1, 0], [.1, .82, .45, 0, 0], [.45, .3, 1.1, 1, 1], [1, .07, 1.5, 1, 0]]; // je Lackart: Metall, Rauheit, Spiegelung, Klarlack, Farbwechsel
-  const tint = (m, c, art = 0) => { const L = c === GOLD ? [.95, .24, 1.35, 1, 0] : LACK[art] || LACK[0]; m.color.set(c);[m.metalness, m.roughness, m.envMapIntensity, m.clearcoat, m.iridescence] = L; m.iridescenceIOR = 1.9; m.iridescenceThicknessRange = [180, 420]; m.needsUpdate = true; return m; };
+  const tint = (m, c, art = 0) => { const L = c === GOLD || c === ROSE ? [.95, .24, 1.35, 1, 0] : LACK[art] || LACK[0]; m.color.set(c);[m.metalness, m.roughness, m.envMapIntensity, m.clearcoat, m.iridescence] = L; m.iridescenceIOR = 1.9; m.iridescenceThicknessRange = [180, 420]; m.needsUpdate = true; return m; };
   const paintMat = (c, art) => tint(new THREE.MeshPhysicalMaterial({ vertexColors: true, clearcoat: 1, clearcoatRoughness: .03 }), c, art);
   function plateTex(text) { // japanisches Format: oben Ort und Klasse, unten groß der eigene Text, grün auf weiß
     return canvasTex(512, 256, (g, w, h) => {
@@ -322,5 +323,5 @@ const Cars = (() => {
     }
   }
   const hood = {}; for (const id in SPECS) { const z = SPECS[id].ws[0]; hood[id] = { z: z - .06, y: curve(SPECS[id].topL)(z) + .47, back: SPECS[id].L / 2 + .1, up: curve(SPECS[id].topL)(-1.2) + .1 }; } // Blick über die Motorhaube: knapp vor der Frontscheibe, beim Umsehen hinter dem Heck
-  return { SPECS, ORDER, LEISTUNG, OPTIK, teil, tuned, werte, PAINT, NEON, GOLD, hood, shade(v) { dark = v; if (shMat) shMat.opacity = v; }, init, build, parked, geometry };
+  return { SPECS, ORDER, LEISTUNG, OPTIK, teil, tuned, werte, PAINT, NEON, GOLD, ROSE, hood, shade(v) { dark = v; if (shMat) shMat.opacity = v; }, init, build, parked, geometry };
 })();

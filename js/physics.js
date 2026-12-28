@@ -15,7 +15,7 @@ class Car {
   }
   place(x, z, yaw, y) {
     this.x = x; this.z = z; this.yaw = yaw; this.y = this.yv = y === undefined ? World.ground(x, z).y : y; this.vx = this.vy = this.vz = this.w = 0; this.steer = 0; this.pitch = this.roll = 0; this.gr = true; this.air = 0; this.jump0 = null; this.e = 0; this.hub = 0;
-    this.auf = World.ground(x, z).st; if (this.auf && this.y < World.ground(x, z).y - .9) this.auf = null; this.gA = this.y; this.gB = 0; this.eck = this.eck || [0, 0, 0, 0]; this.dr = 0; this.beta = 0; this.off = 0; this.sand = 0; this.ax = 0; this.ay = 0; this.br = 0; this.bp = 0; this.bh = 0; this.bvr = this.bvp = this.bvh = 0; this.vf = this.vl = 0; this.gear = 1; this.rpm = .2; this.shift = 0; this.nOn = false; this.hitT = 0; this.wet = false; this.spin = 0;
+    this.auf = World.ground(x, z).st; if (this.auf && this.y < World.ground(x, z).y - .9) this.auf = null; this.gA = this.y; this.gB = 0; this.eck = this.eck || [0, 0, 0, 0]; this.dr = 0; this.beta = 0; this.off = 0; this.sand = 0; this.ax = 0; this.ay = 0; this.br = 0; this.bp = 0; this.bh = 0; this.bvr = this.bvp = this.bvh = 0; this.vf = this.vl = 0; this.gear = 1; this.rpm = .2; this.shift = 0; this.nOn = false; this.hitT = 0; this.wet = false; this.spin = 0; this.bo = 0;
   }
   get speed() { return Math.hypot(this.vx, this.vz); }
 
@@ -58,8 +58,14 @@ class Car {
     if (this.shift > 0) this.shift -= dt; else if (g < 6 && r > GE[g] * (.99) && I.thr > 0) { this.gear++; this.shift = .16; } else if (g > 1 && r < GE[g - 1] * .8) { this.gear--; this.shift = .09; }
     const lo = GE[this.gear - 1] * .55, rt = clamp((r - lo) / (GE[this.gear] - lo), 0, 1.06), free = !this.gr || this.dr > .5 ? .25 * I.thr : 0; this.rpm = damp(this.rpm, this.shift > 0 ? .38 + rt * .3 : clamp(.22 + rt * .78 + free + (av < 3 ? I.thr * .3 : 0), .14, 1.04), this.shift > 0 ? 16 : 10, dt);
 
+    // Burnout: im Stand Gas und Bremse (oder Handbremse) zusammen. Die Hinterräder drehen durch, mit Lenken kreist das Heck um die Vorderräder
+    const bo = this.player && this.hand && this.gr && I.thr > .5 && (I.brk > .5 || I.hb) && !this.wet && sp < (this.bo > .25 ? 7.5 : 3.5); this.bo = bo ? Math.min(1, this.bo + dt * 3.2) : Math.max(0, this.bo - dt * 2.2);
     let ax = 0;
-    if (this.gr) {
+    if (bo) {
+      const st = this.steer, wz = st * 3.4 * this.bo; this.w += (wz - this.w) * (1 - Math.exp(-5 * dt)); this.dr = 0; this.beta = 0; this.gear = 1; this.nOn = false;
+      vf += (Math.abs(st) * 1.1 - vf) * (1 - Math.exp(-6 * dt)); vl += (-this.w * this.S.zf * .85 - vl) * (1 - Math.exp(-9 * dt)); this.ay = this.w * 5; ax = 5 + Math.sin(this.spin * 1.7) * 3;
+      this.rpm = damp(this.rpm, .9 + Math.random() * .12, 9, dt);
+    } else if (this.gr) {
       const grip = P.grip * (1 - off * (1 - (this.hand ? Math.max(.84, P.offGrip) : P.offGrip))) * (1 - sand * .12), idle = !I.thr && !I.brk;
       if (I.thr > 0) { if (vf < -1) ax += P.brake; else { const k = vf / top; if (k < 1) ax += P.acc * I.thr * (this.shift > 0 ? .3 : 1) * (1 - Math.pow(Math.max(0, k), 2.4)) * (1 - off * .25); if (this.nOn) ax += (P.nKraft || 9) * clamp(1.6 - k * 1.5, 0, 1); } }
       if (this.player && I.thr > 0 && this.dr < .3) ax -= 9 * smooth(.6, 1, Math.abs(this.steer)) * smooth(18, 34, vf); // Kurvenhilfe: voll eingeschlagen nimmt das Auto von selbst etwas Gas weg
@@ -101,7 +107,7 @@ class Car {
     const n = Math.min(4, Math.ceil(dt / .008)), h = dt / n; for (let i = 0; i < n; i++) { this.bvr += ((clamp(this.ay * .0042, -.085, .085) - this.br) * 130 - this.bvr * 13) * h; this.br += this.bvr * h; this.bvp += ((clamp(-this.ax * .0034, -.05, .085) - this.bp) * 120 - this.bvp * 12) * h; this.bp += this.bvp * h; this.bvh += (-this.bh * 150 - this.bvh * 13) * h; this.bh = clamp(this.bh + this.bvh * h, -.14, .12); }
     // Federweg begrenzen, damit kein Kotflügel in den Reifen eintaucht; die Karosserie kippt um ihre Mitte statt um den Boden
     const frei = s.arch - s.rw + .05 - m.tief, bh = Math.max(this.bh, -frei * .6), neig = Math.abs(this.br) * s.tr / 2 + Math.abs(this.bp) * s.zf, q = Math.min(1, Math.max(0, frei + bh) / Math.max(.001, neig)), br = this.br * q, bp = this.bp * q;
-    m.body.rotation.set(bp, 0, br); m.body.position.set(br * .6, bh - m.tief, -bp * .6); this.spin = (this.spin + (this.in.hb && this.gr ? 0 : this.vf + (this.dr > .4 ? this.in.thr * 14 : 0)) / s.rw * dt) % TAU;
+    m.body.rotation.set(bp, 0, br); m.body.position.set(br * .6, bh - m.tief, -bp * .6); this.spin = (this.spin + (this.bo > .05 ? 26 * this.bo : this.in.hb && this.gr ? 0 : this.vf + (this.dr > .4 ? this.in.thr * 14 : 0)) / s.rw * dt) % TAU;
     const st = this.steer * lerp(.44, .16, clamp(Math.abs(this.vf) / 40, 0, 1)) + (Math.abs(this.beta) > .15 && this.vf > 5 ? clamp(this.beta * .55, -.3, .3) : 0);
     m.wheels.forEach((w, i) => { if (i < 2) { w.st.rotation.y = st; w.w.rotation.x = (w.w.rotation.x + this.vf / s.rw * dt) % TAU; } else w.w.rotation.x = this.spin; w.st.position.y = damp(w.st.position.y, s.rw + (this.gr ? clamp(rad[i] - this.hub, -.08, .03) : -.06), 24, dt); });
     const brake = this.in.brk > 0 && this.vf > .5 || this.in.hb; m.tail.emissiveIntensity = damp(m.tail.emissiveIntensity, brake ? 2.4 : .3 + Env.night * .7, 18, dt);

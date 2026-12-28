@@ -8,7 +8,7 @@
 
   /* ---------- Spielstand (bleibt im Browser gespeichert) ---------- */
   const KEY = 'vollgas-insel-v1';
-  const S = { stand: 2, car: 'skyline', tune: {}, paint: { skyline: '#0b5fc4', kitsune: '#eef0ee', tengu: '#15171b', blitz: '#d11f1a', donner: '#f05a0c', flitzer: '#ffbe00', brocken: '#4fae1c' }, stripe: { skyline: false, kitsune: true, tengu: false, blitz: false, donner: true, flitzer: false, brocken: false }, neon: { skyline: '#10d8ff', kitsune: '#ff2f8e', tengu: '#10d8ff', blitz: '', donner: '', flitzer: '', brocken: '' }, plate: 'RickNacs', zeit: 'tag', track: 'track', level: 1, laps: { track: 3, ring: 1, city: 3 }, sound: true, music: true, lautT: 70, lautM: 70, grafik: 'auto', hilfe: 'an', cam: 0, best: {}, lap: {}, stars: [], radar: {}, jump: 0, drift: 0 };
+  const S = { stand: 2, car: 'skyline', tune: {}, paint: { skyline: '#0b5fc4', kitsune: '#eef0ee', tengu: '#15171b', blitz: '#d11f1a', donner: '#f05a0c', flitzer: '#ffbe00', brocken: '#4fae1c' }, stripe: { skyline: false, kitsune: true, tengu: false, blitz: false, donner: true, flitzer: false, brocken: false }, neon: { skyline: '#10d8ff', kitsune: '#ff2f8e', tengu: '#10d8ff', blitz: '', donner: '', flitzer: '', brocken: '' }, plate: 'RickNacs', zeit: 'tag', track: 'track', level: 1, laps: { track: 3, ring: 1, city: 3 }, sound: true, music: true, lautT: 70, lautM: 70, grafik: 'auto', hilfe: 'an', cam: 0, best: {}, lap: {}, stars: [], radar: {}, jump: 0, drift: 0, burnout: 0, auftr: 0, herz: 0 };
   function take(o) { // gespeicherten Stand übernehmen, Unpassendes auslassen
     if (o) for (const k in S) { const a = S[k], b = o[k]; if (b == null || typeof a !== typeof b || Array.isArray(a) !== Array.isArray(b)) continue; S[k] = typeof a === 'object' && !Array.isArray(a) ? Object.assign(a, b) : b; }
     if (o && !(o.stand >= 2)) { S.car = 'skyline'; S.plate = 'RickNacs'; S.stand = 2; } // nach der Tuning-Erweiterung einmal das neue Auto und das neue Kennzeichen zeigen
@@ -70,7 +70,7 @@
     KeyC() { if (!driving()) return; S.cam = (S.cam + 1) % 4; store(); if (S.cam === 2 || S.cam === 3) cut(); else glide(.6); Hud.points('Kamera: ' + ['nah', 'fern', 'Motorhaube', 'von oben'][S.cam], '', 1200); },
     KeyR() { if (driving() && !(race && race.time < 0)) resetMe(); },
     KeyT() { if (state !== 'load') setZeit({ tag: 'abend', abend: 'nacht', nacht: 'tag' }[S.zeit]); },
-    KeyG() { if (state === 'free' && !paused) toShop('free'); },
+    KeyE() { if (state === 'free' && !paused) Auftrag.abbruch(); }, KeyG() { if (state === 'free' && !paused) toShop('free'); },
     KeyM() { setMusic(!S.music); }, KeyF() { full(); },
     KeyP() { if (state === 'race' || state === 'free') setPause(!paused); }, Escape() { if (state === 'setup') toMenu(true); else if (state === 'shop') shopEnd(); else hot.KeyP(); }
   };
@@ -156,16 +156,16 @@
   function newMe() {
     const o = me && [me.x, me.z, me.yaw]; if (me) me.dispose(); const p = S.paint[S.car]; me = new Car(S.car, p, { tune: S.tune[S.car], plate: S.plate || 'RickNacs', stripe: S.stripe[S.car] ? stripeFor(p) : null, neon: S.neon[S.car], name: 'Du', player: true }); me.farbe = p; me.ghost = 0; if (o) me.place(...o); scene.add(me.model.root);
     me.on = {
-      hit(c, v, x, y, z) { Snd.play.crash(v); if (v > 4) Fx.spark(x, y, z, Math.min(34, 4 + v * 1.1 | 0)); shake = Math.min(1.1, Math.max(shake, v / 22)); if (v > 6) dropDrift(); },
+      hit(c, v, x, y, z) { Snd.play.crash(v); if (v > 4) Fx.spark(x, y, z, Math.min(34, 4 + v * 1.1 | 0)); shake = Math.min(1.1, Math.max(shake, v / 22)); if (v > 6) dropDrift(); Auftrag.stoss(v); },
       prop() { Snd.play.prop(); shake = Math.max(shake, .18); },
-      land(c, v, air) { if (air > .12) Snd.play.land(v); if (v > 8) shake = Math.max(shake, Math.min(.8, v / 26)); if (air > .4) for (let i = 0; i < 14; i++) c.off > .5 ? Fx.dust(c.x + (Math.random() - .5) * 2, c.y, c.z + (Math.random() - .5) * 3, c.vx, c.vz, false) : Fx.smoke(c.x + (Math.random() - .5) * 2, c.y, c.z + (Math.random() - .5) * 3, c.vx, c.vz, .3); if (air > .85 && c.jump0) jumped(Math.hypot(c.x - c.jump0[0], c.z - c.jump0[1])); }
+      land(c, v, air) { if (air > .12) Snd.play.land(v); if (v > 8) shake = Math.max(shake, Math.min(.8, v / 26)); if (air > .3) Auftrag.stoss(v); if (air > .4) for (let i = 0; i < 14; i++) c.off > .5 ? Fx.dust(c.x + (Math.random() - .5) * 2, c.y, c.z + (Math.random() - .5) * 3, c.vx, c.vz, false) : Fx.smoke(c.x + (Math.random() - .5) * 2, c.y, c.z + (Math.random() - .5) * 3, c.vx, c.vz, .3); if (air > .85 && c.jump0) jumped(Math.hypot(c.x - c.jump0[0], c.z - c.jump0[1])); }
     };
   }
   const spotAt = { x: 0, z: 0, yaw: 0 };
   function toSpot() { me.place(spotAt.x, spotAt.z, spotAt.yaw); }
   function menuCam() { C.orb = spotAt.yaw + 2.55; C.sw = 0; }
   function refresh() { cars = [me]; if (race) for (const e of race.list) { if (e.c !== me) cars.push(e.c); } else for (const o of Traffic.list) cars.push(o.c); others = cars.filter(c => c !== me); }
-  function clearAll() { Traffic.clear(); if (race) { for (const e of race.list) if (e.c !== me) e.c.dispose(); race = null; } for (const t of Tracks.list) t.group.visible = false; Col.group = ''; Dyn.resetAll(); Fx.clear(); Hud.hush(); lamp(0); $('falsch').classList.remove('an'); dropDrift(); me.ghost = 0; me.model.root.visible = true; refresh(); }
+  function clearAll() { Auftrag.stop(); Traffic.clear(); if (race) { for (const e of race.list) if (e.c !== me) e.c.dispose(); race = null; } for (const t of Tracks.list) t.group.visible = false; Col.group = ''; Dyn.resetAll(); Fx.clear(); Hud.hush(); lamp(0); $('falsch').classList.remove('an'); dropDrift(); me.ghost = 0; me.model.root.visible = true; refresh(); }
   function resetMe() {
     if (race) { const p = race.t.path, i = race.me.good; me.place(p.x[i], p.z[i], Math.atan2(p.tx[i], p.tz[i]), p.y[i] + .25); race.me.i = i; race.me.lost = 0; } else { const q = World.nearestRoad(me.x, me.z, me.yaw); me.place(q.x - Math.cos(q.yaw) * 2.6, q.z + Math.sin(q.yaw) * 2.6, q.yaw, q.y + .25); }
     me.ghost = 2; me.sunk = false; dropDrift(); cut();
@@ -179,7 +179,7 @@
   let shopVon = 'menu', shopZu = false, reiter = 'auto';
   function toShop(von) { fade(() => { shopVon = von; setPause(false); clearAll(); newMe(); const q = City.WERK; me.place(q.x, q.z, q.yaw); refresh(); C.orb = -.75 - Math.PI / 2; C.sw = 0; C.near = 1; C.lift = 0; setState('shop'); showShop(); showCar(); free = room(); cut(); }); }
   function shopEnd() {
-    if (shopVon === 'menu') return toMenu(); fade(() => { shopZu = true; setState('free'); newMe(); me.nitro = 1; C.near = 1; cut(); Traffic.spawn(Q.l < 2 ? 9 : 16, scene, me.x, me.z); refresh(); showStars(); Hud.msg('Gute Fahrt', Cars.SPECS[S.car].name, { t: 1900, ja: '出発' }); });
+    if (shopVon === 'menu') return toMenu(); fade(() => { shopZu = true; setState('free'); newMe(); me.nitro = 1; C.near = 1; cut(); Traffic.spawn(Q.l < 2 ? 9 : 16, scene, me.x, me.z); refresh(); showStars(); Auftrag.start(); Hud.msg('Gute Fahrt', Cars.SPECS[S.car].name, { t: 1900, ja: '出発' }); });
   }
   const teile = () => S.tune[S.car] = Cars.teil(S.tune[S.car]);
   function umbau(k, v, laut) { teile()[k] = v; store(); newMe(); refresh(); if (laut) { me.bvh = -1.1; Snd.play.prop(); } showShop(); showCar(); }
@@ -200,15 +200,15 @@
   function werkstattPlatz() { const q = City.WERK, d = Math.hypot(me.x - q.x, me.z - q.z); if (d > 9) shopZu = false; if (d > 4.2 || shopZu || fading) return; if (me.speed < 3) { shopZu = true; toShop('free'); } else Hud.points('Anhalten für die Werkstatt', '', 500); }
   function toSetup() { fade(() => { clearAll(); setState('setup'); showSetup(); C.fl = Tracks.get(S.track).start; cut(); }); }
   function startFree(o) {
-    const go = () => { setState('free'); Traffic.spawn(Q.l < 2 ? 9 : 16, scene, me.x, me.z); refresh(); showStars(); if (!o) Hud.msg('Freie Fahrt', S.stars.length < Props.stars.length ? `Noch ${Props.stars.length - S.stars.length} Sterne sind auf der Insel versteckt` : 'Alle Sterne gefunden', { t: 3200, ja: '出発' }); help(); };
+    const go = () => { setState('free'); Traffic.spawn(Q.l < 2 ? 9 : 16, scene, me.x, me.z); refresh(); showStars(); Auftrag.start(); if (!o) Hud.msg('Freie Fahrt', S.stars.length < Props.stars.length ? `Noch ${Props.stars.length - S.stars.length} Sterne sind versteckt. In der Stadt gibt es Aufträge` : 'In der Stadt warten Aufträge auf dich', { t: 3200, ja: '出発' }); help(); };
     if (state === 'menu') { me.place(me.x, me.z, me.yaw); C.yaw = me.yaw; C.y = me.yv; C.near = 1; C.lift = 0; glide(1.5); go(); } else fade(() => { clearAll(); toSpot(); cut(); go(); });
   }
-  let helpT = 0; function help() { helpT = 11; Hud.keys($('hilfe'), [['↑ ↓ ← →', 'Fahren'], ['Leertaste', 'Driften'], ['N', 'Nitro'], ...(race ? [['C', 'Kamera']] : []), ['R', 'Zurücksetzen'], ...(race ? [] : [['G', 'Werkstatt']]), ['Esc', race ? 'Pause' : 'Karte']]); $('hilfe').classList.add('an'); }
+  let helpT = 0; function help() { helpT = 11; Hud.keys($('hilfe'), [['↑ ↓ ← →', 'Fahren'], ['Leertaste', 'Driften'], ['N', 'Nitro'], ...(race ? [['C', 'Kamera']] : [['↑ + ↓', 'Burnout']]), ['R', 'Zurücksetzen'], ...(race ? [] : [['G', 'Werkstatt']]), ['Esc', race ? 'Pause' : 'Karte']]); $('hilfe').classList.add('an'); }
   function setPause(v) {
     if (v === paused || (v && !(state === 'race' || state === 'free'))) return; paused = v; body.classList.toggle('paused', v); letGo(); if (v) merken(); dirty = true; Snd.horn(false); if (!v) { last = 0; view.focus({ preventScroll: true }); return; }
     Snd.update(me, cars, { x: 0, z: 0, rx: 1, rz: 0 }, false); Hud.drawMap($('mapBig'), me, race && race.t, race ? null : Props.stars); $('pauseTitle').textContent = race ? race.t.name : 'Pause'; const d = $('rekorde'); d.textContent = '';
     $('zHilfe').style.display = race ? '' : 'none';
-    for (const [a, b] of [['Sterne', `${S.stars.length} von ${Props.stars.length}`], ['Weitester Sprung', S.jump ? Math.round(S.jump) + ' m' : '–'], ['Bester Drift', S.drift ? Hud.num(S.drift) : '–'], ['Schnellstes Blitzerfoto', Object.values(S.radar).length ? Math.max(...Object.values(S.radar)) + ' km/h' : '–']]) { const t = document.createElement('dt'), e = document.createElement('dd'); t.textContent = a; e.textContent = b; d.append(t, e); } $('pResume').focus({ preventScroll: true });
+    for (const [a, b] of [['Sterne', `${S.stars.length} von ${Props.stars.length}`], ['Weitester Sprung', S.jump ? Math.round(S.jump) + ' m' : '–'], ['Bester Drift', S.drift ? Hud.num(S.drift) : '–'], ['Aufträge', S.auftr ? `${S.auftr} (${S.herz} ♥)` : '–'], ['Bester Burnout', S.burnout ? Hud.num(S.burnout) : '–'], ['Schnellstes Blitzerfoto', Object.values(S.radar).length ? Math.max(...Object.values(S.radar)) + ' km/h' : '–']]) { const t = document.createElement('dt'), e = document.createElement('dd'); t.textContent = a; e.textContent = b; d.append(t, e); } $('pResume').focus({ preventScroll: true });
   }
 
   /* ---------- Rennen ---------- */
@@ -275,10 +275,16 @@
     if (n === N) { Snd.play.win(); Fx.confetti(me.x, me.y, me.z); Hud.msg('Alle Sterne gefunden!', 'Der Goldlack in der Garage ist jetzt frei', { t: 6000 }); buildPaints(); } else Hud.msg(`Stern ${n} von ${N}`, 'Nitro ist wieder voll');
   }
   function jumped(d) { if (state !== 'free' || d < 14) return; const rec = d > S.jump + .5; Hud.msg(`${Math.round(d)} m weit gesprungen`, rec ? 'Neuer Rekord' : `Rekord: ${Math.round(S.jump)} m`); if (rec) { S.jump = d; store(); } }
-  const D = { p: 0, t: 0 }; function dropDrift() { D.p = D.t = 0; $('punkte').classList.remove('an'); }
+  const D = { p: 0, t: 0 }, Bo = { p: 0, t: 0 }; function dropDrift() { D.p = D.t = Bo.p = Bo.t = 0; $('punkte').classList.remove('an'); }
   function drift(dt) {
     const a = Math.abs(me.beta); if (me.gr && a > .2 && me.vf > 5 && me.speed > 9) { D.p += me.speed * a * dt * 14; D.t = .75; me.nitro = Math.min(1, me.nitro + dt * a * .32); if (D.p > 40 && state === 'free') Hud.points('Drift ' + Hud.num(D.p), '', 0, 'ドリフト'); }
     else if (D.t > 0 && (D.t -= dt) <= 0) { const v = D.p; D.p = 0; if (state !== 'free') return; if (v > 120 && v > S.drift) { S.drift = v; store(); Hud.points('Drift ' + Hud.num(v), 'Neuer Rekord', 1900, 'ドリフト'); } else if (v > 40) Hud.points('Drift ' + Hud.num(v), v > 120 ? 'Rekord ' + Hud.num(S.drift) : '', 1100, 'ドリフト'); }
+  }
+  /* Burnout: Punkte für die Zeit mit durchdrehenden Reifen, Kreise zählen mehr */
+  function burnout(dt) {
+    if (me.bo > .4) { const v = dt * 420 * me.bo * (me.off > .5 ? .5 : 1) * (1 + Math.min(1.4, Math.abs(me.w) * .6)); Bo.p += v; Bo.t = .8; if (state === 'free' && Bo.p > 60) Hud.points('Burnout ' + Hud.num(Bo.p), '', 0, '全開'); return v; }
+    if (Bo.t > 0 && (Bo.t -= dt) <= 0) { const v = Bo.p; Bo.p = 0; if (state !== 'free') return 0; if (v > 300 && v > S.burnout) { S.burnout = v; store(); Hud.points('Burnout ' + Hud.num(v), 'Neuer Rekord', 1900, '全開'); } else if (v > 60) Hud.points('Burnout ' + Hud.num(v), v > 300 ? 'Rekord ' + Hud.num(S.burnout) : '', 1100, '全開'); }
+    return 0;
   }
   function radar(dt) {
     for (const b of Props.blitzer) {
@@ -287,7 +293,7 @@
     }
   }
   let photoT = 0; function snap(b, v) {
-    const o = S.radar[b.id] || 0, rec = v > o; if (rec) { S.radar[b.id] = v; store(); } $('fotoTempo').textContent = v + ' km/h'; $('fotoText').textContent = `${b.name}, erlaubt ${b.limit}` + (rec && o ? '. Neuer Rekord!' : ''); photoT = 3.6;
+    const o = S.radar[b.id] || 0, rec = v > o; if (rec) { S.radar[b.id] = v; store(); } Auftrag.blitz(b, v); $('fotoTempo').textContent = v + ' km/h'; $('fotoText').textContent = `${b.name}, erlaubt ${b.limit}` + (rec && o ? '. Neuer Rekord!' : ''); photoT = 3.6;
     const d = Math.hypot(me.x - b.x, me.z - b.z); photoCam.position.set(b.x, b.y + .5, b.z); photoCam.lookAt(me.x, me.y + .7, me.z); photoCam.aspect = W / H; const need = 2 * Math.atan(1.65 / d) * 180 / Math.PI; photoCam.fov = clamp(W / H < 1.6 ? need * 1.6 / (W / H) : need, 5, 80); photoCam.updateProjectionMatrix(); const f = scene.fog.near; scene.fog.near = 900; me.sync(0); const ex = ren.toneMappingExposure; ren.toneMappingExposure = ex * 1.35; ren.render(scene, photoCam); ren.toneMappingExposure = ex; scene.fog.near = f;
     const g = $('fotoBild').getContext('2d'), cw = view.width, ch = view.height, sw = Math.min(cw, ch * 1.6), sh = sw / 1.6; g.drawImage(view, (cw - sw) / 2, (ch - sh) / 2, sw, sh, 0, 0, 320, 200); g.fillStyle = '#000a'; g.fillRect(0, 182, 320, 18); g.fillStyle = '#fff'; g.font = '600 13px "Barlow Semi Condensed",sans-serif'; g.textBaseline = 'middle'; g.fillText(`${v} km/h   ${b.name}   ${S.plate || 'RickNacs'}`, 8, 191.5); $('foto').classList.add('an');
     Snd.play.flash(); const e = $('blitzlicht'); e.style.transition = 'none'; e.style.opacity = calm ? .25 : .8; e.getBoundingClientRect(); e.style.transition = 'opacity .45s'; e.style.opacity = 0;
@@ -307,7 +313,7 @@
 
   /* ---------- Orte zum Hinfahren ---------- */
   const ORTE = [['Stadt', .6, 300, 0, 50, 372], ['Werkstatt', City.WERK.x + 13.5, City.WERK.z - 40, 0, 125, 190], ['Rennstrecke', 0, 0, 0, 330, -30], ['Flugplatz', -420, -126, 0, -480, 60], ['Gipfel', -258, -333, 1.27, -250, -330], ['Strand', -13, 636, -.86, 60, 690], ['Bolzplatz', -262, 245, Math.PI / 2, -262, 262], ['Rummel', 8, 547, -Math.PI / 2, -130, 566], ['Brücke', 0, 0, 0, 640, 330]];
-  function goTo(o) { fade(() => { setPause(false); let [, x, z, y] = o; if (o[0] === 'Rennstrecke') { const t = Tracks.get('track'), i = t.start - 6, p = t.path; x = p.x[i]; z = p.z[i]; y = Math.atan2(p.tx[i], p.tz[i]); } if (o[0] === 'Brücke') ({ x, z, yaw: y } = spotAt); me.place(x, z, y); me.nitro = 1; me.ghost = 1.5; Fx.clear(); dropDrift(); cut(); C.near = 1; Traffic.spawn(Traffic.list.length || 12, scene, x, z); refresh(); Hud.msg(o[0], '', { t: 1700 }); }); }
+  function goTo(o) { fade(() => { setPause(false); let [, x, z, y] = o; if (o[0] === 'Rennstrecke') { const t = Tracks.get('track'), i = t.start - 6, p = t.path; x = p.x[i]; z = p.z[i]; y = Math.atan2(p.tx[i], p.tz[i]); } if (o[0] === 'Brücke') ({ x, z, yaw: y } = spotAt); me.place(x, z, y); me.nitro = 1; me.ghost = 1.5; Fx.clear(); dropDrift(); cut(); C.near = 1; Traffic.spawn(Traffic.list.length || 12, scene, x, z); refresh(); if (Auftrag.lauf) Auftrag.abbruch('Auftrag abgebrochen', 'Mit der Karte springen gilt nicht'); else Hud.msg(o[0], '', { t: 1700 }); }); }
 
   /* ---------- Bild für Bild ---------- */
   /* Fahrhilfe im Rennen: bremst rechtzeitig vor engen Kurven und lenkt sanft mit. Wer gegenlenkt oder driftet, behält das Steuer */
@@ -331,7 +337,7 @@
     if (me.ghost > 0) { me.ghost -= dt; me.model.root.visible = me.ghost <= 0 || calm || Math.floor(me.ghost * 9) % 2 === 0; }
     if (helpT > 0 && (helpT -= dt * (me.speed > 3 ? 1.4 : .6)) <= 0) $('hilfe').classList.remove('an'); if (photoT > 0 && (photoT -= dt) <= 0) $('foto').classList.remove('an');
     if (me.wet && !me.sunk) { me.sunk = true; Fx.splash(me.x, me.z); Snd.play.splash(); if (state === 'free') Hud.points('Platsch!', '', 1300); setTimeout(() => { if (me.sunk) fade(resetMe); }, 350); }
-    if (race) { if (race.time >= 0) { raceFrame(dt); if (!race.over) drift(dt); } return; } drift(dt); radar(dt); ballFrame(dt); werkstattPlatz();
+    if (race) { if (race.time >= 0) { raceFrame(dt); if (!race.over) drift(dt); } return; } drift(dt); Auftrag.burnout(burnout(dt)); radar(dt); ballFrame(dt); werkstattPlatz(); Auftrag.update(dt, cam.position);
     for (let i = 0; i < Props.stars.length; i++) { const s = Props.stars[i]; if (!s.got && Math.abs(s.x - me.x) < 2.9 && Math.abs(s.z - me.z) < 2.9 && Math.abs(s.y - me.y - .6) < 2.6) star(i); }
   }
   let hudT = 0; const ear = { x: 0, z: 0, rx: 1, rz: 0 };
@@ -362,11 +368,11 @@
   function neuBauen() {
     if (!window.SpielApp) return; const b = $('btnNeu'), t = b.querySelector('span'), info = $('neuInfo'); let stand = null, zt, laeuft = false; b.hidden = false;
     const sag = s => { info.textContent = s; info.hidden = false; clearTimeout(zt); zt = setTimeout(() => info.hidden = true, 6000); };
-    const zeig = () => { const da = stand && stand.neueste > stand.version; b.classList.toggle('neu', !!da); b.title = da ? `Version ${stand.neueste}: ${stand.neu}` : stand ? `Version ${stand.version}` : ''; t.textContent = laeuft ? 'Wird geholt …' : 'Aktualisieren'; };
+    const zeig = () => { const da = stand && stand.neueste > stand.version; b.classList.toggle('neu', !!da); b.title = da ? `Version ${stand.neu}` : `Version ${Neues.name}`; t.textContent = laeuft ? 'Wird geholt …' : 'Aktualisieren'; };
     const schau = async () => { const r = await fetch('/stand.json'); if (!r.ok) throw 0; stand = await r.json(); zeig(); };
     b.addEventListener('click', async () => {
       if (laeuft) return; laeuft = true; zeig();
-      try { await schau(); if (stand.neueste <= stand.version) { sag(`Du hast schon die neueste Version (${stand.version}).`); Neues.alle(); } else { store(); merken(); const r = await fetch('/aktualisieren', { method: 'POST' }); if (!r.ok) throw 0; location.reload(); return; } }
+      try { await schau(); if (stand.neueste <= stand.version) { sag(`Du hast schon die neueste Version (${Neues.name}).`); Neues.alle(); } else { store(); merken(); const r = await fetch('/aktualisieren', { method: 'POST' }); if (!r.ok) throw 0; location.reload(); return; } }
       catch (e) { sag('Das Aktualisieren hat nicht geklappt. Dein Spiel läuft unverändert weiter. Versuche es noch einmal.'); }
       laeuft = false; zeig();
     });
@@ -389,10 +395,10 @@
     $('stripe').setAttribute('aria-pressed', !!S.stripe[S.car]); $('stripe').textContent = s.panda ? 'Zweifarbig' : 'Streifen'; showNeon(); for (const b of document.querySelectorAll('.farben button')) b.setAttribute('aria-checked', b.dataset.v === S.paint[S.car]);
   }
   function showNeon() { const v = S.neon[S.car] || '', b = $('neon'), n = (Cars.NEON.find(q => q[1] === v) || Cars.NEON[0])[0]; b.style.setProperty('--n', v || '#0000'); b.classList.toggle('an', !!v); b.setAttribute('aria-label', 'Neonlicht unter dem Auto: ' + n); b.title = 'Neonlicht: ' + n; }
-  const buildPaints = () => { fillPaints($('paints')); showCar(); };
+  const ZIEL_LACK = 10, buildPaints = () => { fillPaints($('paints')); showCar(); };
   function fillPaints(el) {
     const all = S.stars.length >= Props.stars.length; el.textContent = '';
-    for (const [n, c] of [...Cars.PAINT, ['Gold', Cars.GOLD]]) { const b = document.createElement('button'), gold = c === Cars.GOLD; b.dataset.v = c; b.style.setProperty('--c', gold ? 'linear-gradient(135deg,#fff0b0,#e8a317 45%,#9a6200)' : c); b.setAttribute('role', 'radio'); b.title = gold && !all ? 'Gold: finde alle 30 Sterne' : n; b.setAttribute('aria-label', b.title); b.disabled = gold && !all; b.addEventListener('click', () => { S.paint[S.car] = c; store(); me.model.paint(c); me.farbe = c; if (S.stripe[S.car]) me.model.stripe(stripeFor(c)); showCar(); }); el.append(b); }
+    for (const [n, c] of [...Cars.PAINT, ['Gold', Cars.GOLD], ['Rosé-Gold', Cars.ROSE]]) { const b = document.createElement('button'), gold = c === Cars.GOLD; b.dataset.v = c; b.style.setProperty('--c', gold ? 'linear-gradient(135deg,#fff0b0,#e8a317 45%,#9a6200)' : c); b.setAttribute('role', 'radio'); const rose = c === Cars.ROSE, zu = gold && !all || rose && S.auftr < ZIEL_LACK; if (rose) b.style.setProperty('--c', 'linear-gradient(135deg,#ffe3d8,#e58a7b 45%,#9c4a40)'); b.title = zu ? gold ? 'Gold: finde alle 30 Sterne' : `Rosé-Gold: erledige ${ZIEL_LACK} Aufträge in der Stadt` : n; b.setAttribute('aria-label', b.title); b.disabled = zu; b.addEventListener('click', () => { S.paint[S.car] = c; store(); me.model.paint(c); me.farbe = c; if (S.stripe[S.car]) me.model.stripe(stripeFor(c)); showCar(); }); el.append(b); }
   }
   function streifen() { const v = S.stripe[S.car] = !S.stripe[S.car]; store(); me.model.stripe(v ? stripeFor(S.paint[S.car]) : null); showCar(); }
   function neonWeiter(d) { const N = Cars.NEON, i = N.findIndex(q => q[1] === (S.neon[S.car] || '')); S.neon[S.car] = N[(i + d + N.length) % N.length][1]; store(); me.model.neon(S.neon[S.car]); showNeon(); }
@@ -410,9 +416,9 @@
     const pl = $('plate'); pl.value = S.plate; let pt; pl.addEventListener('input', () => { const v = pl.value.replace(/[^A-Za-zÄÖÜäöüß0-9 -]/g, ''); if (v !== pl.value) pl.value = v; S.plate = v.trim(); store(); clearTimeout(pt); pt = setTimeout(() => me.model.plate(S.plate || 'RickNacs'), 120); }); pl.addEventListener('blur', () => { if (!S.plate) { S.plate = pl.value = 'RickNacs'; store(); } });
     on('setupBack', () => toMenu()); for (const b of $('strecken').children) b.addEventListener('click', () => { S.track = b.dataset.v; store(); showSetup(); C.fl = Tracks.get(S.track).start; cut(); }); const lap = d => { S.laps[S.track] = clamp(S.laps[S.track] + d, 1, 9); store(); showSetup(); }; on('lapMinus', () => lap(-1)); on('lapPlus', () => lap(1)); on('startRace', () => fade(startRace));
     on('btnMusic', () => setMusic(!S.music)); lautBauen(); neuBauen(); on('btnFull', full); on('btnPause', () => setPause(true)); if (!document.fullscreenEnabled) $('btnFull').hidden = true; setMusic(S.music); setSound(S.sound);
-    on('pResume', () => setPause(false)); on('pRestart', () => fade(() => { setPause(false); startRace(); })); on('pReset', () => { setPause(false); resetMe(); }); on('pMenu', () => toMenu()); on('rAgain', () => fade(startRace)); on('rMenu', () => toMenu());
+    on('pResume', () => setPause(false)); on('pRestart', () => fade(() => { setPause(false); startRace(); })); on('pReset', () => { setPause(false); resetMe(); }); on('pAuftrag', () => { setPause(false); Auftrag.abbruch(); }); on('pMenu', () => toMenu()); on('rAgain', () => fade(startRace)); on('rMenu', () => toMenu());
     for (const o of ORTE) { const b = document.createElement('button'); b.textContent = o[0]; b.style.left = (o[4] + 900) / 18 + '%'; b.style.top = (o[5] + 900) / 18 + '%'; b.title = 'Hierhin fahren'; b.addEventListener('click', () => goTo(o)); $('karte').append(b); }
-    Hud.keys($('tasten'), [['↑ ↓ ← →', 'Fahren'], ['Leertaste', 'Handbremse, Drift'], ['N', 'Nitro'], ['C', 'Kamera'], ['V', 'Nach hinten sehen'], ['Rechtsklick', 'Halten: umsehen'], ['R', 'Zurücksetzen'], ['H', 'Hupe'], ['G', 'Werkstatt'], ['T', 'Tageszeit'], ['M', 'Musik'], ['F', 'Vollbild']]); addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#touch')) Snd.play.click(); });
+    Hud.keys($('tasten'), [['↑ ↓ ← →', 'Fahren'], ['Leertaste', 'Handbremse, Drift'], ['↑ + ↓', 'Burnout im Stand'], ['N', 'Nitro'], ['C', 'Kamera'], ['V', 'Nach hinten sehen'], ['Rechtsklick', 'Halten: umsehen'], ['R', 'Zurücksetzen'], ['H', 'Hupe'], ['G', 'Werkstatt'], ['E', 'Auftrag abbrechen'], ['T', 'Tageszeit'], ['M', 'Musik'], ['F', 'Vollbild']]); addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#touch')) Snd.play.click(); });
   }
 
   /* ---------- Laden ---------- */
@@ -424,7 +430,7 @@
     const nap = () => new Promise(r => setTimeout(r, 12)); await Promise.race([Promise.all([...['500', '600', '700'].map(w => document.fonts.load(w + ' 40px "Barlow Semi Condensed"')), document.fonts.load('40px "Dela Gothic One"', '全開'), document.fonts.load('700 40px "Noto Sans JP"', '全開')]).catch(() => { }), new Promise(r => setTimeout(r, 3500))]);
     const L = [
       ['Insel wird aufgeschüttet', () => World.makeTerrain()], ['Straßen werden geteert', () => World.makeRoads()], ['Meer wird eingelassen', () => Env.init(scene, ren, 1024)], ['Rasen wird ausgerollt', () => { World.terrainMesh(scene); World.roadMeshes(scene); Mat.init(); Signs.init(); Neon.init(); }], ['Ideallinie wird gesucht', () => { Props.begin(scene); Props.auge = cam.position; Tracks.build(); }], ['Häuser werden gebaut', () => City.build(scene, Props.tree)],
-      ['Rampen werden aufgestellt', () => { Props.bridge(); Props.stunts(); Props.circuit(Tracks.get('track').start); }], ['Bäume werden gepflanzt', () => { Props.landmarks(); Props.roadside(); Props.alleen(); Props.forest(); Props.starPlaces(); }], ['Laternen werden angeschlossen', () => Props.finish(Tracks.list)], ['Autos rollen aus der Garage', () => { Cars.init(); Cars.parked(scene); Traffic.init(); NPC.init(scene); Fx.init(scene); Fx.makeGrass(); Japan.blueten(handy ? 1400 : 2600); Japan.petals.an = !calm; makeBall(); }],
+      ['Rampen werden aufgestellt', () => { Props.bridge(); Props.stunts(); Props.circuit(Tracks.get('track').start); }], ['Bäume werden gepflanzt', () => { Props.landmarks(); Props.roadside(); Props.alleen(); Props.forest(); Props.starPlaces(); }], ['Laternen werden angeschlossen', () => Props.finish(Tracks.list)], ['Autos rollen aus der Garage', () => { Cars.init(); Cars.parked(scene); Traffic.init(); NPC.init(scene); Auftrag.init(scene, { me: () => me, S, store, ZIEL_LACK, lack: buildPaints, blick: () => Math.atan2(C.look.x - C.pos.x, C.look.z - C.pos.z) }); Fx.init(scene); Fx.makeGrass(); Japan.blueten(handy ? 1400 : 2600); Japan.petals.an = !calm; makeBall(); }],
       ['Tank wird gefüllt', () => { const R = World.road('ring'), i = R.b0 - 24; Object.assign(spotAt, { x: R.x[i] - R.tz[i] * 3.2, z: R.z[i] + R.tx[i] * 3.2, yaw: Math.atan2(R.tx[i], R.tz[i]) }); for (const s of S.stars) if (Props.stars[s]) Props.stars[s].got = true; Hud.init(); newMe(); toSpot(); refresh(); Env.set(S.zeit); applyGrafik(); menuCam(); menus(); }],
       ['Los geht’s', () => { body.dataset.state = 'menu'; state = 'menu'; resize(); cut(); advance(.016); ren.compile(scene, cam); draw(); }]
     ];

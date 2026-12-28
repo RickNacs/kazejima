@@ -178,13 +178,52 @@ const Props = (() => {
     for (const s of [1, -1]) for (let i = a - 6; i < b + 6; i++) { ms.rod(cab(i, s), cab(i + 1, s), .16, red, 5); if (i % 2 === 0 && i > a - 3 && i < b + 3) { const q = cab(i, s); ms.rod(q, [q[0], R.y[i] + .2, q[2]], .045, mulCol(red, .9), 4); } }
   }
 
+  /* ---------- Sportflugzeug: Hochdecker, Nase zeigt nach +z, y = Boden ---------- */
+  function flugzeug(X, Y, Z) {
+    const gelb = col('#ffc400'), weiss = col('#f6f3ea'), rot = col('#d4302a'), glas = col('#20303a'), grau = col('#8b9096'), dunkel = col('#1f2124'), O = (x, y, z) => [X + x, Y + y, Z + z];
+    // Glatte Haut über eine Reihe von Ringen gleicher Punktzahl; farbe(Ring, Punkt)
+    const haut = (R, farbe) => {
+      const n = R[0].length, M = R.map(r => r.reduce((q, v) => [q[0] + v[0] / n, q[1] + v[1] / n, q[2] + v[2] / n], [0, 0, 0])), sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const N = R.map((r, i) => r.map((v, k) => { const e = sub(R[Math.min(R.length - 1, i + 1)][k], R[Math.max(0, i - 1)][k]), f = sub(r[(k + 1) % n], r[(k + n - 1) % n]), q = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], o = sub(v, M[i]), l = (Math.hypot(...q) || 1) * (q[0] * o[0] + q[1] * o[1] + q[2] * o[2] < 0 ? -1 : 1); return q.map(w => w / l); }));
+      for (let i = 0; i < R.length - 1; i++) for (let k = 0; k < n; k++) {
+        const j = (k + 1) % n, E = [[i, k], [i, j], [i + 1, j], [i + 1, k]], P = E.map(e => R[e[0]][e[1]]), Q = E.map(e => N[e[0]][e[1]]), u = sub(P[2], P[0]), v = sub(P[3], P[1]), d = (u[1] * v[2] - u[2] * v[1]) * (Q[0][0] + Q[2][0]) + (u[2] * v[0] - u[0] * v[2]) * (Q[0][1] + Q[2][1]) + (u[0] * v[1] - u[1] * v[0]) * (Q[0][2] + Q[2][2]), c = farbe(i, k), b = ms.p.length / 3;
+        P.forEach((q, w) => { ms.p.push(...O(...q)); ms.n.push(...Q[w]); ms.c.push(c[0], c[1], c[2]); ms.u.push(0, 0); }); ms.ix.push(...(d > 0 ? [b, b + 1, b + 2, b, b + 2, b + 3] : [b, b + 2, b + 1, b, b + 3, b + 2]));
+      }
+    };
+    // Rumpf: [z, Mitte, halbe Breite, halbe Höhe]
+    const K = 24, oval = ([z, y, w, h]) => Array.from({ length: K }, (_, k) => { const a = (k + .5) / K * TAU, c = Math.cos(a), s = Math.sin(a), e = .78; return [Math.sign(c) * Math.abs(c) ** e * w, y + Math.sign(s) * Math.abs(s) ** e * h, z]; });
+    haut([[4.16, 1.6, .02, .02], [4.16, 1.6, .36, .34], [4.08, 1.6, .5, .46], [3.8, 1.6, .58, .53], [3.1, 1.6, .63, .59], [2.3, 1.62, .67, .65], [1, 1.63, .69, .67], [-.8, 1.64, .67, .66], [-1.8, 1.7, .56, .57], [-3, 1.82, .37, .42], [-4.2, 1.93, .18, .27], [-4.85, 1.98, .07, .16], [-4.9, 1.98, .005, .01]].map(oval), (i, k) => i < 1 ? dunkel : k === 0 || k === K / 2 - 1 || k === 1 || k === K / 2 - 2 ? rot : k < K / 2 ? gelb : weiss);
+    haut([[4.14, 1.6, .24, .24], [4.36, 1.6, .2, .2], [4.54, 1.6, .11, .11], [4.62, 1.6, .005, .005]].map(oval), () => rot);
+    for (const s of [-1, 1]) { ms.box(.2, .14, .04, s * .3 + X, Y + 1.66, Z + 4.13, dunkel); ms.rod(O(s * .3, 1.12, 3.2), O(s * .34, .95, 2.9), .045, grau, 8); ms.box(.15, .84, .035, X, Y + 1.6 + (s > 0 ? .1 : -.94), Z + 4.3, dunkel, s * .3); ms.box(.155, .14, .04, X, Y + 1.6 + (s > 0 ? .86 : -1), Z + 4.3, gelb, s * .3); }
+    // Kabine: Scheiben rundum, gelbe Pfosten
+    const v = [[2.35, .64], [-1.95, .5]], o = [[1.45, .55], [-.35, .52]], yu = 1.98, yo = 2.93, E = (s, i, t) => O(s * (t ? o : v)[i][1], t ? yo : yu, (t ? o : v)[i][0]), L = (a, b, t) => a.map((q, i) => lerp(q, b[i], t));
+    two.quad(E(1, 0, 0), E(-1, 0, 0), E(-1, 0, 1), E(1, 0, 1), glas); two.quad(E(1, 1, 0), E(-1, 1, 0), E(-1, 1, 1), E(1, 1, 1), glas); two.quad(E(1, 0, 1), E(-1, 0, 1), E(-1, 1, 1), E(1, 1, 1), gelb);
+    for (const s of [-1, 1]) { two.quad(E(s, 0, 0), E(s, 1, 0), E(s, 1, 1), E(s, 0, 1), glas); for (const i of [0, 1]) ms.rod(E(s, i, 0), E(s, i, 1), .05, gelb, 8); ms.rod(L(E(s, 0, 0), E(s, 1, 0), .47), L(E(s, 0, 1), E(s, 1, 1), .5), .05, gelb, 8); ms.rod(E(s, 0, 0), E(s, 1, 0), .05, gelb, 8); }
+    ms.rod(E(1, 0, 0), E(-1, 0, 0), .05, gelb, 8); const ku = new THREE.SphereGeometry(1, 8, 6); for (const s of [-1, 1]) for (const i of [0, 1]) for (const t of [0, 1]) { const q = E(s, i, t); ms.add(ku, new THREE.Matrix4().makeScale(.052, .052, .052).setPosition(q[0], q[1], q[2]), gelb); }
+    // Flügelschnitt quer zu einer Achse: vorn rund, hinten spitz
+    const T = 16, fl = (mitte, tiefe, dick, p) => Array.from({ length: T }, (_, k) => { const a = k / T * TAU, c = Math.cos(a); return p(mitte + c * tiefe / 2, Math.sin(a) * dick / 2 * (.62 + .38 * c)); }), W2 = (f, F) => haut(f.map(([l, m, t, d, h]) => fl(m, t, d, (z, q) => [l, h + q, z])), F);
+    W2([[-5.62, .62, .5, .01, 3.13], [-5.55, .62, .95, .1, 3.13], [-5.2, .6, 1.32, .17, 3.12], [-4.4, .58, 1.5, .2, 3.1], [-2.6, .55, 1.62, .23, 3.06], [0, .55, 1.65, .25, 3.02], [2.6, .55, 1.62, .23, 3.06], [4.4, .58, 1.5, .2, 3.1], [5.2, .6, 1.32, .17, 3.12], [5.55, .62, .95, .1, 3.13], [5.62, .62, .5, .01, 3.13]], i => i < 3 || i > 6 ? rot : weiss);
+    W2([[-1.95, -4.42, .4, .01, 2.04], [-1.85, -4.4, .7, .07, 2.04], [0, -4.3, 1.05, .11, 2.04], [1.85, -4.4, .7, .07, 2.04], [1.95, -4.42, .4, .01, 2.04]], i => i === 1 || i === 2 ? weiss : rot);
+    haut([[1.95, -4.1, 1.5, .1], [2.3, -4.3, 1.15, .1], [3.2, -4.62, .82, .08], [3.42, -4.72, .6, .05], [3.46, -4.74, .4, .01]].map(([h, m, t, d]) => fl(m, t, d, (z, q) => [q, h, z])), i => i === 1 ? gelb : rot);
+    for (const s of [-1, 1]) {
+      ms.rod(O(s * .62, 1.35, 1), O(s * 2.78, 3.05, .85), .045, weiss, 8); ms.rod(O(s * .62, 1.35, .9), O(s * 2.78, 3.05, .3), .035, weiss, 8); ms.box(.08, .07, .16, X + s * 5.6, Y + 3.1, Z + .8, s > 0 ? col('#ff3b30') : col('#2fd06a'));
+      ms.rod(O(s * .4, 1.12, .35), O(s * 1.12, .33, .25), .055, weiss, 8);
+    }
+    ms.rod(O(0, 1.15, 3.2), O(0, .3, 3.32), .055, grau, 8);
+    for (const [x, z, r] of [[-1.2, .25, .33], [1.2, .25, .33], [0, 3.34, .27]]) { ms.cyl(r, r, .19, X + x + .095, Y + r, Z + z, dunkel, 18, 0, 0, Math.PI / 2); ms.cyl(r * .5, r * .5, .22, X + x + .11, Y + r, Z + z, weiss, 12, 0, 0, Math.PI / 2); }
+    Col.box(X, Z - .1, 1.25, 4.7, 0, Y + 3); const w = Col.box(X, Z + .57, 5.6, .8, 0, Y + 3.2); w.bot = Y + 1.2; // unter den Flügeln ist Platz
+  }
+
   /* ---------- Rampen ---------- */
   function ramp(o) {
     World.addRamp(o); const n = 14, A = (u, v, y) => [o.x + u * o.s + v * o.c, y, o.z + u * o.c - v * o.s], w = o.w / 2, g0 = Math.min(o.y0, o.y1) - 3, c1 = o.wood ? col('#b98d5c') : col('#d9d6cd'), c2 = o.wood ? col('#a57a4b') : col('#d4302a'), sd = o.wood ? col('#8a6238') : col('#5a6068');
     for (let i = 0; i < n; i++) {
       const u0 = -o.l / 2 + o.l * i / n, u1 = -o.l / 2 + o.l * (i + 1) / n, h0 = o.hAt(u0), h1 = o.hAt(u1), stripe = o.wood ? (i % 2 ? c1 : c2) : c1;
       two.quad(A(u0, w, h0), A(u0, -w, h0), A(u1, -w, h1), A(u1, w, h1), stripe);
-      if (!o.wood && i % 3 === 1) for (const s of [1, -1]) two.quad(A(u0, s * w * .05, h0 + .02), A(u0 - .0, s * w * .5, h0 + .02), A(u1, s * w * .5, h1 + .02), A(u1 + o.l / n * .9, s * w * .05, o.hAt(u1 + o.l / n * .9) + .02), c2);
+      if (!o.wood && i % 3 === 0 && i < n - 1) { // Pfeil: Schaft in diesem Stück, Spitze im nächsten, so liegt er überall auf und steht nie über
+        const u2 = u1 + o.l / n * .9, h2 = lerp(h1, o.hAt(u1 + o.l / n), .9), P = (u, f, h) => A(u, f * w, h + .02);
+        for (const s of [1, -1]) { two.quad(P(u0, s * .05, h0), P(u0, s * .5, h0), P(u1, s * .5, h1), P(u1, s * .05, h1), c2); two.quad(P(u1, s * .05, h1), P(u1, s * .5, h1), P(u2, s * .05, h2), P(u2, s * .05, h2), c2); }
+      }
       for (const s of [1, -1]) two.quad(A(u0, s * w, g0), A(u1, s * w, g0), A(u1, s * w, h1), A(u0, s * w, h0), sd);
     }
     const e = o.hAt(o.l / 2 - .001); two.quad(A(o.l / 2, w, g0), A(o.l / 2, -w, g0), A(o.l / 2, -w, e), A(o.l / 2, w, e), sd);
@@ -192,11 +231,10 @@ const Props = (() => {
   function stunts() {
     const gy0 = 6, S = Math.PI; ramp({ x: -431, z: -10, yaw: 0, w: 8, l: 13, y0: gy0, y1: gy0 + 2.1, p: 1.3 }); ramp({ x: -409, z: 55, yaw: 0, w: 9, l: 20, y0: gy0, y1: gy0 + 4, p: 1.35 });
     ramp({ x: -420, z: 205, yaw: 0, w: 14, l: 42, y0: gy0, y1: gy0 + 10.5, p: 1.45 }); ramp({ x: -360, z: 98, yaw: 0, w: 11, l: 34, y0: gy0, y1: gy0 + 2.6, top: .34 }); ramp({ x: -342, z: 170, yaw: S / 2, w: 8, l: 12, y0: gy0, y1: gy0 + 2.4, p: 1.3 });
-    const M = World.MTN; ramp({ x: M.x + 15, z: M.z + 4, yaw: 1.27, w: 9, l: 13, y0: 110, y1: 113, p: 1.3, wood: 1 });
-    const wr = (x, z, yaw, l = 11, h = 2.2, w = 7) => { const y = Math.min(gy(x, z), gy(x - Math.sin(yaw) * l / 2, z - Math.cos(yaw) * l / 2)); ramp({ x, z, yaw, w, l, y0: y - .05, y1: y + h, p: 1.25, wood: 1 }); return y; };
-    wr(-150, 655, -1.7); wr(-40, 0, 2.6, 12, 2.6); wr(-90, -430, 2.2, 12, 2.4); wr(610, -250, .4); wr(330, -430, -1.9, 12, 2.6); wr(-560, -250, 2.9); wr(110, 152, -1.2, 10, 2);
+    const M = World.MTN; ramp({ x: M.x + 15, z: M.z + 4, yaw: 1.27, w: 9, l: 13, y0: 110.03, y1: 113, p: 1.3, wood: 1 });
+    for (const r of World.HOLZ) ramp({ x: r.x, z: r.z, yaw: r.yaw, w: r.w, l: r.l, y0: r.y + .03, y1: r.y + r.h, p: 1.25, wood: 1 });
     // Seebrücke
-    ramp({ x: -24, z: 716, yaw: 0, w: 7, l: 132, y0: gy(-24, 652) + .05, y1: 3.4, p: .35, wood: 1 }); for (let z = 668; z < 784; z += 9) for (const s of [-3.2, 3.2]) { ms.cyl(.2, .2, 8, -24 + s, -5, z, col('#6f4f30'), 6); ms.box(.12, 1, .12, -24 + s * 1.05, World.ramps[World.ramps.length - 1].hAt(z - 716), z, col('#efe9dc')); }
+    ramp({ x: -24, z: 716, yaw: 0, w: 7, l: 132, y0: Math.max(gy(-27.5, 650), gy(-24, 650), gy(-20.5, 650)) + .04, y1: 3.4, p: .35, wood: 1 }); for (let z = 668; z < 784; z += 9) for (const s of [-3.2, 3.2]) { ms.cyl(.2, .2, 8, -24 + s, -5, z, col('#6f4f30'), 6); ms.box(.12, 1, .12, -24 + s * 1.05, World.ramps[World.ramps.length - 1].hAt(z - 716), z, col('#efe9dc')); }
     for (const s of [-1, 1]) for (let z = 668; z < 775; z += 9) { const R = World.ramps[World.ramps.length - 1], a = [-24 + s * 3.36, R.hAt(z - 716) + .92, z], b = [-24 + s * 3.36, R.hAt(z - 707) + .92, z + 9]; ms.rod(a, b, .05, col('#efe9dc'), 4); Col.seg(a[0], a[2], b[0], b[2], .1, a[1] + .3); }
     // Hütchen-Slalom, Kistenstapel, Fässer
     for (let i = 0; i < 9; i++) Dyn.add('cone', -386 + (i % 2) * 3, gy0, 60 + i * 13, 0);
@@ -295,7 +333,7 @@ leuchtfeuer(x, y + 27.2, z); glow.push([x, y + 27.2, z, 0]);
     { const dir = Math.atan2(40 - M.x, 330 - M.z); 'KAZEJIMA'.split('').forEach((c, i) => { const off = (i - 3.5) * 12.4, x = M.x + Math.sin(dir) * 98 + Math.cos(dir) * off, z = M.z + Math.cos(dir) * 98 - Math.sin(dir) * off, y = Math.min(gy(x, z), gy(x + Math.sin(dir) * 3, z + Math.cos(dir) * 3)) - .6; Signs.put('hw' + c, 11.4, 14.4, x, y + 1.6, z, dir, 'same'); for (const s of [-3.4, 3.4]) ms.rod([x + Math.cos(dir) * s, y, z - Math.sin(dir) * s], [x + Math.cos(dir) * s, y + 9, z - Math.sin(dir) * s], .16, col('#8f969b'), 5); }); }
     { // Flugplatz: Hallen, Turm, Flugzeug
       for (const z of [70, 104]) { const g = new THREE.CylinderGeometry(9, 9, 24, 18, 1, false, 0, Math.PI); ms.add(g, Mesher.mat(-306, 5.9, z, 1, 1, 1, 0, 0, Math.PI / 2), col('#aab3b8')); ms.box(.3, 7, 11, -318.1, 6, z, col('#3f474e')); Col.box(-306, z, 12, 9, 0, 15); } ms.cyl(1.6, 2.2, 15, -312, 5.8, 138, W, 10); ms.cyl(4, 3, 3.2, -312, 20.8, 138, col('#35505f'), 10); ms.cyl(4.3, 4.3, .5, -312, 24, 138, red, 10); Col.circle(-312, 138, 2.4, 24);
-      const x = -330, z = 205, y = 6; ms.cyl(.4, .95, 6.4, x, y + 1.6, z + 1.6, col('#ffd000'), 10, 0, -Math.PI / 2); ms.cyl(.95, .7, 1.6, x, y + 1.6, z + 3.2, W, 10, 0, -Math.PI / 2 + Math.PI); ms.box(11, .18, 1.7, x, y + 2.5, z + 1, W); ms.box(3.8, .12, 1, x, y + 1.9, z - 4.4, W); ms.box(.14, 1.6, 1.1, x, y + 1.9, z - 4.4, red); ms.box(1, .7, 1.8, x, y + 2, z + .9, col('#2b3a44')); ms.box(.16, 2.4, .1, x, y + .4, z + 4.9, col('#2b2f34')); for (const [a, b] of [[-1.2, 1.6], [1.2, 1.6], [0, -4]]) { ms.cyl(.3, .3, .2, x + a, y + .3, z + b, col('#222'), 10, 0, 0, Math.PI / 2); ms.box(.1, 1.3, .1, x + a * .8, y + .3, z + b, col('#888')); } Col.box(x, z, 1.2, 5, 0, 9); Col.box(x, z + 1, 5.5, .9, 0, 9);
+      flugzeug(-330, 6, 205);
       const wm = new Mesher(), q = (x, z, w, d) => wm.quad([x - w / 2, 6.03, z + d / 2], [x + w / 2, 6.03, z + d / 2], [x + w / 2, 6.03, z - d / 2], [x - w / 2, 6.03, z - d / 2], [1, 1, 1]); for (let z = -110; z < 350; z += 22) q(-420, z, .7, 12); for (const z of [-128, 348]) for (let i = 0; i < 10; i++) q(-435 + i * 3.3, z, 1.4, 14); for (const s of [-1, 1]) q(-420 + s * 18.6, 110, .5, 480); scene.add(wm.mesh(Mat.white, false));
     }
     { // Bolzplatz

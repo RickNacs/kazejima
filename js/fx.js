@@ -7,7 +7,7 @@ const Fx = (() => {
     scene = sc0; const g = new THREE.BufferGeometry(); P = new Float32Array(N * 3); C = new Float32Array(N * 3); S = new Float32Array(N); A = new Float32Array(N);
     g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aC', new THREE.BufferAttribute(C, 3)); g.setAttribute('aS', new THREE.BufferAttribute(S, 1)); g.setAttribute('aA', new THREE.BufferAttribute(A, 1));
     pts = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { tint, h: { value: 700 } },
-      vertexShader: 'attribute vec3 aC;attribute float aS,aA;uniform float h;varying vec4 v;varying float w;void main(){v=vec4(aC,aA);w=dot(position,vec3(2.1,4.3,1.7));vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=aS*h/max(.5,-p.z);gl_Position=projectionMatrix*p;}',
+      vertexShader: 'attribute vec3 aC;attribute float aS,aA;uniform float h;varying vec4 v;varying float w;void main(){v=vec4(aC,aA);w=dot(position,vec3(2.1,4.3,1.7));vec4 p=modelViewMatrix*vec4(position,1.);if(aS>1.&&aA<=1.)v.a*=smoothstep(1.5,7.5,-p.z);gl_PointSize=aS*h/max(.5,-p.z);gl_Position=projectionMatrix*p;}',
       // Deckkraft über 1 bedeutet Blütenblatt: scharfer, taumelnder Umriss statt weicher Wolke
       fragmentShader: 'uniform vec3 tint;varying vec4 v;varying float w;void main(){vec2 u=gl_PointCoord-.5;vec3 c=v.r>1.?v.rgb:v.rgb*tint;float a=v.a*smoothstep(.5,.12,length(u));if(v.a>1.){float s=sin(w),o=cos(w);u=mat2(o,-s,s,o)*u;u.y/=.35+.6*abs(sin(w*1.7));a=min(1.,(v.a-1.)*4.)*step(length(u),.47)*step(u.x,.3+abs(u.y)*.8);c=v.rgb*mix(tint,vec3(1.),.5);}if(a<.004)discard;gl_FragColor=vec4(c,a);\n#include <encodings_fragment>\n}' }));
     pts.frustumCulled = false; pts.renderOrder = 5; scene.add(pts); for (let i = 0; i < N; i++) parts.push({ l: 0 });
@@ -19,6 +19,7 @@ const Fx = (() => {
   function emit(x, y, z, vx, vy, vz, s0, s1, life, a, c, g = 0, drag = 1.6, blatt = 0) { const p = parts[head]; head = (head + 1) % N; Object.assign(p, { x, y, z, vx, vy, vz, s0, s1, l: life, L: life, a, c, g, drag, blatt }); }
   const R = v => (Math.random() - .5) * v;
   const smoke = (x, y, z, vx, vz, k = 1) => emit(x + R(.3), y + .15, z + R(.3), vx * .25 + R(1.2), .7 + Math.random() * .8, vz * .25 + R(1.2), .7, 2.6 + k * 1.6, .9 + Math.random() * .5, .16 + .16 * k, [.86, .87, .9]);
+  const qualm = (x, y, z, vx, vz) => emit(x + R(.5), y + .2, z + R(.5), vx + R(2.2), .5 + Math.random() * 1.1, vz + R(2.2), .7, 3.4 + Math.random() * 1.6, 1.4 + Math.random() * .9, .28, [.9, .91, .94], 0, 1.1); // dichter Rauch beim Burnout
   const dust = (x, y, z, vx, vz, sand) => emit(x + R(.4), y + .15, z + R(.4), vx * .3 + R(1.5), .8 + Math.random(), vz * .3 + R(1.5), .5, 2.4, .8 + Math.random() * .4, .3, sand ? [.8, .66, .43] : [.42, .38, .22]);
   const spark = (x, y, z, n, v = 7) => { for (let i = 0; i < n; i++) emit(x, y, z, R(v * 2), Math.random() * v * .8, R(v * 2), .16, .04, .3 + Math.random() * .4, 1, [2.4, 1.3, .35], 14, .4); };
   const splash = (x, z) => { for (let i = 0; i < 70; i++) emit(x + R(3), .1, z + R(3), R(8), 4 + Math.random() * 9, R(8), .5, 1.5, .9 + Math.random() * .7, .75, [.85, .95, 1], 13, .5); };
@@ -37,8 +38,9 @@ const Fx = (() => {
   /* Effekte eines Autos in diesem Bild */
   function car(c, dt, near) {
     if (!near) { c.sk = null; return; } const S = c.S, sf = Math.sin(c.yaw), cf = Math.cos(c.yaw), sp = c.speed, slip = c.gr ? Math.abs(c.vl) : 0, brk = c.in.brk > .6 && c.vf > 9 && c.gr, burn = c.gr && c.in.thr > .9 && c.vf > .5 && c.vf < 8 && c.ax > 6, road = c.off < .5;
-    const a = c.gr ? clamp((slip - 3.2) * .09, 0, .55) + (brk ? .22 : 0) + (burn ? .3 : 0) + (c.in.hb && sp > 4 ? .3 : 0) : 0;
-    for (let k = 0; k < 4; k++) { if (k < 2 && !brk && slip < 6) { if (c.sk) c.sk[k] = null; continue; } const s = k % 2 ? -1 : 1, z = k < 2 ? S.zf : S.zr, wx = c.x + sf * z + cf * s * S.tr / 2, wz = c.z + cf * z - sf * s * S.tr / 2, wy = c.y + Math.sin(c.pitch) * z + Math.sin(c.roll) * s * S.tr / 2; skidMark(c, k, wx, wy + .035, wz, road ? Math.min(.7, a) : Math.min(.3, a * .5 + (sp > 8 ? .12 : 0)));
+    const bo = c.bo || 0, a = bo > .2 ? .72 * bo : c.gr ? clamp((slip - 3.2) * .09, 0, .55) + (brk ? .22 : 0) + (burn ? .3 : 0) + (c.in.hb && sp > 4 ? .3 : 0) : 0;
+    for (let k = 0; k < 4; k++) { if (k < 2 && (bo > .2 || !brk && slip < 6)) { if (c.sk) c.sk[k] = null; continue; } const s = k % 2 ? -1 : 1, z = k < 2 ? S.zf : S.zr, wx = c.x + sf * z + cf * s * S.tr / 2, wz = c.z + cf * z - sf * s * S.tr / 2, wy = c.y + Math.sin(c.pitch) * z + Math.sin(c.roll) * s * S.tr / 2; skidMark(c, k, wx, wy + .035, wz, road ? Math.min(.7, a) : Math.min(.3, a * .5 + (sp > 8 ? .12 : 0)));
+      if (k > 1 && bo > .2) { const L = -S.L * .12, q = road ? 1 : .6; for (let n = dt * 38 * bo * q; n > 0; n--) if (n >= 1 || Math.random() < n) road ? qualm(wx + sf * L, wy, wz + cf * L, -sf * 1.6 + cf * s * 3.4 + c.vx, -cf * 1.6 - sf * s * 3.4 + c.vz) : dust(wx, wy, wz, -sf * 9, -cf * 9, c.sand > .3); continue; }
       if (k > 1 && road && a > .16 && Math.random() < dt * 60 * Math.min(1, a * 1.7)) smoke(wx, wy, wz, c.vx, c.vz, Math.min(1, a * 1.5)); if (k > 1 && !road && c.gr && sp > 6 && Math.random() < dt * Math.min(40, sp * 1.3)) dust(wx, wy, wz, c.vx, c.vz, c.sand > .3); }
     // unter Kirschbäumen wirbelt das Auto Blütenblätter auf
     if (c.gr && sp > 9 && Japan.petals.an) { const k = Japan.nahe(c.x, c.z); if (k > .1) for (let n = Math.min(3, dt * sp * 1.5 * k); n > 0; n--) if (n >= 1 || Math.random() < n) petal(c.x - sf * S.L * .5, c.y, c.z - cf * S.L * .5, c.vx, c.vz); }
@@ -109,7 +111,7 @@ const Snd = (() => {
   /* jedes Bild: eigenes Auto plus die drei nächsten anderen */
   function update(p, cars, cam, on) {
     want = on ? 1 : 0; if (!ac) return; const m = on ? 1 : 0; if (quiet && !on) return; quiet = !on; if (!eng && on) engine(p); if (eng) { if (on) drive(eng, p, .3); else set(eng.g.gain, 0, .08); }
-    const sp = p.speed, sl = p.gr ? clamp((Math.abs(p.vl) - 2.6) / 9, 0, 1) + (p.in.brk > .6 && p.vf > 10 ? .25 : 0) + (p.in.hb && sp > 5 ? .3 : 0) : 0, road = p.off < .5; set(skidG.gain, m * (road ? Math.min(1, sl) * .55 : 0), .05); skidF[0].frequency.value = 900 + sp * 5 + Math.random() * 60; skidF[1].frequency.value = 1420 + sp * 6 + Math.random() * 90;
+    const sp = p.speed, sl = p.gr ? clamp((Math.abs(p.vl) - 2.6) / 9, 0, 1) + (p.in.brk > .6 && p.vf > 10 ? .25 : 0) + (p.in.hb && sp > 5 ? .3 : 0) + p.bo * .85 : 0, road = p.off < .5; set(skidG.gain, m * (road ? Math.min(1, sl) * .55 : 0), .05); skidF[0].frequency.value = 900 + sp * 5 + Math.random() * 60; skidF[1].frequency.value = 1420 + sp * 6 + Math.random() * 90;
     set(windG.gain, m * Math.pow(clamp(sp / 75, 0, 1.2), 2) * .2, .1); windF.frequency.value = 300 + sp * 14; set(rumG.gain, m * (p.gr ? (road ? .1 : .8) * clamp(sp / 28, 0, 1) : 0), .06); set(nitG.gain, m * (p.nOn ? .17 : 0), .07);
     const L = on ? cars.filter(c => c !== p).map(c => [c, Math.hypot(c.x - cam.x, c.z - cam.z)]).filter(q => q[1] < 90).sort((a, b) => a[1] - b[1]).slice(0, 3) : [];
     for (const o of others) if (!L.some(q => q[0] === o.c)) { o.v.stop(); o.dead = true; } others = others.filter(o => !o.dead);

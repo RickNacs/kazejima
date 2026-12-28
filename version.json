@@ -1,6 +1,6 @@
 {
-  "version": 11,
-  "neu": "Kreuzungen, bessere Kollision und reparierte Autos",
+  "version": 12,
+  "neu": "1.0.0: Burnouts und Aufträge in der Stadt",
   "dateien": [
     "index.html",
     "css/style.css",
@@ -16,27 +16,29 @@
     "js/physics.js",
     "js/ai.js",
     "js/npc.js",
+    "js/auftrag.js",
     "js/fx.js",
     "js/hud.js",
     "js/game.js"
   ],
   "pruefsummen": {
-    "index.html": "4ad998e7c0ac61ea6a746e8ffe1e6ca27de0bbd0e1a593040d37538985864d1e",
-    "css/style.css": "7676853a47642fa135b8a216730e7dc1e3f57695854e8bc53f2fdbc66df9e885",
+    "index.html": "9520563542f02a71ae83a5025bbd7d14ecd8395e1cfb55311a67389031abbbf4",
+    "css/style.css": "b1c4fd6dbbe180b57ea3fa685c36b3cc2538134b42bf22fcd116e73735b39559",
     "js/util.js": "eab011720bbbd14ef7b52682b9e91c687846012d716fe8c21e4f06270932daec",
-    "js/neues.js": "0064e231136b58484ce3c7a8fee20a16aa948dfbc1e09f784b37be6d3cc6679a",
-    "js/world.js": "645295c3549827b5415e490bd6be60a23fefa6d50dec2b8965ad18ebe03db7a7",
+    "js/neues.js": "6c9e594f8810c5abd2d3931cb578f41c04424d4302fe30c9b5deb7a877555ad9",
+    "js/world.js": "32be32b89afa120f8bbc642bae6084854f6384b7e7c15960b9d1b3c39ce51d6b",
     "js/env.js": "40ee8b9b939fd24c67d06d3d1f2ce776d81ca69db1c5b98594514a7be5d8595f",
     "js/city.js": "71d23d7bb4b44e37c60ddd5206bc8ae316ce2f1f9f58eaf6762cec25ff60f9c2",
     "js/japan.js": "69c4741d869ce888db10f2982f34a7f4fb18e4870619ab1606d48d6f2d2e9148",
-    "js/props.js": "803277943a9bea43704433878767425aa4a651b496ecabedd042cf6fb6871ac7",
+    "js/props.js": "bf1a50bc741d4b82c20a4812ded325980965cda778e934cbea4bcb0b4f372300",
     "js/tracks.js": "755e2b79c873cb7021cb6aeed5e3b2a1080e5088cd9ff31dab0deb227d7c0305",
-    "js/cars.js": "9f4885a281d33cbc00ccecf8a9f17de0bac2e1a8f09c7d7febc94071badfd54e",
-    "js/physics.js": "c9ce0dab3852d50bf3c458ce9f95c8ac90ce25c1ad961ca3577f8861ffe0314a",
+    "js/cars.js": "bc047a72d33fa91912fb0a576a9fbc0be99bc507444d04c38283d7181c9d95ec",
+    "js/physics.js": "5e70af6cf53a39328a6edaf8c9bfb0d5a961f1c709af14a081a50b86f669363e",
     "js/ai.js": "5a63e824d894d62328fdf02dfc852f31fc528491b9bdae293a8187e0b854ae5e",
-    "js/npc.js": "81be980a181be251e283f98a9e8caa410903fa0be691bbb0b58cfdf595c0764b",
-    "js/fx.js": "d2e044d23df0d608e696cbb6a072377a526bcf97aba8e47bfbb6dc1df0c960ac",
-    "js/hud.js": "fff625cd9b3eefa82cf6762be88293b2b1d5f0fb46df28a5bab7b0f12289dff9",
-    "js/game.js": "213fdb72681da28e441cd472dc247bb74a01c2cced0c9f5b4c1ecc5d083c65c4"
+    "js/npc.js": "5ca7bba5363dff9d78176f95fdda5af97b460c9a3ccbacab4fdcbe0e5b409337",
+    "js/auftrag.js": "fa886b0d4972c2cb86019c57bb515ad4cd6e5cc4f9fe0a88def89be15abe16b4",
+    "js/fx.js": "c46faa5cc25224505442c2006f686f6985b636f5f4bdae8855e0e745c65db6fa",
+    "js/hud.js": "44a815b96a939a9d5bdefd6362a4802701975292da11affb60a4f11af21e0e8c",
+    "js/game.js": "9b8f71368b0918752abfa91a450fae0be58491803d150b2d0d0eef11fe64e024"
   }
 }

@@ -257,3 +257,13 @@ body:not(.touch) #hilfe.an ~ #punkte { bottom: 142px; }
 #neues { margin: auto; border: 0; color: var(--schwarz); width: min(500px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: hidden; } #neues:not([open]) { display: none; } #neues::backdrop { background: #1a1512a6; }
 #neues .liste { overflow-y: auto; padding-right: 14px; min-height: 0; scrollbar-width: thin; outline-offset: -3px; } #neues h3 { font-size: 17px; font-weight: 700; color: var(--rot); } #neues ul { margin: 4px 0 16px; padding: 0 0 0 20px; font-size: 19px; line-height: 1.35; } #neues ul:last-child { margin-bottom: 0; } #neues li + li { margin-top: 5px; } #neues li::marker { color: var(--rot); } #neues .haupt { flex: none; }
 @media (max-width: 560px), (max-height: 420px) { #neues { padding: 18px; gap: 12px; } #neues h2 { font-size: 24px; } #neues ul { font-size: 17px; } }
+
+/* Laufender Auftrag */
+#auftrag { position: absolute; top: 68px; left: 14px; width: 330px; max-width: calc(100vw - 28px); background: var(--weiss); border-radius: 12px; box-shadow: inset 0 0 0 2px var(--schwarz); padding: 10px 14px 16px 10px; display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 4px 11px; align-items: center; overflow: hidden; }
+#auftrag[hidden], #pAuftrag[hidden] { display: none; } #auftrag svg { width: 42px; height: 42px; fill: #23a455; stroke: var(--schwarz); stroke-width: 2.5; stroke-linejoin: round; }
+#auftrag b { display: block; font-size: 19px; line-height: 1.15; } #auftrag span { display: block; font-size: 16px; line-height: 1.25; } #aufInfo { font-weight: 700; } #auftrag #aufZeit { font-size: 27px; }
+#auftrag > i { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: #1a151222; } #aufBalken { display: block; height: 100%; background: #23a455; } #auftrag.knapp #aufZeit { color: var(--rot); } #auftrag.knapp #aufBalken { background: var(--rot); }
+.touch #auftrag { left: 50%; translate: -50% 0; top: 8px; width: min(300px, 46vw); padding: 6px 10px 12px 8px; grid-template-columns: 34px minmax(0, 1fr) auto; } .touch #auftrag svg { width: 32px; height: 32px; } .touch #aufText { display: none; } .touch #auftrag b { font-size: 16px; }
+@media (max-width: 560px) { #auftrag, .touch #auftrag { width: calc(100vw - 28px); left: 14px; translate: none; top: 62px; } .touch[data-state=free] #auftrag:not([hidden]) ~ #mini { top: 142px; } .touch[data-state=free] #auftrag:not([hidden]) ~ #tacho { top: 138px; } }
+.links #rekorde { margin-top: 14px; }
+@media (max-height: 480px) { .touch #hud #auftrag:not([hidden]) ~ #meldung { top: 78px; } }

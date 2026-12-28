@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kazejima</title>
-<meta name="claude:search" content="Ein 3D-Autospiel im Browser auf einer eigenen Insel im Japan-Stil. Man fährt Rennen gegen fünf Computergegner auf drei Strecken oder erkundet frei Neonstadt, Tempel, Torii-Tore, Kirschblüten, Berg und Strand mit Rampen, Drifts, Blitzern und versteckten Sternen. Sieben Autos zum Wechseln und Tunen in der Werkstatt, mit Farbe, Neonlicht und eigenem Kennzeichen, bei Tag, Abend oder Nacht. Auch: Rennspiel, Racing Game, Drift, JDM, Open World, Fahrspiel.">
+<meta name="claude:search" content="Ein 3D-Autospiel im Browser auf einer eigenen Insel im Japan-Stil. Man fährt Rennen gegen fünf Computergegner auf drei Strecken oder erkundet frei Neonstadt, Tempel, Torii-Tore, Kirschblüten, Berg und Strand mit Rampen, Drifts, Burnouts, Blitzern und versteckten Sternen. In der Stadt geben Leute Aufträge: Fahrgäste bringen, Pakete liefern, heiße Suppe fahren. Sieben Autos zum Wechseln und Tunen in der Werkstatt, mit Farbe, Neonlicht und eigenem Kennzeichen, bei Tag, Abend oder Nacht. Auch: Rennspiel, Racing Game, Drift, JDM, Open World, Fahrspiel.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
@@ -90,6 +90,7 @@
   <div id="runde"><div><span>Runde</span><b id="lap">1/3</b></div><div><span>Zeit</span><b id="time">0:00,00</b></div><div id="bestRow"><span>Beste</span><b id="best">–</b></div></div>
   <ol id="stand"></ol>
   <div id="sterne"><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2-6.3-3.5-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg><b id="starCount">0/30</b></div>
+  <div id="auftrag" hidden><svg id="aufPfeil" viewBox="0 0 48 48"><path d="M24 4 42 42 24 33 6 42z"/></svg><div><b id="aufTitel"></b><span id="aufText"></span><span id="aufInfo"></span></div><b id="aufZeit"></b><i><i id="aufBalken"></i></i></div>
   <div id="ampel"><i></i><i></i><i></i></div>
   <div id="falsch"><i></i><span>Falsche Richtung</span></div>
   <div id="hilfe"></div>
@@ -112,13 +113,13 @@
   <div class="panel breit">
     <header><h2 id="pauseTitle">Pause</h2><i class="ja" lang="ja" aria-hidden="true">一時停止</i></header>
     <div class="zwei">
-      <div class="links"><div class="karte" id="karte"><canvas id="mapBig" width="900" height="900"></canvas></div><div class="laut" id="pLaut" role="group" aria-label="Lautstärke"></div></div>
+      <div class="links"><div class="karte" id="karte"><canvas id="mapBig" width="900" height="900"></canvas></div><div class="laut" id="pLaut" role="group" aria-label="Lautstärke"></div><dl id="rekorde"></dl></div>
       <div class="menue">
         <button id="pResume" class="haupt">Weiterfahren</button>
         <button id="pRestart" class="blau2">Rennen neu starten</button>
         <button id="pShop" class="blau2">Auto wechseln und tunen</button>
         <button id="pReset" class="blau2">Auto zurücksetzen</button>
-        <dl id="rekorde"></dl>
+        <button id="pAuftrag" class="blau2" hidden>Auftrag abbrechen</button>
         <div class="zeile"><span>Tageszeit</span><div class="seg" id="pZeit" role="radiogroup" aria-label="Tageszeit"><button data-v="tag">Tag</button><button data-v="abend">Abend</button><button data-v="nacht">Nacht</button></div></div>
         <div class="zeile"><span>Grafik</span><div class="seg" id="pGrafik" role="radiogroup" aria-label="Grafik"><button data-v="auto">Auto</button><button data-v="niedrig">Niedrig</button><button data-v="hoch">Hoch</button></div></div>
         <div class="zeile" id="zHilfe"><span>Fahrhilfe im Rennen</span><div class="seg" id="pHilfe" role="radiogroup" aria-label="Fahrhilfe im Rennen"><button data-v="an">An</button><button data-v="aus">Aus</button></div></div>
@@ -153,6 +154,7 @@
 <script src="js/physics.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/npc.js"></script>
+<script src="js/auftrag.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/game.js"></script>

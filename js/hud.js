@@ -20,15 +20,21 @@ const Hud = (() => {
   function arrow(g, s, fill = '#e0261c') { g.beginPath(); g.moveTo(0, -s); g.lineTo(s * .72, s * .8); g.lineTo(0, s * .42); g.lineTo(-s * .72, s * .8); g.closePath(); g.lineJoin = 'round'; g.lineWidth = s * .42; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = fill; g.fill(); }
   const dot = (g, x, y, r, f, st = '#151618', w = r * .5) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.lineWidth = w; g.strokeStyle = st; g.stroke(); g.fillStyle = f; g.fill(); };
 
+  let auftrag = null; // laufender Auftrag: { weg, ziel }
   function drawMini(me, others, track, stars) {
     const s = mini.width, r = s / 2, q = s / 190, z = q * .62 * lerp(1, .68, clamp(me.speed / 65, 0, 1)), R = r * 1.55 / z, phi = me.yaw - Math.PI, g = mg;
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = WASSER; g.fillRect(0, 0, s, s); g.translate(r, r * 1.2); g.rotate(phi); g.scale(z, z); g.translate(-me.x, -me.z);
     const x0 = Math.max(-900, me.x - R), z0 = Math.max(-900, me.z - R), x1 = Math.min(900, me.x + R), z1 = Math.min(900, me.z + R);
     if (x1 > x0 && z1 > z0) g.drawImage(map, (x0 + 900) / 2, (z0 + 900) / 2, (x1 - x0) / 2, (z1 - z0) / 2, x0, z0, x1 - x0, z1 - z0);
     if (track) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 17; g.stroke(line[track.id]); g.strokeStyle = '#1d2f5e'; g.lineWidth = 11; g.stroke(line[track.id]); }
+    const A = track ? null : auftrag, auf = track ? [] : Auftrag.punkte();
+    if (A && A.weg.length > 1) { g.beginPath(); A.weg.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#0f3d22'; g.lineWidth = 8.5 * q / z; g.stroke(); g.strokeStyle = '#3fdc7c'; g.lineWidth = 5 * q / z; g.stroke(); }
     if (stars) for (const o of stars) if (!o.got && Math.abs(o.x - me.x) < R && Math.abs(o.z - me.z) < R) dot(g, o.x, o.z, 4.6 * q / z, '#ffcf1a', '#151618', 2 * q / z);
     for (const o of others) if (Math.abs(o.x - me.x) < R && Math.abs(o.z - me.z) < R) dot(g, o.x, o.z, (track ? 4.4 : 3) * q / z, track ? o.farbe : '#fdfdfa', '#151618', 2 * q / z);
     g.setTransform(q, 0, 0, q, r, r * 1.2); arrow(g, 9.5);
+    // Aufträge und Ziel: bleiben am Rand der Karte sichtbar
+    const marke = (x, y, f, t) => { const dx = (x - me.x) * z, dy = (y - me.z) * z, c = Math.cos(phi), n = Math.sin(phi); let u = dx * c - dy * n, v = dx * n + dy * c + r * .2; const l = Math.hypot(u, v), m = r * .86; if (l > m) { u *= m / l; v *= m / l; } g.setTransform(q, 0, 0, q, r + u, r + v); dot(g, 0, 0, 8.5, f, '#151618', 2.5); g.fillStyle = '#151618'; g.font = '700 14' + F; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 0, .8); };
+    if (A && A.ziel) marke(A.ziel.x, A.ziel.z, '#3fdc7c', '★'); else for (const p of auf.map(p => [Math.hypot(p.x - me.x, p.z - me.z), p]).sort((a, b) => a[0] - b[0]).filter((p, i) => i < 1 || p[0] < R * .6)) marke(p[1].x, p[1].z, '#ffc21a', '!');
     // Norden
     const a = phi - Math.PI / 2; g.setTransform(q, 0, 0, q, r + Math.cos(a) * r * .84, r + Math.sin(a) * r * .84); dot(g, 0, 0, 8.5, '#fdfdfa', '#151618', 2); g.fillStyle = '#151618'; g.font = '700 13' + F; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', 0, .8);
   }
@@ -57,6 +63,7 @@ const Hud = (() => {
     const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(map, 0, 0); g.setTransform(.5, 0, 0, .5, 450, 450);
     if (track) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 34; g.stroke(line[track.id]); g.strokeStyle = '#1d2f5e'; g.lineWidth = 22; g.stroke(line[track.id]); }
     if (stars) for (const o of stars) if (o.got) dot(g, o.x, o.z, 12, '#ffcf1a', '#151618', 5);
+    if (!track) { if (auftrag && auftrag.weg.length > 1) { g.beginPath(); auftrag.weg.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#0f3d22'; g.lineWidth = 20; g.stroke(); g.strokeStyle = '#3fdc7c'; g.lineWidth = 12; g.stroke(); } if (auftrag && auftrag.ziel) dot(g, auftrag.ziel.x, auftrag.ziel.z, 20, '#3fdc7c', '#151618', 7); for (const p of Auftrag.punkte()) dot(g, p.x, p.z, 15, '#ffc21a', '#151618', 6); }
     g.setTransform(1, 0, 0, 1, 450 + me.x / 2, 450 + me.z / 2); g.rotate(Math.PI - me.yaw); arrow(g, 19);
   }
 
@@ -68,5 +75,5 @@ const Hud = (() => {
   /* Tastenliste, z. B. [['Leertaste', 'Handbremse']] */
   function keys(el, list) { el.textContent = ''; for (const [k, t] of list) { const s = document.createElement('span'); s.className = 'kb'; for (const q of k.split(' ')) { const b = document.createElement('kbd'); b.textContent = q; s.append(b); } s.append(t); el.append(s); } }
 
-  return { init, resize, drawMini, drawTacho, drawMap, msg, points, hush, keys, km, num, zeit };
+  return { set auftrag(a) { auftrag = a; }, init, resize, drawMini, drawTacho, drawMap, msg, points, hush, keys, km, num, zeit };
 })();
