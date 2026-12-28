@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kazejima</title>
+<meta name="claude:search" content="Ein 3D-Autospiel im Browser auf einer eigenen Insel im Japan-Stil. Man fährt Rennen gegen fünf Computergegner auf drei Strecken oder erkundet frei Neonstadt, Tempel, Torii-Tore, Kirschblüten, Berg und Strand mit Rampen, Drifts, Blitzern und versteckten Sternen. Sieben Autos zum Wechseln und Tunen in der Werkstatt, mit Farbe, Neonlicht und eigenem Kennzeichen, bei Tag, Abend oder Nacht. Auch: Rennspiel, Racing Game, Drift, JDM, Open World, Fahrspiel.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link id="kanji" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=Noto+Sans+JP:wght@700&amp;text=%20%21%25%28%29%2B%2C-./0123456789%3A%3FABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz%C3%84%C3%96%C3%9C%C3%9F%C3%A4%C3%B6%C3%BC%E2%80%93%E2%88%92%E3%81%82%E3%81%86%E3%81%8A%E3%81%8B%E3%81%8D%E3%81%8F%E3%81%93%E3%81%94%E3%81%99%E3%81%9C%E3%81%9D%E3%81%9F%E3%81%A9%E3%81%AD%E3%81%B0%E3%81%BE%E3%82%81%E3%82%8A%E3%82%8C%E3%82%8F%E3%82%93%E3%82%A4%E3%82%AA%E3%82%AB%E3%82%AC%E3%82%AD%E3%82%B1%E3%82%B2%E3%82%B3%E3%82%B5%E3%82%B9%E3%82%BF%E3%83%83%E3%83%86%E3%83%88%E3%83%89%E3%83%8B%E3%83%8D%E3%83%91%E3%83%93%E3%83%95%E3%83%96%E3%83%9B%E3%83%9C%E3%83%9E%E3%83%A0%E3%83%A1%E3%83%A4%E3%83%A9%E3%83%AA%E3%83%AB%E3%83%AC%E3%83%B3%E3%83%BC%E4%B8%80%E4%BC%9A%E5%81%9C%E5%84%AA%E5%85%A8%E5%85%B7%E5%87%BA%E5%8B%9D%E5%8F%B8%E5%91%A8%E5%96%AB%E5%9C%B0%E5%A0%B4%E5%A1%BE%E5%A4%A9%E5%A6%BB%E5%AD%90%E5%AD%A6%E5%AE%8C%E5%AF%BF%E5%B1%85%E5%B1%8B%E5%B1%B1%E5%B2%A9%E5%B2%B8%E5%B3%A0%E5%B3%B6%E5%B7%A5%E5%B8%82%E5%BA%97%E6%8A%B9%E6%94%B9%E6%99%82%E6%9C%80%E6%9C%AC%E6%9E%9C%E6%A8%AA%E6%AD%A2%E6%AD%AF%E6%B0%B7%E6%B2%B9%E6%B5%9C%E6%B5%B7%E6%B8%AF%E7%84%BC%E7%8B%90%E7%8B%97%E7%8E%8B%E7%92%A7%E7%96%BE%E7%99%BA%E7%A5%AD%E7%A6%8F%E7%A7%91%E7%A8%B2%E7%A9%BA%E7%B5%82%E7%B5%90%E7%B5%A6%E7%B7%9A%E7%BF%92%E8%8B%B1%E8%8C%B6%E8%A1%97%E8%A9%B1%E9%80%9F%E9%80%A0%E9%85%92%E9%96%8B%E9%9B%80%E9%9B%B7%E9%A2%A8%E9%A3%B4%E9%A4%83%E9%BA%BB&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-state="load">
+<canvas id="view" tabindex="0" aria-label="Spielansicht"></canvas>
+
+<!-- Laden -->
+<section id="load">
+  <div class="titel"><span class="sonne" aria-hidden="true">Rick<br>Nacs</span><strong>Kazejima</strong></div>
+  <p id="loadText">Motor wird warm gefahren</p>
+  <div class="strasse" role="progressbar" aria-label="Ladefortschritt" aria-valuemin="0" aria-valuemax="100"><i id="loadBar"></i></div>
+  <button id="reload" class="haupt" hidden>Neu laden</button>
+</section>
+<script>
+  // Falls eine Datei nicht ankommt: Bescheid sagen, statt ewig zu laden
+  function ladeFehler(text) { document.getElementById('loadText').textContent = text; document.querySelector('.strasse').hidden = true; document.getElementById('reload').hidden = false; }
+  document.getElementById('reload').onclick = () => location.reload();
+  addEventListener('error', e => { const t = e.target; if (document.body.dataset.state === 'load' && !(t.src && t.src.includes('three'))) ladeFehler('Ein Teil des Spiels ist nicht angekommen. Bitte lade die Seite neu.'); }, true);
+</script>
+
+<!-- Hauptmenü -->
+<section id="menu" aria-label="Hauptmenü">
+  <div class="mast">
+    <svg class="balken" viewBox="0 0 420 50" preserveAspectRatio="none" aria-hidden="true"><path fill="#d92f17" d="M14 17Q210 39 406 17L400 34Q210 54 20 34Z"/><path fill="#1a1512" d="M0 0Q210 25 420 0L410 20Q210 43 10 20Z"/></svg>
+    <h1 class="logo"><span class="sonne" aria-hidden="true">Rick<br>Nacs</span><span><strong>Kazejima</strong><small lang="ja" aria-hidden="true">RickNacs 風島</small></span></h1>
+    <button id="goRace" class="schild rot"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 23H30v21H18V23H7z"/></svg><span><b>Rennen</b><small>Drei Strecken, fünf Gegner</small></span><i class="ja" lang="ja" aria-hidden="true">レース</i></button>
+    <button id="goFree" class="schild"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M42 6v24l-8-8-18 20-9-8 18-20-7-8z"/></svg><span><b>Freie Fahrt</b><small>Einfach los und die Insel erkunden</small></span><i class="ja" lang="ja" aria-hidden="true">ドライブ</i></button>
+    <button id="goShop" class="schild schwarz"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M44 13a12 12 0 0 1-16 11L14 38a5.6 5.6 0 0 1-8-8l14-14A12 12 0 0 1 35 4l-7 7 1 7 7 1z"/></svg><span><b>Werkstatt</b><small>Autos wechseln und tunen</small></span><i class="ja" lang="ja" aria-hidden="true">改造</i></button>
+  </div>
+  <div class="garage">
+    <div class="wahl">
+      <button id="carPrev" class="pfeil" aria-label="Voriges Auto"><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9z"/></svg></button>
+      <div class="auto"><b id="carName">Kitsune</b><i id="carKanji" class="stempel" lang="ja" aria-hidden="true">狐</i><small id="carInfo"></small></div>
+      <button id="carNext" class="pfeil" aria-label="Nächstes Auto"><svg viewBox="0 0 24 24"><path d="M8 3l10 9-10 9z"/></svg></button>
+    </div>
+    <div class="werte" id="carStats"></div>
+    <div class="lack"><div id="paints" class="farben" role="radiogroup" aria-label="Farbe"></div><div class="chips"><button id="stripe" class="chip" aria-pressed="false">Streifen</button><button id="neon" class="chip"><i></i>Neon</button></div></div>
+    <div class="extra">
+      <label class="kennzeichen" for="plate"><span lang="ja" aria-hidden="true">横浜 330</span><i lang="ja" aria-hidden="true">ぜ</i><input id="plate" maxlength="11" autocomplete="off" spellcheck="false" aria-label="Dein Kennzeichen"></label>
+      <div class="seg" id="zeit" role="radiogroup" aria-label="Tageszeit"><button data-v="tag">Tag</button><button data-v="abend">Abend</button><button data-v="nacht">Nacht</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- Rennen einstellen -->
+<section id="setup" aria-label="Rennen einstellen">
+  <div class="panel">
+    <header><button class="chip" id="setupBack">Zurück</button><h2>Rennen</h2><i class="ja" lang="ja" aria-hidden="true">レース</i></header>
+    <div id="strecken" role="radiogroup" aria-label="Strecke"></div>
+    <div class="zeile"><span id="lblLevel">Gegner</span><div class="seg" id="level" role="radiogroup" aria-labelledby="lblLevel"><button data-v="0">Gemütlich</button><button data-v="1">Normal</button><button data-v="2">Knallhart</button></div></div>
+    <div class="zeile"><span id="lblLaps">Runden</span><div class="zahl" role="group" aria-labelledby="lblLaps"><button id="lapMinus" aria-label="Weniger Runden">−</button><output id="laps">3</output><button id="lapPlus" aria-label="Mehr Runden">+</button></div></div>
+    <button id="startRace" class="haupt">An den Start</button>
+  </div>
+</section>
+
+<!-- Werkstatt -->
+<section id="shop" aria-label="Werkstatt">
+  <div class="panel">
+    <header><h2 id="shopName">Werkstatt</h2><i class="ja" lang="ja" aria-hidden="true">改造</i></header>
+    <div class="seg" id="reiter" role="radiogroup" aria-label="Bereich"><button data-v="auto">Autos</button><button data-v="leistung">Leistung</button><button data-v="optik">Optik</button></div>
+    <div class="werte" id="shopStats"></div>
+    <div id="shopInhalt"></div>
+    <button id="shopEnd" class="haupt">Fertig</button>
+  </div>
+</section>
+
+<!-- Ecke oben rechts -->
+<nav id="ecke" aria-label="Schnellzugriff">
+  <button id="btnNeu" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 0 1 6.9 4H16v3h8V3h-3v3.1A11 11 0 0 0 1.4 9.6l3 .7A8 8 0 0 1 12 4zM12 20a8 8 0 0 1-6.9-4H8v-3H0v8h3v-3.1a11 11 0 0 0 19.6-3.5l-3-.7A8 8 0 0 1 12 20z"/></svg><span>Aktualisieren</span></button>
+  <button id="btnMusic" aria-label="Musik" aria-pressed="true" title="Musik (M)"><svg viewBox="0 0 24 24"><path d="M9 4l11-2v13.5a3.2 3.2 0 1 1-2-3V6.6L11 8v9.8a3.2 3.2 0 1 1-2-3z"/></svg></button>
+  <button id="btnSound" aria-label="Lautstärke" aria-expanded="false" aria-controls="lautBox" title="Lautstärke"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM16 8.2a5 5 0 0 1 0 7.6l1.3 1.5a7 7 0 0 0 0-10.6z"/></svg></button>
+  <button id="btnFull" aria-label="Vollbild" title="Vollbild (F)"><svg viewBox="0 0 24 24"><path d="M4 4h7v3H7v4H4zM20 20h-7v-3h4v-4h3zM13 4h7v7h-3V7h-4zM4 13h3v4h4v3H4z"/></svg></button>
+  <button id="btnPause" aria-label="Pause" title="Pause (Esc)"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+  <div id="lautBox" class="laut" role="group" aria-label="Lautstärke" hidden></div>
+  <div id="neuInfo" role="status" hidden></div>
+</nav>
+
+<!-- Anzeigen beim Fahren -->
+<div id="hud" aria-hidden="true">
+  <div id="platz"><b id="pos">6</b><span id="posOf">von 6</span></div>
+  <div id="runde"><div><span>Runde</span><b id="lap">1/3</b></div><div><span>Zeit</span><b id="time">0:00,00</b></div><div id="bestRow"><span>Beste</span><b id="best">–</b></div></div>
+  <ol id="stand"></ol>
+  <div id="sterne"><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2-6.3-3.5-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg><b id="starCount">0/30</b></div>
+  <div id="ampel"><i></i><i></i><i></i></div>
+  <div id="falsch"><i></i><span>Falsche Richtung</span></div>
+  <div id="hilfe"></div>
+  <div id="meldung"></div>
+  <div id="punkte"></div>
+  <figure id="foto"><canvas id="fotoBild" width="320" height="200"></canvas><figcaption><b id="fotoTempo"></b><span id="fotoText"></span></figcaption></figure>
+  <canvas id="mini" width="200" height="200"></canvas>
+  <canvas id="tacho" width="230" height="230"></canvas>
+</div>
+<div id="blitzlicht"></div><div id="blende"></div>
+
+<!-- Tasten für Handy und Tablet -->
+<div id="touch" aria-hidden="true">
+  <div class="l"><button data-k="left"><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9z"/></svg></button><button data-k="right"><svg viewBox="0 0 24 24"><path d="M8 3l10 9-10 9z"/></svg></button></div>
+  <div class="r"><button data-k="hb" class="s">Drift</button><button data-k="nitro" class="s">Nitro</button><button data-k="brk">Bremse</button><button data-k="thr" class="gas">Gas</button></div>
+</div>
+
+<!-- Pause -->
+<section id="pause" aria-label="Pause">
+  <div class="panel breit">
+    <header><h2 id="pauseTitle">Pause</h2><i class="ja" lang="ja" aria-hidden="true">一時停止</i></header>
+    <div class="zwei">
+      <div class="links"><div class="karte" id="karte"><canvas id="mapBig" width="900" height="900"></canvas></div><div class="laut" id="pLaut" role="group" aria-label="Lautstärke"></div></div>
+      <div class="menue">
+        <button id="pResume" class="haupt">Weiterfahren</button>
+        <button id="pRestart" class="blau2">Rennen neu starten</button>
+        <button id="pShop" class="blau2">Auto wechseln und tunen</button>
+        <button id="pReset" class="blau2">Auto zurücksetzen</button>
+        <dl id="rekorde"></dl>
+        <div class="zeile"><span>Tageszeit</span><div class="seg" id="pZeit" role="radiogroup" aria-label="Tageszeit"><button data-v="tag">Tag</button><button data-v="abend">Abend</button><button data-v="nacht">Nacht</button></div></div>
+        <div class="zeile"><span>Grafik</span><div class="seg" id="pGrafik" role="radiogroup" aria-label="Grafik"><button data-v="auto">Auto</button><button data-v="niedrig">Niedrig</button><button data-v="hoch">Hoch</button></div></div>
+        <div class="zeile" id="zHilfe"><span>Fahrhilfe im Rennen</span><div class="seg" id="pHilfe" role="radiogroup" aria-label="Fahrhilfe im Rennen"><button data-v="an">An</button><button data-v="aus">Aus</button></div></div>
+        <button id="pMenu" class="weiss">Hauptmenü</button>
+      </div>
+    </div>
+    <div class="tasten" id="tasten"></div>
+  </div>
+</section>
+
+<!-- Ergebnis -->
+<section id="result" aria-label="Ergebnis">
+  <div class="panel">
+    <header><h2 id="resTitle">1. Platz</h2><i id="resJa" class="ja" lang="ja" aria-hidden="true">優勝</i><p id="resSub"></p></header>
+    <table><thead><tr><th>Platz</th><th>Name</th><th>Zeit</th><th>Beste Runde</th></tr></thead><tbody id="resBody"></tbody></table>
+    <div class="knopf"><button id="rAgain" class="haupt">Nochmal</button><button id="rMenu" class="weiss">Hauptmenü</button></div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"><\/script>')</script>
+<script>if (window.THREE) THREE.ColorManagement.legacyMode = false; else ladeFehler('Die 3D-Technik konnte nicht geladen werden. Bitte prüfe deine Internetverbindung.');</script>
+<script src="js/util.js"></script>
+<script src="js/world.js"></script>
+<script src="js/env.js"></script>
+<script src="js/city.js"></script>
+<script src="js/japan.js"></script>
+<script src="js/props.js"></script>
+<script src="js/tracks.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

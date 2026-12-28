@@ -1,0 +1,38 @@
+{
+  "version": 8,
+  "neu": "Updates kommen jetzt über das Internet",
+  "dateien": [
+    "index.html",
+    "css/style.css",
+    "js/util.js",
+    "js/world.js",
+    "js/env.js",
+    "js/city.js",
+    "js/japan.js",
+    "js/props.js",
+    "js/tracks.js",
+    "js/cars.js",
+    "js/physics.js",
+    "js/ai.js",
+    "js/fx.js",
+    "js/hud.js",
+    "js/game.js"
+  ],
+  "pruefsummen": {
+    "index.html": "313dd18aba1ffe96f24d57b0839fb2e4627c30cd9f5434d80819a67274fffc45",
+    "css/style.css": "913cd35681051cdbbfb13daf5b21378038ced02553a1d5b57db45e1ac1d04a6d",
+    "js/util.js": "eab011720bbbd14ef7b52682b9e91c687846012d716fe8c21e4f06270932daec",
+    "js/world.js": "ad1ea81a57d0a82110ec2d59b3acfc3c3c7ce38c6217bae898cda5c9ed332c95",
+    "js/env.js": "40ee8b9b939fd24c67d06d3d1f2ce776d81ca69db1c5b98594514a7be5d8595f",
+    "js/city.js": "71d23d7bb4b44e37c60ddd5206bc8ae316ce2f1f9f58eaf6762cec25ff60f9c2",
+    "js/japan.js": "69c4741d869ce888db10f2982f34a7f4fb18e4870619ab1606d48d6f2d2e9148",
+    "js/props.js": "103dd815a47f137a7b0233787625e6dcf5db933a164b1e804c80bf677db3d120",
+    "js/tracks.js": "755e2b79c873cb7021cb6aeed5e3b2a1080e5088cd9ff31dab0deb227d7c0305",
+    "js/cars.js": "c2f2cf85ce90542567d5be5cc3cb665324c9d4064386b45412b3d2717df75973",
+    "js/physics.js": "6aa59c19dd8d03d8cf8b7fafe4612ab6732252585923802d6d3c142e065d522b",
+    "js/ai.js": "c8f8aec365272321e6fb4e08f00cf0048a76754eb2e38de831803eeba8f4002c",
+    "js/fx.js": "de55e8b47756a38d53bdd6a54ef0a595965f62de4b3f3e45b62b58b71d1ce58b",
+    "js/hud.js": "fff625cd9b3eefa82cf6762be88293b2b1d5f0fb46df28a5bab7b0f12289dff9",
+    "js/game.js": "0cf6fe7245e7c41e92615926dfcec019eaff3e00bd298d18ee408e8f71ad61e1"
+  }
+}
