@@ -202,6 +202,7 @@
   /* Kreise: wer darin anhält, bestätigt mit E, dem Knopf auf dem Bildschirm oder A am Gamepad */
   let kreis = null, kreisT = ''; const angebot = (t, f) => { kreis = { t, f }; };
   function zeigKreis() { const t = kreis ? kreis.t : ''; if (t === kreisT) return; kreisT = t; $('kreis').hidden = !t; if (t) { $('kreisText').textContent = t; $('punkte').classList.remove('an'); } }
+  function gipfelPlatz() { const q = Gipfel.platz, d = Math.hypot(me.x - q.x, me.z - q.z); if (d > q.r || fading || !Gipfel.frei) return; if (me.speed < 2.2 && me.bo < .1) angebot('Glocke läuten', () => { if (!Gipfel.laeuten()) return; Snd.play.glocke(); Hud.points('Der Wind trägt deinen Wunsch davon', '', 4200); }); else if (me.speed < 14) Hud.points('Anhalten für die Glocke', '', 500); }
   function werkstattPlatz() { const q = City.WERK, d = Math.hypot(me.x - q.x, me.z - q.z); if (d > 4.2 || fading) return; if (me.speed < 2.2 && me.bo < .1) angebot('In die Werkstatt fahren', () => toShop('free')); else if (me.speed < 14) Hud.points('Anhalten für die Werkstatt', '', 500); }
   function toSetup() { fade(() => { clearAll(); setState('setup'); showSetup(); C.fl = Tracks.get(S.track).start; cut(); }); }
   function startFree(o) {
@@ -342,7 +343,7 @@
     if (me.ghost > 0) { me.ghost -= dt; me.model.root.visible = me.ghost <= 0 || calm || Math.floor(me.ghost * 9) % 2 === 0; }
     if (helpT > 0 && (helpT -= dt * (me.speed > 3 ? 1.4 : .6)) <= 0) $('hilfe').classList.remove('an'); if (photoT > 0 && (photoT -= dt) <= 0) $('foto').classList.remove('an');
     if (me.wet && !me.sunk) { me.sunk = true; Fx.splash(me.x, me.z); Snd.play.splash(); if (state === 'free') Hud.points('Platsch!', '', 1300); setTimeout(() => { if (me.sunk) fade(resetMe); }, 350); }
-    if (race) { if (race.time >= 0) { raceFrame(dt); if (!race.over) drift(dt); } return; } drift(dt); Auftrag.burnout(burnout(dt)); radar(dt); ballFrame(dt); kreis = null; werkstattPlatz(); Auftrag.update(dt, cam.position); zeigKreis();
+    if (race) { if (race.time >= 0) { raceFrame(dt); if (!race.over) drift(dt); } return; } drift(dt); Auftrag.burnout(burnout(dt)); radar(dt); ballFrame(dt); kreis = null; werkstattPlatz(); gipfelPlatz(); Auftrag.update(dt, cam.position); zeigKreis();
     for (let i = 0; i < Props.stars.length; i++) { const s = Props.stars[i]; if (!s.got && Math.abs(s.x - me.x) < 2.9 && Math.abs(s.z - me.z) < 2.9 && Math.abs(s.y - me.y - .6) < 2.6) star(i); }
   }
   let hudT = 0; const ear = { x: 0, z: 0, rx: 1, rz: 0 };
