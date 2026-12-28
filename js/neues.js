@@ -1,6 +1,7 @@
 'use strict';
 /* Das ist neu: geht nach einem Update einmal auf. Bei jeder neuen Version oben einen Eintrag mit kurzen Sätzen ergänzen. */
 const NEUES = [
+  { v: 10, punkte: ['In der Stadt sind jetzt Leute unterwegs.', 'Sie gehen über Zebrastreifen, und der Verkehr hält für sie an.', 'Kommst du zu nah, springen sie zur Seite.', 'Hupst du langsam neben ihnen, winken sie dir zu.'] },
   { v: 9, punkte: ['Nach jedem Update siehst du hier, was neu ist.', 'Hast du schon die neueste Version, zeigt der Knopf „Aktualisieren“ dir alle Neuigkeiten.'] },
   { v: 8, punkte: ['Updates kommen jetzt über das Internet.', 'Auch deine Freunde bekommen sie über den Knopf „Aktualisieren“.'] },
   { v: 7, punkte: ['Das Spiel heißt jetzt Kazejima.', 'Der neue Name steht auch am Berg und auf den Schildern.', 'Es läuft als App im eigenen Fenster.'] },

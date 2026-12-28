@@ -48,6 +48,7 @@ const Traffic = (() => {
     for (const o of list) {
       const c = o.c, p = o.L.p, I = c.in, sf = Math.sin(c.yaw), cf = Math.cos(c.yaw), sp = Math.max(0, c.vf); o.i = follow(p, c.x, c.z, o.i); let v = o.L.v; const kk = Math.abs(p.k[(o.i + 4) % p.n]); v = Math.min(v, Math.sqrt(7 / Math.max(.001, kk))); o.ign -= dt; let block = false;
       for (const q of cars) if (q !== c) { const dx = q.x - c.x, dz = q.z - c.z, f = dx * sf + dz * cf, l = dx * cf - dz * sf; if (f > 1 && f < 7 + sp * 1.05 && Math.abs(l) < 2.1 && (q.player || o.ign < 0)) { v = Math.min(v, Math.max(0, (f - 6.5) * 1.1 + Math.max(0, q.vx * sf + q.vz * cf) * .6)); block = true; } }
+      { const f = NPC.voraus(c, sf, cf, 7 + sp * 1.2); if (f < 1e8) { v = Math.min(v, Math.max(0, (f - 5.5) * 1.1)); block = true; } } // Fußgänger auf dem Zebrastreifen: anhalten
       const La = 5 + sp * .5, j = (o.i + Math.round(La / p.ds)) % p.n, tx = p.x[j], tz = p.z[j], d = Math.hypot(tx - c.x, tz - c.z), a = angDiff(Math.atan2(tx - c.x, tz - c.z), c.yaw), km = kurve(c.p, c.p.grip, c.vf); c.steer = I.steer = clamp(2 * Math.sin(clamp(a, -1.5, 1.5)) / Math.max(4, d) / km, -1, 1);
       I.thr = sp < v ? clamp((v - sp) * .35, 0, .6) : 0; I.brk = sp > v + .8 ? clamp((sp - v) * .25, 0, 1) : 0; if (Math.abs(a) > 1.3 && sp > 6) { I.thr = 0; I.brk = .5; }
       o.stuck = sp < 1 ? o.stuck + dt : 0; if (block && o.stuck > 5) { o.ign = 2.5; } const away = Math.hypot(c.x - p.x[o.i], c.z - p.z[o.i]), far = Math.hypot(c.x - player.x, c.z - player.z);

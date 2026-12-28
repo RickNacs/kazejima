@@ -120,6 +120,7 @@ const Snd = (() => {
   const play = {
     click: () => tone(620, .07, 'triangle', .14, 820), beep: () => { tone(440, .22, 'square', .07); don(0, .8); }, go: () => { tone(880, .6, 'square', .1); tone(1320, .6, 'triangle', .1); don(0, .9); don(.1, .7); },
     crash: v => { const k = clamp(v / 22, .15, 1); burst(.16 + k * .3, 1600 + k * 1200, 160, .5 * k + .1); tone(105, .22, 'sine', .55 * k, 42); if (k > .4) burst(.35, 3800, 1500, .16 * k, 'bandpass', 3, .02); },
+    hui: () => { const f = 330 + Math.random() * 260; tone(f, .17, 'triangle', .13, f * 1.7); tone(f * 2, .15, 'sine', .05, f * 3.2); },
     prop: () => { burst(.09, 1500, 420, .3); tone(230, .09, 'triangle', .16, 120); }, land: v => { const k = clamp(v / 14, .1, 1); tone(88, .2, 'sine', .5 * k, 40); burst(.14, 700, 130, .42 * k); },
     star: () => [880, 1108.7, 1318.5, 1760].forEach((f, i) => tone(f, .34, 'triangle', .15, 0, i * .065)), kick: v => { tone(170, .16, 'sine', .5, 62); burst(.05, 1200, 300, .25); }, goal: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, .5, 'square', .08, 0, i * .1)); burst(1.6, 1100, 700, .22, 'bandpass', .7); },
     flash: () => { burst(.05, 5200, 3200, .4, 'highpass'); burst(.05, 4200, 2600, .3, 'highpass', .8, .09); tone(2600, .5, 'sine', .035, 6800, .12); }, splash: () => { burst(.9, 1500, 260, .7); burst(.5, 4200, 1100, .25, 'bandpass', .7, .05); }, lap: () => { tone(784, .16, 'triangle', .16); tone(1175, .3, 'triangle', .16, 0, .11); },
