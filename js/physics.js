@@ -15,22 +15,33 @@ class Car {
   }
   place(x, z, yaw, y) {
     this.x = x; this.z = z; this.yaw = yaw; this.y = this.yv = y === undefined ? World.ground(x, z).y : y; this.vx = this.vy = this.vz = this.w = 0; this.steer = 0; this.pitch = this.roll = 0; this.gr = true; this.air = 0; this.jump0 = null; this.e = 0; this.hub = 0;
-    this.dr = 0; this.beta = 0; this.off = 0; this.sand = 0; this.ax = 0; this.ay = 0; this.br = 0; this.bp = 0; this.bh = 0; this.bvr = this.bvp = this.bvh = 0; this.vf = this.vl = 0; this.gear = 1; this.rpm = .2; this.shift = 0; this.nOn = false; this.hitT = 0; this.wet = false; this.spin = 0;
+    this.auf = World.ground(x, z).st; if (this.auf && this.y < World.ground(x, z).y - .9) this.auf = null; this.gA = this.y; this.gB = 0; this.eck = this.eck || [0, 0, 0, 0]; this.dr = 0; this.beta = 0; this.off = 0; this.sand = 0; this.ax = 0; this.ay = 0; this.br = 0; this.bp = 0; this.bh = 0; this.bvr = this.bvp = this.bvh = 0; this.vf = this.vl = 0; this.gear = 1; this.rpm = .2; this.shift = 0; this.nOn = false; this.hitT = 0; this.wet = false; this.spin = 0;
   }
   get speed() { return Math.hypot(this.vx, this.vz); }
 
   step(dt) {
     const P = this.p, I = this.in, sf = Math.sin(this.yaw), cf = Math.cos(this.yaw), hb = (this.S.zf - this.S.zr) / 2, ht = this.S.tr / 2, G = World.ground, x = this.x, z = this.z;
-    let off = 0, sand = 0, q;
-    q = G(x + sf * hb + cf * ht, z + cf * hb - sf * ht); const a = q.y; if (q.s) { off++; if (q.s === 2) sand++; else if (q.s === 3) off--; }
-    q = G(x + sf * hb - cf * ht, z + cf * hb + sf * ht); const b = q.y; if (q.s) { off++; if (q.s === 2) sand++; else if (q.s === 3) off--; }
-    q = G(x - sf * hb + cf * ht, z - cf * hb - sf * ht); const c = q.y; if (q.s) { off++; if (q.s === 2) sand++; else if (q.s === 3) off--; }
-    q = G(x - sf * hb - cf * ht, z - cf * hb + sf * ht); const d = q.y; if (q.s) { off++; if (q.s === 2) sand++; else if (q.s === 3) off--; }
+    // Boden unter der Mitte: Rampen und Brücken zählen nur, wenn das Auto wirklich oben ist und nicht daneben oder darunter
+    let off = 0, sand = 0, q = G(x, z); const st = q.st && q.y - this.y <= (this.auf === q.st ? .9 : Math.max(.4, q.stufe)) ? q.st : null, my = st ? q.y : q.by;
+    // die vier Räder; ein Rad über der Kante hängt frei in der Luft und zieht das Auto nicht hinunter
+    let ra = st && st.hAt ? st : null; const E = this.eck, tp0 = Math.tan(this.pitch), tr0 = Math.tan(this.roll);
+    for (let i = 0; i < 4; i++) {
+      const lz = i < 2 ? hb : -hb, lx = i % 2 ? -ht : ht; q = G(x + sf * lz + cf * lx, z + cf * lz - sf * lx); const soll = this.y + lz * tp0 + lx * tr0; let y = q.by, s = q.bs, frei = false;
+      if (q.st && (st === q.st ? q.y - soll < 1.2 : q.y - q.by < q.stufe && q.y - soll < .7)) { y = q.y; s = q.s; if (q.ramp) ra = q.ramp; } else if (st && y < my + lz * tp0 + lx * tr0 - .4) frei = true;
+      E[i] = frei ? NaN : y; if (s && !frei) { off++; if (s === 2) sand++; else if (s === 3) off--; }
+    }
+    if (st) for (let i = 0; i < 4; i++) if (E[i] !== E[i]) { const a = E[i ^ 1], b = E[i ^ 2], c = E[i ^ 3]; E[i] = a + b - c; if (E[i] !== E[i]) E[i] = my + (i < 2 ? hb : -hb) * tp0 + (i % 2 ? -ht : ht) * tr0; }
+    this.auf = st; const a = E[0], b = E[1], c = E[2], d = E[3];
     const gy = (a + b + c + d) / 4, tp = Math.atan2((a + b - c - d) / 2, 2 * hb), tr = clamp(Math.atan2((a + c - b - d) / 2, 2 * ht), -.6, .6);
     let vf = this.vx * sf + this.vz * cf, vl = this.vx * cf - this.vz * sf;
 
     // hoch und runter: Boden, Kuppen, Sprünge
-    const was = this.gr, gv = clamp(vf * Math.tan(tp) + vl * Math.tan(tr), -32, 32);
+    const was = this.gr, hang = vf * Math.tan(tp) + vl * Math.tan(tr), rate = (gy - this.gA) / dt; this.gA = gy;
+    // Schwung nach oben gibt nur ein Hang, den das Auto wirklich hinauffährt; eine Kante oder ein Bordstein schleudert es nicht hoch
+    let gv = clamp(hang > 1 ? Math.min(hang, rate > hang * 1.6 + 4 ? 1.5 : Math.max(0, rate) + 1) : hang, -32, 32);
+    if (!ra) this.gB = gv; else if (gv > 1) { // auf einer Rampe zählt nur das Tempo in Rampenrichtung, nicht quer über die Kante
+      const u = (x - ra.x) * ra.s + (z - ra.z) * ra.c, vu = this.vx * ra.s + this.vz * ra.c, w = Math.sign(vu); let m = 0; for (const e of [0, .7, 1.4, 2]) m = Math.max(m, (ra.hAt(u + w * (e + .3)) - ra.hAt(u + w * (e - .3))) / .6); gv = Math.min(gv, Math.max(m * Math.abs(vu), this.gB) + 1);
+    }
     this.vy -= GRAV * dt; this.y += this.vy * dt; const gap = this.y - gy; this.e *= Math.exp(-20 * dt);
     if (was && gap > 0 && gap < .7 && this.vy - gv < 6) { this.e = clamp(this.e + gap, -.12, .2); this.y = gy; this.vy = gv; } // Wellen und Kuppen: Räder bleiben am Boden; nur Rampen und echte Kanten heben ab
     else if (gap <= 0) {
@@ -82,10 +93,10 @@ class Car {
   sync(dt) {
     // e federt kleine Stufen ab, hub hält Räder und Stoßstangen über dem Boden, auch wenn es steil bergauf geht oder das Auto schief landet
     const m = this.model, s = this.S, sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), tp = Math.tan(this.pitch), tr = Math.tan(this.roll), y0 = this.y + this.e, rad = []; let need = 0;
-    const tauch = (lx, lz, frei) => World.ground(this.x + sy * lz + cy * lx, this.z + cy * lz - sy * lx).y - (y0 + lz * tp + lx * tr + frei);
+    const tauch = (lx, lz, frei) => { const q = World.ground(this.x + sy * lz + cy * lx, this.z + cy * lz - sy * lx); return (q.st && q.st !== this.auf && q.y - q.by > .4 ? q.by : q.y) - (y0 + lz * tp + lx * tr + frei); };
     for (const lz of [s.zf, s.zr]) for (const lx of [s.tr / 2, -s.tr / 2]) { const d = tauch(lx, lz, 0); rad.push(d); need = Math.max(need, d - .03); }
     need = Math.min(1.2, Math.max(need, tauch(0, s.L / 2, .2), tauch(0, -s.L / 2, .2))); this.hub = lerp(this.hub, need, 1 - Math.exp((need > this.hub ? -32 : -12) * dt)); this.yv = y0 + this.hub;
-    m.root.position.set(this.x, this.yv, this.z); m.root.rotation.set(-this.pitch, this.yaw, this.roll, 'YXZ'); m.ground(this.gr ? 0 : Math.max(0, this.yv - World.ground(this.x, this.z).y));
+    m.root.position.set(this.x, this.yv, this.z); m.root.rotation.set(-this.pitch, this.yaw, this.roll, 'YXZ'); const bq = World.ground(this.x, this.z); m.ground(this.gr ? 0 : Math.max(0, this.yv - (bq.y > this.yv + .6 ? bq.by : bq.y)));
     // Karosserie federt nach
     const n = Math.min(4, Math.ceil(dt / .008)), h = dt / n; for (let i = 0; i < n; i++) { this.bvr += ((clamp(this.ay * .0042, -.085, .085) - this.br) * 130 - this.bvr * 13) * h; this.br += this.bvr * h; this.bvp += ((clamp(-this.ax * .0034, -.05, .085) - this.bp) * 120 - this.bvp * 12) * h; this.bp += this.bvp * h; this.bvh += (-this.bh * 150 - this.bvh * 13) * h; this.bh = clamp(this.bh + this.bvh * h, -.14, .12); }
     // Federweg begrenzen, damit kein Kotflügel in den Reifen eintaucht; die Karosserie kippt um ihre Mitte statt um den Boden
@@ -112,7 +123,7 @@ const Phys = (() => {
     for (const off of [L, 0, -L]) {
       const cx = car.x + sf * off, cz = car.z + cf * off;
       for (const o of Col.grid.at(cx, cz)) {
-        if (car.y > o.top || (o.g && o.g !== Col.group)) continue; let nx, nz, pen;
+        if (car.y > o.top || car.y < o.bot || (o.g && o.g !== Col.group)) continue; let nx, nz, pen;
         if (o.t === 0) { nx = cx - o.x; nz = cz - o.z; const d = Math.hypot(nx, nz), R = RAD + o.r; if (d >= R || d < 1e-4) continue; nx /= d; nz /= d; pen = R - d; }
         else if (o.t === 1) {
           const dx = cx - o.x, dz = cz - o.z, lx = dx * o.c - dz * o.s, lz = dx * o.s + dz * o.c, qx = clamp(lx, -o.hx, o.hx), qz = clamp(lz, -o.hz, o.hz); let ax = lx - qx, az = lz - qz, d = Math.hypot(ax, az);
@@ -124,12 +135,15 @@ const Phys = (() => {
         push(car, nx, nz, pen, off, o);
       }
     }
-    // Rampen haben Seitenwände: nur von vorn kommt man hinauf
+    // Rampen haben feste Wände: hinauf kommt man nur über das flache Ende
     for (const r of World.ramps) {
-      const dx = car.x - r.x, dz = car.z - r.z; if (Math.abs(dx) > r.R + 2 || Math.abs(dz) > r.R + 2) continue;
-      const u = dx * r.s + dz * r.c, v = dx * r.c - dz * r.s, hw = r.w / 2 + .85, hl = r.l / 2 + 1.7; if (Math.abs(v) > hw || Math.abs(u) > hl) continue; const h = r.hAt(clamp(u, -r.l / 2, r.l / 2)); if (h - car.y < .8 || (r.wood && r.p < 1 && car.y > 1)) continue;
-      const eS = hw - Math.abs(v), eE = hl - Math.abs(u); let nu = 0, nv = 0, pen; if (eS < eE) { nv = Math.sign(v) || 1; pen = eS; } else { nu = Math.sign(u) || 1; pen = eE; }
-      push(car, nu * r.s + nv * r.c, nu * r.c - nv * r.s, pen, nu ? 0 : clamp(u * -.2, -1, 1));
+      const X = car.x - r.x, Z = car.z - r.z; if (car.auf === r || Math.abs(X) > r.R + 3 || Math.abs(Z) > r.R + 3) continue;
+      for (const off of [L, 0, -L]) {
+        const dx = car.x + sf * off - r.x, dz = car.z + cf * off - r.z, u = dx * r.s + dz * r.c, v = dx * r.c - dz * r.s, hw = r.w / 2, hl = r.l / 2, qu = clamp(u, -hl, hl), qv = clamp(v, -hw, hw); let nu = u - qu, nv = v - qv, d = Math.hypot(nu, nv), pen; if (d >= RAD) continue;
+        const h = r.hAt(qu); if (h - car.y - off * Math.tan(car.pitch) < r.stufe(qu) || h - World.ground(r.x + qu * r.s + qv * r.c, r.z + qu * r.c - qv * r.s).by < r.stufe(qu)) continue;
+        if (d > 1e-4) { nu /= d; nv /= d; pen = RAD - d; } else { const eS = hw - Math.abs(v), eE = r.top ? 1e9 : hl - u; if (eS < eE) { nu = 0; nv = Math.sign(v) || 1; pen = eS + RAD; } else { nu = 1; nv = 0; pen = eE + RAD; } }
+        push(car, nu * r.s + nv * r.c, nu * r.c - nv * r.s, Math.min(pen, .14), off);
+      }
     }
   }
   function dyn(car) {

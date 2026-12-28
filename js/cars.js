@@ -75,7 +75,7 @@ const Cars = (() => {
       belt: [[-2.2, 1.2], [-1, 1.2], [.6, 1.18], [1.2, 1.16], [2, 1.12], [2.2, 1.05], [2.26, .98]],
       half: [[-2.2, .89], [-2.1, .935], [-1, .95], [.6, .95], [1.5, .95], [2.05, .93], [2.2, .88], [2.26, .82]],
       bot: [[-2.2, .5], [-1.9, .44], [2, .44], [2.26, .54]], roofW: [[-2.2, .77], [-1, .79], [.4, .79], [1, .84]],
-      ws: [.95, .46], rwz: [0, 0], side: [.84, -2.02], pillar: [[-.1, -.2], [-1.16, -1.27]], head: [], wing: '', grille: 'gross', rack: 1, clad: 1
+      ws: [.95, .46], rwz: [0, 0], side: [.84, -2.02], pillar: [[-.1, -.2], [-1.16, -1.27]], head: [], wing: '', grille: 'gross', rack: 1, clad: 1, spiegel: [.1, .115, .13, 4.5]
     },
     kei: {
       name: 'Kei', info: '', stats: [30, 30, 30, 30], traffic: 1, van: 1,
@@ -135,7 +135,7 @@ const Cars = (() => {
     const BLK = [.012, .013, .015], TRIM = [.03, .032, .035], CHR = [.62, .64, .66], GLS = [.008, .012, .016];
     // Querschnitte: rund um Radkästen und Scheibenkanten dichter
     const zs = new Set(); const add = v => { if (v >= z0 && v <= z1) zs.add(+v.toFixed(4)); };
-    for (let i = 0; i <= 46; i++) add(lerp(z0, z1, i / 46)); for (const a of [S.zf, S.zr]) for (let i = 0; i <= 22; i++) add(a - S.arch * Math.cos(i / 22 * Math.PI) * .9999);
+    for (let i = 0; i <= 46; i++) add(lerp(z0, z1, i / 46)); for (const a of [S.zf, S.zr]) for (let i = 0; i <= 22; i++) add(a - S.arch * Math.cos(i / 22 * Math.PI) * .9999); for (const a of [S.zf, S.zr]) for (const q of [1, -1]) add(a + q * (S.arch + .006));
     for (const p of S.topL) add(p[0]); for (const v of [...S.ws, ...S.rwz, ...S.side, ...S.pillar.flat()]) add(v);
     const Z = [...zs].sort((a, b) => a - b).filter((v, i, a) => !i || v - a[i - 1] > .004), R = Z.map(f), inr = (v, a, b) => v > Math.min(a, b) && v < Math.max(a, b);
     // Flächen nach Material sortieren, Normalen je Streifen geglättet
@@ -166,14 +166,28 @@ const Cars = (() => {
     // aufgesetzte Flächen, die der Karosserie folgen
     const patch = (m, za, zb, ua, ub, c, n = 6, k = 3, lift = .006) => { for (const s of [1, -1]) for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const p = (a, b) => { const q = at(f, lerp(za, zb, a / n), lerp(ua, ub, b / k)); return [(q[0] + lift) * s, q[1] + lift * .8, q[2]]; }, v = [p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j)]; m.quad(...(s > 0 === zb > za ? v : v.reverse()), c); } };
     for (const [a, b, c, d] of S.head) { patch(part, a - .03, b + .03, c - .12, d + .12, BLK, 6, 3, .004); patch(hl, a, b, c, d, [1, 1, 1], 6, 3, .009); }
+    // Außenspiegel: rundes Gehäuse aus Lack, schwarzer Rand, Glas in derselben Form, Fuß an der Tür
+    const spiegel = s => {
+      const [B, H, T, E] = S.spiegel || [.108, .066, .13, 3.2], n = 28, mz = S.side[0] - .15, mq = at(f, mz, 4.05), cx = mq[0] + B + .055, cy = mq[1] + H + .012, M = Mesher.mat(cx * s, cy, mz, 1, 1, 1, -.1 * s);
+      const ring = (k, z, dx = 0) => { const o = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, c = Math.cos(a), q = Math.sin(a), e = 2 / E; o.push([(Math.sign(c) * Math.abs(c) ** e * B * k + dx) * s, Math.sign(q) * Math.abs(q) ** e * H * k, z]); } return o; };
+      const haut = (L, c, m) => { const g = new THREE.BufferGeometry(), v = [], ix = []; for (const l of L) for (const q of l) v.push(...q); for (let a = 0; a < L.length - 1; a++) for (let i = 0; i < n; i++) { const j = (i + 1) % n, q = [a * n + i, a * n + j, (a + 1) * n + j, (a + 1) * n + i]; s < 0 ? ix.push(q[0], q[1], q[2], q[0], q[2], q[3]) : ix.push(q[0], q[2], q[1], q[0], q[3], q[2]); } g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals(); m.add(g, M, c); };
+      const D = [[1, 0], [1, .3], [.95, .55], [.82, .77], [.6, .92], [.32, .985], [.001, 1]].map(([k, t]) => ring(k, -T * .4 + t * T, -(1 - k) * B * .25)); haut(D.reverse(), [1, 1, 1], paint);
+      haut([ring(1, -T * .4), ring(.9, -T * .4 - .004), ring(.86, -T * .4 + .006)], BLK, part); haut([ring(.87, -T * .4 + .004), ring(.001, -T * .4 + .004)], [.2, .27, .34], part);
+      const X0 = mq[0] - .03, X1 = cx - B * .35, y = cy - H * .72; part.rod([X0 * s, y - .02, mz + .02], [X1 * s, y + .012, mz + .012], .02, BLK, 10); part.box(.04, .05, .13, (mq[0] - .006) * s, y - .045, mz + .02, BLK);
+    };
     // Türfugen, Griffe, Schweller
     for (const p of [S.side[0] - .02, S.pillar[0][1]]) patch(part, p, p - .014, .35, 3, BLK, 1, 5, .003); if (S.pillar[1]) patch(part, S.pillar[1][1], S.pillar[1][1] - .014, .8, 3, BLK, 1, 4, .003);
     patch(part, S.side[0] - .03, S.pillar[0][1], .34, .36, BLK, 5, 1, .003);
-    for (const s of [1, -1]) { const q = at(f, S.pillar[0][1] + .2, 2.45); part.box(.03, .035, .17, (q[0] + .012) * s, q[1], q[2], TRIM); const mz = S.side[0] - .16, mq = at(f, mz, 4.1); paint.add(new THREE.SphereGeometry(1, 12, 8), Mesher.mat((mq[0] + .12) * s, mq[1] + .1, mz + .02, .115, .07, .075, -.15 * s), [1, 1, 1]); part.box(.17, .085, .02, (mq[0] + .12) * s, mq[1] + .058, mz - .04, CHR, -.12 * s); part.box(.12, .03, .05, (mq[0] + .02) * s, mq[1] + .03, mz + .01, TRIM); part.box(.05, .11, S.zf - S.zr - 2 * S.arch - .04, (f((S.zf + S.zr) / 2)[0][0] - .012) * s, f(0)[0][1] - .05, (S.zf + S.zr) / 2, TRIM); }
+    for (const s of [1, -1]) { const q = at(f, S.pillar[0][1] + .2, 2.45); part.box(.03, .035, .17, (q[0] + .012) * s, q[1], q[2], TRIM); spiegel(s); part.box(.05, .11, S.zf - S.zr - 2 * S.arch - .04, (f((S.zf + S.zr) / 2)[0][0] - .012) * s, f(0)[0][1] - .05, (S.zf + S.zr) / 2, TRIM); }
     // Räder sitzen bündig unter dem Kotflügel, nie außerhalb
     const wx = z => Math.min(S.tr / 2 + (Q.kit > 1 ? .06 : 0), Math.min(f(z)[0][0], f(z - S.arch * .85)[0][0], f(z + S.arch * .85)[0][0]) - S.tw * .53 - .012), rad = [wx(S.zf) - .022, wx(S.zr)];
     // Unterboden und Radkästen (nur die obere Hälfte, unten bleibt der Kasten offen)
-    const wb = Math.min(...rad) - S.tw / 2 - .08, ub = Math.min(.2 + (S.lift || 0), .34), ut = Math.min(f(S.zf + S.arch)[9][1] - .09, f(S.zf)[9][1] - .06, S.rw + S.arch - .05); part.box(wb * 2, ut - ub, S.L - .5, 0, ub, 0, BLK); for (const z of [S.zf, S.zr]) { const xo = f(z)[0][0] - .004, xi = wb + .005; for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI, b = (i + 1) / 20 * Math.PI, A = (x, w) => [x, S.rw + Math.sin(w) * S.arch, z + Math.cos(w) * S.arch]; for (const s of [1, -1]) { const q = [A(xo * s, a), A(xi * s, a), A(xi * s, b), A(xo * s, b)]; part.quad(...(s > 0 ? q.reverse() : q), BLK); const d = [[xi * s, S.rw - .12, z], A(xi * s, a), A(xi * s, b)]; part.tri(...(s > 0 ? [d[0], d[2], d[1]] : d), BLK); } } }
+    const xi = Math.min(...rad) - S.tw / 2 - .075, bo = curve(S.bot), UB = [.007, .0075, .009];
+    for (let i = 0; i < R.length - 1; i++) { // unten rundum geschlossen: vom Blechrand nach innen, Wand hinunter, Boden zur anderen Seite
+      const P = [i, i + 1].map(k => { const [x, y] = R[k][0], b = Math.min(y, bo(Z[k])); return [[x, y, Z[k]], [Math.min(xi, x), y, Z[k]], [Math.min(xi, x), b, Z[k]]]; }), [A, B] = P;
+      for (const s of [1, -1]) for (let k = 0; k < 2; k++) { const q = [A[k], B[k], B[k + 1], A[k + 1]].map(v => [v[0] * s, v[1], v[2]]); if (k && A[1][1] - A[2][1] < 1e-4 && B[1][1] - B[2][1] < 1e-4) continue; part.quad(...(s > 0 ? q : q.reverse()), UB); }
+      const m = v => [-v[0], v[1], v[2]]; part.quad(A[2], B[2], m(B[2]), m(A[2]), UB);
+    }
     // Front
     const zF = z1 + .004, r1 = R[R.length - 1], wF = r1[2][0], yb = r1[0][1], yt = r1[3][1], H = yt - yb, zR = z0 - .004, r0 = R[0], wR = r0[2][0], y0 = r0[0][1], y1 = r0[3][1];
     if (S.grille === 'flach') { part.box(wF * 1.5, H * .3, .075, 0, yb + .015, zF - .03, BLK); for (const s of [1, -1]) part.box(.2, H * .46, .08, s * wF * .8, yb + .04, zF - .03, BLK); part.box(wF * 2.3, .035, .3, 0, yb - .07, z1 - .16, TRIM); }
@@ -204,12 +218,12 @@ const Cars = (() => {
     else if (S.grille === 'flach') { part.box(wR * 1.9, hR * .3, .03, 0, y0 + hR * .6, zR - .008, BLK); tl.box(wR * 1.8, .03, .04, 0, y0 + hR * .78, zR - .012, [1, 1, 1]); for (const s of [1, -1]) tl.box(.34, hR * .16, .04, s * (wR - .24), y0 + hR * .64, zR - .012, [1, 1, 1]); }
     else if (S.grille === 'kante') { part.box(wR * 1.94, hR * .38, .03, 0, y0 + hR * .5, zR - .008, BLK); part.box(wR * 2.02, hR * .34, .08, 0, y0 + .01, zR + .01, BLK); for (const s of [1, -1]) { tl.box(.27, hR * .26, .04, s * (wR - .31), y0 + hR * .56, zR - .012, [1, 1, 1]); part.box(.1, hR * .26, .04, s * (wR - .09), y0 + hR * .56, zR - .012, [1, .3, .02]); part.box(.1, hR * .1, .045, s * (wR - .5), y0 + hR * .64, zR - .012, [.8, .8, .78]); } }
     else if (S.grille === 'sky') { // vier runde Rückleuchten direkt im Blech
-      for (const s of [1, -1]) for (const [x, r] of [[.19, .108], [.46, .092]]) { const X = s * (wR - x), Y = y0 + hR * .69; part.cyl(r + .018, r + .018, .03, X, Y, zR + .012, BLK, 24, 0, -Math.PI / 2); tl.cyl(r, r, .045, X, Y, zR + .012, [1, 1, 1], 24, 0, -Math.PI / 2); part.cyl(r * .55, r * .55, .05, X, Y, zR + .012, [.16, .01, .01], 18, 0, -Math.PI / 2); tl.cyl(r * .36, r * .36, .055, X, Y, zR + .012, [1, 1, 1], 14, 0, -Math.PI / 2); } part.box(wR * 1.9, .014, .02, 0, y0 + hR * .4, zR - .002, BLK); part.box(wR * 1.7, hR * .2, .05, 0, y0 + .005, zR + .005, BLK); part.box(.16, .034, .02, wR * .12, y0 + hR * .84, zR - .004, [.7, .02, .015]);
+      for (const s of [1, -1]) for (const [x, r] of [[.2, .1], [.445, .1]]) { const X = s * (wR - x), Y = y0 + hR * .69; part.cyl(r + .018, r + .018, .03, X, Y, zR + .012, BLK, 24, 0, -Math.PI / 2); tl.cyl(r, r, .045, X, Y, zR + .012, [1, 1, 1], 24, 0, -Math.PI / 2); part.cyl(r * .55, r * .55, .05, X, Y, zR + .012, [.16, .01, .01], 18, 0, -Math.PI / 2); tl.cyl(r * .36, r * .36, .055, X, Y, zR + .012, [1, 1, 1], 14, 0, -Math.PI / 2); } part.box(wR * 1.9, .014, .02, 0, y0 + hR * .4, zR - .002, BLK); part.box(wR * 1.7, hR * .2, .05, 0, y0 + .005, zR + .005, BLK); tl.box(.3, .022, .02, 0, y0 + hR * .86, zR - .004, [1, 1, 1]);
     }
     else if (S.grille === 'maul') { part.box(wR * 1.92, hR * .5, .03, 0, y0 + hR * .46, zR - .008, BLK); for (const s of [1, -1]) for (const [x, r] of [[.17, .094], [.4, .08]]) { const X = s * (wR - x), Y = y0 + hR * .71; part.cyl(r + .02, r + .02, .04, X, Y, zR + .02, TRIM, 20, 0, -Math.PI / 2); tl.cyl(r, r, .05, X, Y, zR + .02, [1, 1, 1], 20, 0, -Math.PI / 2); part.cyl(r * .4, r * .4, .055, X, Y, zR + .02, BLK, 14, 0, -Math.PI / 2); } }
-    else for (const s of [1, -1]) tl.box(.2, hR * .36, .05, s * (wR - .13), y0 + hR * .5, zR - .012, [1, 1, 1]);
-    if (id !== 'brocken' && id !== 'bulli') { part.box(wR * 1.6, .15, .1, 0, y0 - .06, z0 + .05, TRIM); for (let k = -2; k <= 2; k++) part.box(.02, .12, .16, k * .17, y0 - .1, z0 + .02, BLK); }
-    const pr = (/maul|sky/.test(S.grille) ? 1.5 : 1) * [1, 1.25, 1.55][Q.auspuff]; for (const s of /klein|kante|maul|sky/.test(S.grille) && Q.auspuff < 2 ? [1] : [1, -1]) { part.cyl(.055 * pr, .055 * pr, .16, s * wR * .62, y0 + (id === 'brocken' ? -.1 : .01), z0 + .06, CHR, 12, 0, -Math.PI / 2); part.cyl(.043 * pr, .043 * pr, .165, s * wR * .62, y0 + (id === 'brocken' ? -.1 : .01), z0 + .058, BLK, 12, 0, -Math.PI / 2); }
+    else for (const s of [1, -1]) { const X = s * (wR - .17); part.box(.21, hR * .42, .03, X, y0 + hR * .47, zR - .006, BLK); tl.box(.18, hR * .2, .04, X, y0 + hR * .665, zR - .012, [1, 1, 1]); part.box(.18, hR * .07, .04, X, y0 + hR * .58, zR - .012, [1, .3, .02]); part.box(.18, hR * .07, .04, X, y0 + hR * .495, zR - .012, [.75, .75, .73]); }
+    if (id !== 'brocken' && id !== 'bulli') { part.box(wR * 1.6, .13, .12, 0, y0 - .065, z0 + .042, TRIM); for (let k = -2; k <= 2; k++) part.box(.02, .12, .16, k * .17, y0 - .1, z0 + .02, BLK); }
+    const py = y0 + (id === 'brocken' ? -.1 : /kante|maul|sky/.test(S.grille) ? .01 : -.03), pr = (/maul|sky/.test(S.grille) ? 1.5 : 1) * [1, 1.25, 1.55][Q.auspuff]; for (const s of /klein|kante|maul|sky/.test(S.grille) && Q.auspuff < 2 ? [1] : [1, -1]) { part.cyl(.055 * pr, .055 * pr, .16, s * wR * .62, py, z0 + .06, CHR, 12, 0, -Math.PI / 2); part.cyl(.043 * pr, .043 * pr, .165, s * wR * .62, py, z0 + .058, BLK, 12, 0, -Math.PI / 2); }
     // Bodykit: Frontlippe, Schweller und breiter Heckabschluss
     if (Q.kit) { const b = Q.kit > 1 ? .05 : 0; part.box(wF * 2.16 + b * 2, .03, .42, 0, yb - .09, z1 - .13, BLK); for (const s of [1, -1]) { part.box(.03, .12, .3, s * (wF + .1 + b), yb - .08, z1 - .24, BLK); const W = f((S.zf + S.zr) / 2)[1][0], l = S.zf - S.zr - 2 * S.arch - .02, y = f(0)[0][1]; paint.box(.09, .11, l, s * (W + .015 + b * .6), y - .03, (S.zf + S.zr) / 2, [1, 1, 1]); part.box(.13, .022, l + .06, s * (W + .035 + b * .6), y - .055, (S.zf + S.zr) / 2, BLK); part.box(.14, .012, .1, s * (wF + .02), yb + H * .34, z1 - .2, BLK, 0, .3); } part.box(wR * 1.9 + b * 2, .03, .3, 0, y0 - .08, z0 + .1, BLK); for (let k = -3; k <= 3; k++) part.box(.018, .13, .28, k * .19, y0 - .13, z0 + .06, BLK); }
     // Anbauteile

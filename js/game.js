@@ -144,7 +144,7 @@
       else chase(w, c, dt);
       const r = C.r; if (C.t < 1) { C.t = Math.min(1, C.t + dt / C.dur); const k = smooth(0, 1, C.t), q = C.r0; for (const n in r) r[n] = n === 'a' ? q.a + angDiff(w.a, q.a) * k : lerp(q[n], w[n], k); } else Object.assign(r, w);
       C.y = Math.abs(c.yv - C.y) > 12 ? c.yv : damp(C.y, c.yv, c.gr ? 14 : 8, dt); const s = Math.sin(r.a), k = Math.cos(r.a); C.pos.set(c.x - s * r.d, C.y + r.h, c.z - k * r.d); C.look.set(c.x + s * r.la, C.y + r.ly, c.z + k * r.la);
-      const g = Math.max(World.ground(C.pos.x, C.pos.z).y, 0) + .7, need = Math.max(0, g - C.pos.y); C.lift = need > C.lift ? need : damp(C.lift, need, 4, dt); C.pos.y += C.lift; f = r.f;
+      const bo = World.ground(C.pos.x, C.pos.z), g = Math.max(bo.st && !bo.ramp && me.y < bo.y - 1.5 ? bo.by : bo.y, 0) + .7, need = Math.max(0, g - C.pos.y); C.lift = need > C.lift ? need : damp(C.lift, need, 4, dt); C.pos.y += C.lift; f = r.f;
     }
     if (W < H * 1.25) f = clamp(2 * Math.atan(Math.tan(f * Math.PI / 360) * (state === 'menu' || state === 'shop' ? 1 : 1.25 * H / W)) * 180 / Math.PI, f, 88); // Hochformat: mehr Blickfeld
     cam.position.copy(C.pos); if (!calm && driving()) { shake = Math.max(0, shake - dt * 2.4); const q = shake * shake * .32 + (me.gr && me.off > .5 ? clamp(me.speed / 60, 0, 1) * .025 : 0) + (me.nOn ? .012 : 0); if (q) { cam.position.x += (Math.random() - .5) * q; cam.position.y += (Math.random() - .5) * q; cam.position.z += (Math.random() - .5) * q; } }

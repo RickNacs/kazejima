@@ -159,8 +159,53 @@ const World = (() => {
     addRoad({ name: 'rummel', w: 9, kind: 'plain', prio: 1, pts: [[77, 545], [40, 547], [-12, 547]] });
     // unter festen Flächen das Gelände etwas absenken, damit nichts durchscheint
     for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) for (const a of AREAS) if (a.surf && areaDist(a, i * CELL - HALF, j * CELL - HALF) < -1) H[k] = a.h - .3;
-    freilegen();
+    einmuendungen(); freilegen();
   }
+  /* ---------- Einmündungen: wo eine Straße auf eine andere oder auf einen Platz trifft ----------
+     Die Nebenstraße hört vor der Hauptstraße auf; dazwischen liegt ein Trichter mit runden Ecken. g[a][b] = Punkte des Trichters, a = 0 an der Hauptstraße */
+  const muendungen = [], hoch = r => .02 + r.prio * .014;
+  function einmuendungen() {
+    for (const r of roads) { r.c0 = 0; r.c1 = r.closed ? r.n : r.n - 1; }
+    for (const r of roads) if (!r.closed) for (const ende of [0, 1]) {
+      const E = ende ? r.n - 1 : 0, dir = ende ? 1 : -1, ex = r.x[E], ez = r.z[E]; let M = null, d0 = 1e9, k0 = 0; // dir: Zählrichtung zur Kreuzung hin
+      for (const m of roads) if (m !== r) for (let i = 0; i < m.n; i++) { const d = Math.hypot(m.x[i] - ex, m.z[i] - ez) - m.w / 2; if (d < -1 && d < d0) { d0 = d; M = m; k0 = i; } }
+      const A = M ? null : AREAS.find(a => a.surf && areaDist(a, ex, ez) < 0); if (!M && !A) continue;
+      // P(s, q): Punkt an der Hauptkante, s längs in Metern, q quer nach innen; nah(x, z): zugehöriges s
+      const F = M ? 7 : 5.5; let P, nah, weit, seite = 1, hin = .37, up = .03;
+      if (M) {
+        const wrap = f => M.closed ? (f % M.n + M.n) % M.n : clamp(f, 0, M.n - 1.001), an = (f, l) => { f = wrap(f); const i = Math.floor(f), j = (i + 1) % M.n, t = f - i, tx = lerp(M.tx[i], M.tx[j], t), tz = lerp(M.tz[i], M.tz[j], t), h = Math.hypot(tx, tz); return [lerp(M.x[i], M.x[j], t) + tz / h * l, lerp(M.y[i], M.y[j], t), lerp(M.z[i], M.z[j], t) - tx / h * l]; };
+        nah = (x, z) => { let b = 1e9, s = 0; for (let f = -24; f <= 24; f += .1) { const q = an(k0 + f, 0), d = (q[0] - x) ** 2 + (q[2] - z) ** 2; if (d < b) { b = d; s = f; } } return s * M.ds; };
+        const v = clamp(E - dir * 5, 0, r.n - 1), a = an(k0, 0), b = an(k0, 1); seite = (r.x[v] - a[0]) * (b[0] - a[0]) + (r.z[v] - a[2]) * (b[2] - a[2]) > 0 ? 1 : -1;
+        P = (s, q) => an(k0 + s / M.ds, seite * (M.w / 2 - q)); weit = (x, z) => { const q = an(k0 + nah(x, z) / M.ds, 0); return Math.hypot(q[0] - x, q[2] - z) - M.w / 2; }; up = hoch(M); hin = M.kind === 'track' ? .26 : .365;
+      } else {
+        let v = E; while (areaDist(A, r.x[v], r.z[v]) < 0) v -= dir; const quer = Math.abs(r.x[v] - A.x) - A.hw > Math.abs(r.z[v] - A.z) - A.hd, g = Math.sign(quer ? r.x[v] - A.x : r.z[v] - A.z);
+        P = (s, q) => quer ? [A.x + g * (A.hw - q), A.h, A.z + clamp(s, -A.hd, A.hd)] : [A.x + clamp(s, -A.hw, A.hw), A.h, A.z + g * (A.hd - q)]; nah = (x, z) => quer ? z - A.z : x - A.x; weit = (x, z) => quer ? g * (x - A.x) - A.hw : g * (z - A.z) - A.hd;
+      }
+      let c = E; while (weit(r.x[c], r.z[c]) < F && c - dir > 0 && c - dir < r.n - 1) c -= dir; if (ende) r.c1 = c; else r.c0 = c;
+      const hw = r.w / 2, tx = r.tx[c] * dir, tz = r.tz[c] * dir, uB = hoch(r), B = l => [r.x[c] + r.tz[c] * l, r.y[c], r.z[c] - r.tx[c] * l], D = weit(r.x[c], r.z[c]);
+      const fuss = l => { const b = B(l), k = D / Math.max(.4, Math.abs((weit(b[0] + tx, b[2] + tz) - weit(b[0], b[2])))); return nah(b[0] + tx * k, b[2] + tz * k); }; let lA = -hw, sA = fuss(-hw), sB = fuss(hw); if (sA > sB) { [sA, sB] = [sB, sA]; lA = hw; }
+      const s0 = sA - F, s1 = sB + F, NA = 12, NB = 18, ein = M ? .02 : .12, kurve = (s, k, l) => { const a = P(s, ein), m = P(k, ein), b = B(l); return t => { const u = 1 - t, y = a[1] + up + (b[1] + uB - a[1] - up) * t; return [u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], y, u * u * a[2] + 2 * u * t * m[2] + t * t * b[2]]; }; };
+      const Lk = kurve(s0, sA, lA), Rk = kurve(s1, sB, -lA), g = [], a0 = Lk(0), a1 = Rk(0), b0 = Lk(1), b1 = Rk(1);
+      for (let a = 0; a <= NA; a++) { const u = a / NA, L = Lk(u), R = Rk(u), z = []; for (let b = 0; b <= NB; b++) { const t = b / NB, U = P(lerp(s0, s1, t), ein), V = B(lerp(lA, -lA, t)); U[1] += up; V[1] += uB; z.push([0, 1, 2].map(q => lerp(U[q], V[q], u) + lerp(L[q], R[q], t) - lerp(lerp(a0[q], a1[q], t), lerp(b0[q], b1[q], t), u))); } g.push(z); }
+      const all = g.flat(), cx = all.reduce((q, v) => q + v[0], 0) / all.length, cz = all.reduce((q, v) => q + v[2], 0) / all.length;
+      muendungen.push({ r, M, A, g, NA, NB, P, B, s0, s1, sA, sB, c, dir, lA, up, uB, hin, x: cx, z: cz, R: Math.max(...all.map(v => Math.hypot(v[0] - cx, v[2] - cz))) });
+      for (const [x, , z] of all) { const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL); for (let b = j - 2; b <= j + 2; b++) for (let a = i - 2; a <= i + 2; a++) { if (a < 0 || b < 0 || a >= N || b >= N) continue; const k = b * N + a, d = Math.hypot(a * CELL - HALF - x, b * CELL - HALF - z); RD[k] = Math.min(RD[k], d); PR[k] = Math.max(PR[k], 1 - smooth(1.5, 8, d)); } }
+    }
+  }
+  /* Höhe des Trichters an einer Stelle, sonst null */
+  function trichter(x, z, y) {
+    for (const m of muendungen) {
+      if ((x - m.x) ** 2 + (z - m.z) ** 2 > (m.R + .9) ** 2) continue; const g = m.g;
+      for (let a = 0; a < m.NA; a++) for (let b = 0; b < m.NB; b++) for (const T of [[g[a][b], g[a][b + 1], g[a + 1][b]], [g[a + 1][b + 1], g[a + 1][b], g[a][b + 1]]]) {
+        const [p, q, w] = T, e = (q[0] - p[0]) * (w[2] - p[2]) - (w[0] - p[0]) * (q[2] - p[2]); if (Math.abs(e) < 1e-6) continue; const u = ((x - p[0]) * (w[2] - p[2]) - (w[0] - p[0]) * (z - p[2])) / e, v = ((q[0] - p[0]) * (z - p[2]) - (x - p[0]) * (q[2] - p[2])) / e; if (u >= -.001 && v >= -.001 && u + v <= 1.001) return p[1] + (q[1] - p[1]) * u + (w[1] - p[1]) * v - .03;
+      }
+      let d = .9, h = 0; // knapp daneben: weicher Übergang zur Wiese, wie an den Straßen
+      for (const b of [0, m.NB]) for (let a = 0; a < m.NA; a++) { const p = g[a][b], q = g[a + 1][b], ux = q[0] - p[0], uz = q[2] - p[2], t = clamp(((x - p[0]) * ux + (z - p[2]) * uz) / (ux * ux + uz * uz || 1), 0, 1), e = Math.hypot(p[0] + ux * t - x, p[2] + uz * t - z); if (e < d) { d = e; h = p[1] + (q[1] - p[1]) * t - .03; } }
+      if (d < .9) return lerp(h, y, d / .9);
+    }
+    return null;
+  }
+  const amTrichter = (x, z, m = 0) => muendungen.some(o => Math.hypot(x - o.x, z - o.z) < o.R + m && o.g.some(q => q.some(v => Math.hypot(v[0] - x, v[2] - z) < 1 + m)));
   /* Kein Bodendreieck darf durch Asphalt ragen: die ganze Fahrbahn abtasten und die Ecken darunter so weit senken wie nötig */
   function freilegen() {
     const druck = (x, z, y) => {
@@ -175,6 +220,7 @@ const World = (() => {
         const j = (i + 1) % r.n, e = r.w / 2 + .2, m = Math.ceil(e);
         for (let t = 0; t < 1; t += .34) for (let q = -m; q <= m; q++) { const l = q / m * e; n += druck(r.x[i] + (r.x[j] - r.x[i]) * t + (r.tz[i] + (r.tz[j] - r.tz[i]) * t) * l, r.z[i] + (r.z[j] - r.z[i]) * t - (r.tx[i] + (r.tx[j] - r.tx[i]) * t) * l, r.y[i] + (r.y[j] - r.y[i]) * t - .12); }
       }
+      for (const m of muendungen) for (let a = 0; a <= m.NA; a++) for (let b = 0; b <= m.NB; b++) { const q = m.g[a][b]; n += druck(q[0], q[2], q[1] - .14); if (a < m.NA && b < m.NB) { const w = m.g[a + 1][b + 1]; n += druck((q[0] + w[0]) / 2, (q[2] + w[2]) / 2, (q[1] + w[1]) / 2 - .14); } }
       for (const a of AREAS) if (a.surf) for (const s of [0, 1]) { // innen liegt der Boden schon tiefer, es geht um den Rand
         const L = s ? a.hw : a.hd; for (let u = -L; u <= L; u += 1) for (const v of [-1, 1]) for (const w of [0, 1.3, 2.6]) n += druck(a.x + (s ? u : v * (a.hw - w)), a.z + (s ? v * (a.hd - w) : u), a.h - .05);
       }
@@ -187,12 +233,15 @@ const World = (() => {
   function addRamp(o) {
     o.c = Math.cos(o.yaw); o.s = Math.sin(o.yaw); o.R = Math.hypot(o.w, o.l) / 2 + 3; o.p = o.p || 1;
     o.hAt = u => { const t = clamp(u / o.l + .5, 0, 1); return o.top ? o.y0 + (o.y1 - o.y0) * smooth(0, o.top, Math.min(t, 1 - t)) : o.y0 + (o.y1 - o.y0) * Math.pow(t, o.p); };
-    ramps.push(o); return o;
+    o.ab = -o.l / 2; o.stufe = u => u < o.ab + 2.6 || (o.top && u > o.l / 2 - 2.6) ? .7 : .3; // so hoch darf die Kante sein, damit man hinaufkommt: an den flachen Enden mehr als an der Seite
+    ramps.push(o); for (const v of [-.5, 0, .5]) for (let u = -o.l / 2; u < 0; u += .25) if (o.hAt(u) > ground(o.x + u * o.s + v * o.w * o.c, o.z + u * o.c - v * o.w * o.s).by + .02) { o.ab = Math.max(o.ab, u); break; } // am Hang ragt die Rampe erst weiter oben aus dem Boden
+    return o;
   }
 
-  const Q = { y: 0, s: 1, ramp: null };
+  /* y, s = oberste Fläche; st = Bauwerk (Rampe, Steg, Brücke), dem sie gehört; by, bs = Boden ohne Bauwerk */
+  const Q = { y: 0, s: 1, ramp: null, st: null, by: 0, bs: 1, stufe: .3 };
   function ground(x, z) {
-    let y = terrainY(x, z), s = y < 3.1 ? SAND : GRASS; Q.ramp = null;
+    let y = terrainY(x, z), s = y < 3.1 ? SAND : GRASS; Q.ramp = Q.st = null;
     for (let k = 0; k < AREAS.length; k++) {
       const a = AREAS[k]; if (!a.surf || x < a.x - a.hw || x > a.x + a.hw || z < a.z - a.hd || z > a.z + a.hd) continue;
       y = a.h; s = ASPHALT;
@@ -200,13 +249,15 @@ const World = (() => {
       break;
     }
     const q = roadAt(x, z);
-    if (q && q.e < .9) { y = q.e < 0 ? q.y : lerp(q.y, y, q.e / .9); if (q.e < .3) s = ASPHALT; }
+    if (q && q.e < .9 && q.i >= q.r.b0 + 3 && q.i <= q.r.b1 - 3) { Q.by = y; Q.bs = s; Q.st = q.r; Q.stufe = q.e < 0 && (q.i < q.r.b0 + 7 || q.i > q.r.b1 - 7) ? 2 : .3; y = q.y; s = ASPHALT; } // Brücke: bis zum Geländer eben, darunter liegt der Strand oder das Meer
+    else if (q && q.e < .9) { y = q.e < 0 ? q.y : lerp(q.y, y, q.e / .9); if (q.e < .3) s = ASPHALT; }
+    if (!Q.st && !(q && q.e < 0)) { const h = trichter(x, z, y); if (h !== null) { y = h; s = ASPHALT; } }
     for (let k = 0; k < ramps.length; k++) {
       const r = ramps[k], dx = x - r.x, dz = z - r.z; if (dx > r.R || dx < -r.R || dz > r.R || dz < -r.R) continue;
       const u = dx * r.s + dz * r.c, v = dx * r.c - dz * r.s; if (Math.abs(v) > r.w / 2 || Math.abs(u) > r.l / 2) continue;
-      const h = r.hAt(u); if (h > y) { y = h; s = r.wood ? WOOD : ASPHALT; Q.ramp = r; }
+      const h = r.hAt(u); if (h > y) { if (!Q.st) { Q.by = y; Q.bs = s; } y = h; s = r.wood ? WOOD : ASPHALT; Q.ramp = Q.st = r; Q.stufe = r.stufe(u); }
     }
-    Q.y = y; Q.s = s; return Q;
+    if (!Q.st) { Q.by = y; Q.bs = s; } Q.y = y; Q.s = s; return Q;
   }
 
   /* Nächste Straßenstelle, zum Zurücksetzen */
@@ -306,20 +357,44 @@ const World = (() => {
     const add = (g, m) => { const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o); return o; };
     const kies = new THREE.MeshLambertMaterial({ vertexColors: true }), k0 = col('#8f887a'), k1 = col('#8a8f62');
     for (const r of roads) {
-      const e = r.w / 2, up = .02 + r.prio * .014, prof = [[e, up, 0], [0, up, .5], [-e, up, 1]], n = r.closed ? r.n : r.n - 1;
-      for (let i = 0; i < n; i += 40) add(ribbon(r, i, Math.min(n, i + 40), prof, 12), roadMaterial(r.kind));
+      const e = r.w / 2, up = .02 + r.prio * .014, prof = [[e, up, 0], [0, up, .5], [-e, up, 1]], n = r.c1;
+      for (let i = r.c0; i < n; i += 40) add(ribbon(r, i, Math.min(n, i + 40), prof, 12), roadMaterial(r.kind));
       // Bankett: schmaler Kiesstreifen zwischen Asphalt und Wiese, beide Seiten in einem Netz
-      const g = ribbon(r, 0, n, [[e + .7, -.42, 0], [e, up, 0], [-e, up, 0], [-e - .7, -.42, 0]], 12, (s, q) => mulCol(q % 3 ? k0 : k1, .92 + .2 * noise2(s * .83 + q * 7, r.w + q)));
+      const g = ribbon(r, r.c0, n, [[e + .7, -.42, 0], [e, up, 0], [-e, up, 0], [-e - .7, -.42, 0]], 12, (s, q) => mulCol(q % 3 ? k0 : k1, .92 + .2 * noise2(s * .83 + q * 7, r.w + q)));
       g.setIndex([...g.index.array].filter((_, i) => Math.floor(i / 6) % 3 !== 1)); add(g, kies);
     }
     // rot-weiße Randsteine in den Kurven der Rennstrecke
     const t = road('track'), red = col('#d4302a'), wht = col('#f2f0ea'), cm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), ms = new Mesher();
     const pt = (i, lat, y) => { i = (i + t.n) % t.n; return [t.x[i] + t.tz[i] * lat, t.y[i] + y, t.z[i] - t.tx[i] * lat]; };
     for (let i = 0; i < t.n; i++) if (Math.abs(t.k[i]) > .0062) for (const sd of [1, -1]) {
+      if (muendungen.some(m => m.M === t && Math.hypot(t.x[i] + t.tz[i] * sd * 7.5 - m.x, t.z[i] - t.tx[i] * sd * 7.5 - m.z) < m.R)) continue;
       const a = sd * 6.9, b = sd * 8.1, c = i % 2 ? red : wht, q = [pt(i, a, .07), pt(i + 1, a, .07), pt(i + 1, b, .12), pt(i, b, .12)];
       ms.quad(...(sd < 0 ? q.reverse() : q), c);
     }
-    scene.add(ms.mesh(cm, false));
+    scene.add(ms.mesh(cm, false)); trichterMeshes(scene, k0, k1);
+  }
+  function trichterMeshes(scene, k0, k1) {
+    const TON = { track: '#4b4d52', plain: '#6d6c69' }, ton = r => mulCol(col(TON[r && r.kind] || '#5d5f63'), .9), as = new Mesher(), li = new Mesher(), ki = new Mesher(), W = [.86, .86, .83], T = 9;
+    const flach = (m, a, b, c, d, f, uv) => { const n = (b[0] - a[0]) * (d[2] - a[2]) - (d[0] - a[0]) * (b[2] - a[2]); m.quad(...(n < 0 ? [a, b, c, d] : [a, d, c, b]), f); if (uv) { const L = m.u.length; (n < 0 ? [a, b, c, d] : [a, d, c, b]).forEach((q, i) => { m.u[L - 8 + i * 2] = q[0] / T; m.u[L - 7 + i * 2] = q[2] / T; }); } };
+    const band = (L, br, f) => { for (let i = 0; i < L.length - 1; i++) { const n = k => { const a = L[Math.max(0, k - 1)], b = L[Math.min(L.length - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1; return [(b[2] - a[2]) / l * br / 2, -(b[0] - a[0]) / l * br / 2]; }, p = n(i), q = n(i + 1), a = L[i], b = L[i + 1], y = .006; flach(li, [a[0] + p[0], a[1] + y, a[2] + p[1]], [b[0] + q[0], b[1] + y, b[2] + q[1]], [b[0] - q[0], b[1] + y, b[2] - q[1]], [a[0] - p[0], a[1] + y, a[2] - p[1]], f); } };
+    for (const m of muendungen) {
+      const { g, NA, NB, P, B, r, M } = m, f0 = ton(M), f1 = ton(r), hoeh = (q, d) => [q[0], q[1] + d, q[2]];
+      for (let a = 0; a < NA; a++) for (let b = 0; b < NB; b++) flach(as, g[a][b], g[a][b + 1], g[a + 1][b + 1], g[a + 1][b], mixCol(f0, f1, (a + .5) / NA), 1);
+      if (M) { // Randlinie der Hauptstraße im Trichter überdecken und gestrichelt weiterführen
+        const n = Math.ceil((m.s1 - m.s0) / 1.5), S = i => lerp(m.s0, m.s1, i / n); for (let i = 0; i < n; i++) flach(as, hoeh(P(S(i), 0), m.up + .002), hoeh(P(S(i + 1), 0), m.up + .002), hoeh(P(S(i + 1), .56), m.up + .002), hoeh(P(S(i), .56), m.up + .002), f0, 1);
+        const a = m.sA - 1.5, b = m.sB + 1.5, k = Math.round((b - a - 1) / 2); for (let i = 0; i <= k; i++) { const c = a + i * (b - a - 1) / k; band([hoeh(P(c, m.hin), m.up), hoeh(P(c + 1, m.hin), m.up)], .2, W); }
+      }
+      if (r.kind !== 'plain') { // geschwungene Randlinien und Haltelinie
+        for (const e of [0, NB]) { const L = []; for (let a = 0; a <= NA; a++) { const q = g[a][e], v = g[Math.max(0, a - 1)][e], w = g[Math.min(NA, a + 1)][e], l = Math.hypot(w[0] - v[0], w[2] - v[2]) || 1, i = lerp(m.hin, .365, a / NA); let nx = (w[2] - v[2]) / l, nz = -(w[0] - v[0]) / l; const o = g[Math.min(NA, a + 1)][NB / 2]; if (nx * (o[0] - q[0]) + nz * (o[2] - q[2]) < 0) { nx = -nx; nz = -nz; } L.push([q[0] + nx * i, q[1], q[2] + nz * i]); } band(L, .17, W); }
+        const re = -m.dir, q = l => { const b = B(l); b[1] += m.uB; return b; }, x = r.tx[m.c] * m.dir, z = r.tz[m.c] * m.dir, v = (p, d) => [p[0] + x * d, p[1] + .008, p[2] + z * d], a = q(re * .12), b = q(re * (r.w / 2 - .5)); flach(li, v(a, .25), v(b, .25), v(b, .8), v(a, .8), W);
+      }
+      for (const e of [0, NB]) for (let a = 0; a < NA; a++) { // Kiesrand an den runden Ecken
+        const p = g[a][e], q = g[a + 1][e], l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1; let nx = (q[2] - p[2]) / l, nz = -(q[0] - p[0]) / l; const c = g[NA][NB / 2]; if (nx * (c[0] - p[0]) + nz * (c[2] - p[2]) > 0) { nx = -nx; nz = -nz; } flach(ki, p, q, [q[0] + nx * .7, q[1] - .44, q[2] + nz * .7], [p[0] + nx * .7, p[1] - .44, p[2] + nz * .7], mixCol(k0, k1, .5));
+      }
+    }
+    const tex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#f0f0f0'; g.fillRect(0, 0, w, h); const r = rng(23); for (let i = 0; i < 1100; i++) { g.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '0,0,0'},${.03 + r() * .05})`; g.fillRect(r() * w, r() * h, 1 + r() * 4, 1 + r() * 4); } grain(g, w, h, 20); }, true); tex.anisotropy = 16;
+    const V = (m, o) => { const e = new THREE.Mesh(m.build(), new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true }, o))); e.receiveShadow = true; e.matrixAutoUpdate = false; scene.add(e); };
+    V(ki, { side: THREE.DoubleSide }); V(as, { map: tex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); V(li, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   }
 
   /* Karte der Insel als Bild (2 m je Bildpunkt) */
@@ -343,5 +418,5 @@ const World = (() => {
     return c;
   }
 
-  return { N, CELL, HALF, H, PR, RD, AREAS, MTN, BAY, ASPHALT, GRASS, SAND, WOOD, area, areaDist, coastR, roads, road, ramps, addRamp, makeTerrain, makeRoads, terrainY, ground, roadAt, roadDist, nearestRoad, terrainMesh, roadMeshes, ribbon, mapCanvas };
+  return { N, CELL, HALF, H, PR, RD, AREAS, MTN, BAY, ASPHALT, GRASS, SAND, WOOD, area, areaDist, coastR, roads, road, ramps, addRamp, makeTerrain, makeRoads, terrainY, ground, roadAt, roadDist, nearestRoad, terrainMesh, roadMeshes, muendungen, trichter, amTrichter, ribbon, mapCanvas };
 })();

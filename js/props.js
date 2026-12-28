@@ -156,9 +156,9 @@ const Props = (() => {
   function rail(R, i0, i1, lat) {
     const c = col('#b9bec2'), c2 = col('#8f969b');
     for (let i = i0; i < i1; i++) {
-      const a = P(R, i, lat), b = P(R, i + 1, lat); if (!R.bridgeRail && World.roadAt(a[0], a[2]) && World.roadAt(a[0], a[2]).r !== R && World.roadAt(a[0], a[2]).e < 2) continue; if (!R.bridgeRail && frei(a[0], a[2])) continue;
+      const a = P(R, i, lat), b = P(R, i + 1, lat); if (World.amTrichter(a[0], a[2], .6) || World.amTrichter(b[0], b[2], .6)) continue; if (!R.bridgeRail && World.roadAt(a[0], a[2]) && World.roadAt(a[0], a[2]).r !== R && World.roadAt(a[0], a[2]).e < 2) continue; if (!R.bridgeRail && frei(a[0], a[2])) continue;
       for (const [y, h, o] of [[.42, .16, .05], [.58, .1, 0], [.68, .16, .05]]) { const s = lat > 0 ? -o : o, A = P(R, i, lat + s), B = P(R, i + 1, lat + s); two.quad([A[0], A[1] + y, A[2]], [B[0], B[1] + y, B[2]], [B[0], B[1] + y + h, B[2]], [A[0], A[1] + y + h, A[2]], y === .58 ? c2 : c); }
-      if (i % 2 === 0) ms.box(.1, .95, .1, a[0], a[1] - .2, a[2], c2); Col.seg(a[0], a[2], b[0], b[2], .14, Math.max(a[1], b[1]) + 1);
+      if (i % 2 === 0) ms.box(.1, .95, .1, a[0], a[1] - .2, a[2], c2); const o = Col.seg(a[0], a[2], b[0], b[2], .14, Math.max(a[1], b[1]) + 1); if (R.bridgeRail && o) o.bot = Math.min(a[1], b[1]) - 2.9; // unter der Brücke ist Platz
     }
   }
   function bridge() {
@@ -318,7 +318,7 @@ leuchtfeuer(x, y + 27.2, z); glow.push([x, y + 27.2, z, 0]);
 
   /* ---------- Straßenrand ---------- */
   function roadside() {
-    for (const [nm, st] of [['ring', 8], ['north', 8], ['berg', 7], ['hafen', 8], ['west', 8]]) { const R = World.road(nm); for (let i = 4; i < R.n - 3; i += st) for (const s of [1, -1]) { if (nm === 'ring' && i > R.b0 - 8 && i < R.b1 + 8) continue; const p = P(R, i, s * (R.w / 2 + .8)), q = World.roadAt(p[0], p[2]); if (q && q.r !== R && q.e < 1.5) continue; if (World.AREAS.some(a => a.surf && World.areaDist(a, p[0], p[2]) < 1)) continue; Dyn.add('pfosten', p[0], gy(p[0], p[2]), p[2], Math.atan2(R.tx[i], R.tz[i])); } }
+    for (const [nm, st] of [['ring', 8], ['north', 8], ['berg', 7], ['hafen', 8], ['west', 8]]) { const R = World.road(nm); for (let i = 4; i < R.n - 3; i += st) for (const s of [1, -1]) { if (nm === 'ring' && i > R.b0 - 8 && i < R.b1 + 8) continue; const p = P(R, i, s * (R.w / 2 + .8)), q = World.roadAt(p[0], p[2]); if (q && q.r !== R && q.e < 1.5 || World.amTrichter(p[0], p[2], .5)) continue; if (World.AREAS.some(a => a.surf && World.areaDist(a, p[0], p[2]) < 1)) continue; Dyn.add('pfosten', p[0], gy(p[0], p[2]), p[2], Math.atan2(R.tx[i], R.tz[i])); } }
     const B = World.road('berg'), R = World.road('ring'), N = World.road('north'), S = World.road('south'), We = World.road('west'), Ha = World.road('hafen'), Bo = World.road('boxen'), St = World.road('strand');
     for (let i = 90; i < B.n - 14; i++) if (i % 46 === 0) rail(B, i, Math.min(B.n - 14, i + 37), B.w / 2 + 1.1); for (let i = 0; i < R.n; i++) if (R.y[i] > 17 && i % 40 === 0) rail(R, i, i + 40, R.w / 2 + 1.5);
     // Ortsschilder, Wegweiser, Tempolimits
