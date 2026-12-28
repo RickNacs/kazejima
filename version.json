@@ -1,6 +1,6 @@
 {
-  "version": 12,
-  "neu": "1.0.0: Burnouts und Aufträge in der Stadt",
+  "version": 13,
+  "neu": "1.0.1: Bestätigen mit E und Autonamen auf den Kennzeichen",
   "dateien": [
     "index.html",
     "css/style.css",
@@ -22,23 +22,23 @@
     "js/game.js"
   ],
   "pruefsummen": {
-    "index.html": "9520563542f02a71ae83a5025bbd7d14ecd8395e1cfb55311a67389031abbbf4",
-    "css/style.css": "b1c4fd6dbbe180b57ea3fa685c36b3cc2538134b42bf22fcd116e73735b39559",
+    "index.html": "1bc8b74338ab9df952e8e8389124aec47c5d69cef09ff0aa5dfc145912cd06cc",
+    "css/style.css": "ac3b108ff45fd40679fbd449321aba7d77ddb1b62cc59f1189623da776b3bba5",
     "js/util.js": "eab011720bbbd14ef7b52682b9e91c687846012d716fe8c21e4f06270932daec",
-    "js/neues.js": "6c9e594f8810c5abd2d3931cb578f41c04424d4302fe30c9b5deb7a877555ad9",
+    "js/neues.js": "f79591f7e0a2bc70f2ae9ca64e99531cab380d72fd6333ce4602b0f70e825514",
     "js/world.js": "32be32b89afa120f8bbc642bae6084854f6384b7e7c15960b9d1b3c39ce51d6b",
     "js/env.js": "40ee8b9b939fd24c67d06d3d1f2ce776d81ca69db1c5b98594514a7be5d8595f",
-    "js/city.js": "71d23d7bb4b44e37c60ddd5206bc8ae316ce2f1f9f58eaf6762cec25ff60f9c2",
-    "js/japan.js": "69c4741d869ce888db10f2982f34a7f4fb18e4870619ab1606d48d6f2d2e9148",
-    "js/props.js": "bf1a50bc741d4b82c20a4812ded325980965cda778e934cbea4bcb0b4f372300",
+    "js/city.js": "5788137a9eb918d28527c2cbb72213640e79c6d7ebfb857290c5edbd7d9d1ce1",
+    "js/japan.js": "8ed4d7a94982ca8053054df8dc34929664ba3e440ecec4b5babb72152fe3aaae",
+    "js/props.js": "cb7e73465cbb8857e2e51c3569c3c03d663a8ba1d54682f3482f6a8a08d843e1",
     "js/tracks.js": "755e2b79c873cb7021cb6aeed5e3b2a1080e5088cd9ff31dab0deb227d7c0305",
     "js/cars.js": "bc047a72d33fa91912fb0a576a9fbc0be99bc507444d04c38283d7181c9d95ec",
     "js/physics.js": "5e70af6cf53a39328a6edaf8c9bfb0d5a961f1c709af14a081a50b86f669363e",
     "js/ai.js": "5a63e824d894d62328fdf02dfc852f31fc528491b9bdae293a8187e0b854ae5e",
     "js/npc.js": "5ca7bba5363dff9d78176f95fdda5af97b460c9a3ccbacab4fdcbe0e5b409337",
-    "js/auftrag.js": "fa886b0d4972c2cb86019c57bb515ad4cd6e5cc4f9fe0a88def89be15abe16b4",
+    "js/auftrag.js": "c1f17d2232126271295d83f787dc7bb98f2b36111977836f3b32755f0b67eee1",
     "js/fx.js": "c46faa5cc25224505442c2006f686f6985b636f5f4bdae8855e0e745c65db6fa",
     "js/hud.js": "44a815b96a939a9d5bdefd6362a4802701975292da11affb60a4f11af21e0e8c",
-    "js/game.js": "9b8f71368b0918752abfa91a450fae0be58491803d150b2d0d0eef11fe64e024"
+    "js/game.js": "26c34ba48b78ff9bb7a2b6e2b8a41da263deff2fcb03736c12f579da93c7d612"
   }
 }

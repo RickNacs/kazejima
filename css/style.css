@@ -267,3 +267,9 @@ body:not(.touch) #hilfe.an ~ #punkte { bottom: 142px; }
 @media (max-width: 560px) { #auftrag, .touch #auftrag { width: calc(100vw - 28px); left: 14px; translate: none; top: 62px; } .touch[data-state=free] #auftrag:not([hidden]) ~ #mini { top: 142px; } .touch[data-state=free] #auftrag:not([hidden]) ~ #tacho { top: 138px; } }
 .links #rekorde { margin-top: 14px; }
 @media (max-height: 480px) { .touch #hud #auftrag:not([hidden]) ~ #meldung { top: 78px; } }
+.sonne .insel { font-size: 1.45em; }
+
+/* Im Kreis angehalten: bestätigen */
+#kreis { position: absolute; left: 50%; bottom: 112px; translate: -50% 0; pointer-events: auto; display: flex; align-items: center; gap: 13px; min-height: 54px; padding: 8px 22px 8px 11px; background: var(--gold); border-radius: 13px; box-shadow: inset 0 0 0 3px var(--schwarz), 0 5px 16px #0005; font-weight: 700; font-size: 22px; white-space: nowrap; } #kreis:hover { background: #ffdc85; }
+#kreis[hidden] { display: none; } #kreis kbd { font: inherit; font-size: 24px; line-height: 1; background: var(--schwarz); color: #fff; border-radius: 8px; padding: 7px 13px 8px; }
+.touch #kreis { bottom: 24px; z-index: 4; font-size: 18px; padding: 8px 20px; } .touch #kreis kbd { display: none; } @media (max-width: 760px) { .touch #kreis { bottom: 178px; } }

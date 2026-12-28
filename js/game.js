@@ -8,10 +8,11 @@
 
   /* ---------- Spielstand (bleibt im Browser gespeichert) ---------- */
   const KEY = 'vollgas-insel-v1';
-  const S = { stand: 2, car: 'skyline', tune: {}, paint: { skyline: '#0b5fc4', kitsune: '#eef0ee', tengu: '#15171b', blitz: '#d11f1a', donner: '#f05a0c', flitzer: '#ffbe00', brocken: '#4fae1c' }, stripe: { skyline: false, kitsune: true, tengu: false, blitz: false, donner: true, flitzer: false, brocken: false }, neon: { skyline: '#10d8ff', kitsune: '#ff2f8e', tengu: '#10d8ff', blitz: '', donner: '', flitzer: '', brocken: '' }, plate: 'RickNacs', zeit: 'tag', track: 'track', level: 1, laps: { track: 3, ring: 1, city: 3 }, sound: true, music: true, lautT: 70, lautM: 70, grafik: 'auto', hilfe: 'an', cam: 0, best: {}, lap: {}, stars: [], radar: {}, jump: 0, drift: 0, burnout: 0, auftr: 0, herz: 0 };
+  const S = { stand: 3, car: 'skyline', tune: {}, paint: { skyline: '#0b5fc4', kitsune: '#eef0ee', tengu: '#15171b', blitz: '#d11f1a', donner: '#f05a0c', flitzer: '#ffbe00', brocken: '#4fae1c' }, stripe: { skyline: false, kitsune: true, tengu: false, blitz: false, donner: true, flitzer: false, brocken: false }, neon: { skyline: '#10d8ff', kitsune: '#ff2f8e', tengu: '#10d8ff', blitz: '', donner: '', flitzer: '', brocken: '' }, plate: '', zeit: 'tag', track: 'track', level: 1, laps: { track: 3, ring: 1, city: 3 }, sound: true, music: true, lautT: 70, lautM: 70, grafik: 'auto', hilfe: 'an', cam: 0, best: {}, lap: {}, stars: [], radar: {}, jump: 0, drift: 0, burnout: 0, auftr: 0, herz: 0 };
   function take(o) { // gespeicherten Stand übernehmen, Unpassendes auslassen
     if (o) for (const k in S) { const a = S[k], b = o[k]; if (b == null || typeof a !== typeof b || Array.isArray(a) !== Array.isArray(b)) continue; S[k] = typeof a === 'object' && !Array.isArray(a) ? Object.assign(a, b) : b; }
-    if (o && !(o.stand >= 2)) { S.car = 'skyline'; S.plate = 'RickNacs'; S.stand = 2; } // nach der Tuning-Erweiterung einmal das neue Auto und das neue Kennzeichen zeigen
+    if (o && !(o.stand >= 2)) { S.car = 'skyline'; S.plate = ''; } // nach der Tuning-Erweiterung einmal das neue Auto zeigen
+    if (o && !(o.stand >= 3) && S.plate === 'RickNacs') S.plate = ''; S.stand = 3; // das alte Standard-Kennzeichen wird einmal zum Autonamen
     if (!Cars.ORDER.includes(S.car)) S.car = 'skyline'; if (!Env.TIMES[S.zeit]) S.zeit = 'tag'; S.stars = S.stars.filter(i => i >= 0); for (const k of ['lautT', 'lautM']) S[k] = S[k] >= 5 && S[k] <= 100 ? S[k] : 70;
   }
   try { take(JSON.parse(localStorage.getItem(KEY))); } catch (e) { /* ohne Speicher geht es auch */ }
@@ -33,7 +34,7 @@
   }
   const hin = (c, q) => { c.place(q.x, q.z, q.yaw); c.vx = q.vx; c.vz = q.vz; c.nitro = clamp(q.nitro, 0, 1); };
   function weiter(o) {
-    if (o.art === 'frei') { me.place(o.ich.x, o.ich.z, o.ich.yaw); startFree(o); hin(me, o.ich); shopZu = true; } else { S.track = o.strecke; startRace(o); }
+    if (o.art === 'frei') { me.place(o.ich.x, o.ich.z, o.ich.yaw); startFree(o); hin(me, o.ich); } else { S.track = o.strecke; startRace(o); }
     cut(); C.yaw = me.yaw; C.near = 1; advance(.016); setPause(true); $('pauseTitle').textContent = 'Willkommen zurück';
   }
 
@@ -64,13 +65,13 @@
     if (Neues.offen) { const a = tap(0), b = tap(9); if (a || b) Neues.zu(); return; }
     const x = g.axes[0] || 0; if (Math.abs(x) > .1) { inp.st = -Math.sign(x) * Math.pow((Math.abs(x) - .1) / .9, 1.4); inp.ana = true; } if (v(14) > .5) inp.st = 1; if (v(15) > .5) inp.st = -1;
     if (v(7) > .04) inp.thr = v(7); if (v(6) > .04) inp.brk = v(6); if (v(1) > .5 || v(5) > .5 || v(2) > .5) inp.hb = true; if (v(0) > .5) inp.nitro = true; if (v(4) > .5) inp.back = true; if (v(11) > .5) inp.horn = true;
-    if (tap(9) && (state === 'race' || state === 'free')) setPause(!paused); if (tap(3)) hot.KeyC(); if (tap(8)) hot.KeyR();
+    if (tap(0) && kreis) hot.KeyE(); if (tap(9) && (state === 'race' || state === 'free')) setPause(!paused); if (tap(3)) hot.KeyC(); if (tap(8)) hot.KeyR();
   }
   const hot = {
     KeyC() { if (!driving()) return; S.cam = (S.cam + 1) % 4; store(); if (S.cam === 2 || S.cam === 3) cut(); else glide(.6); Hud.points('Kamera: ' + ['nah', 'fern', 'Motorhaube', 'von oben'][S.cam], '', 1200); },
     KeyR() { if (driving() && !(race && race.time < 0)) resetMe(); },
     KeyT() { if (state !== 'load') setZeit({ tag: 'abend', abend: 'nacht', nacht: 'tag' }[S.zeit]); },
-    KeyE() { if (state === 'free' && !paused) Auftrag.abbruch(); }, KeyG() { if (state === 'free' && !paused) toShop('free'); },
+    KeyE() { if (state !== 'free' || paused || fading || !kreis) return; const f = kreis.f; kreis = null; zeigKreis(); f(); }, KeyX() { if (state === 'free' && !paused) Auftrag.abbruch(); }, KeyG() { if (state === 'free' && !paused) toShop('free'); },
     KeyM() { setMusic(!S.music); }, KeyF() { full(); },
     KeyP() { if (state === 'race' || state === 'free') setPause(!paused); }, Escape() { if (state === 'setup') toMenu(true); else if (state === 'shop') shopEnd(); else hot.KeyP(); }
   };
@@ -152,9 +153,10 @@
   }
 
   /* ---------- eigenes Auto ---------- */
+  const schild = () => S.plate || Cars.SPECS[S.car].name.replace('Nissan ', ''); // Kennzeichen: eigener Text, sonst der Name vom Auto
   const stripeFor = c => { const q = new THREE.Color(c); return q.r * .3 + q.g * .6 + q.b * .1 > .3 ? '#15171b' : '#f4f2ec'; };
   function newMe() {
-    const o = me && [me.x, me.z, me.yaw]; if (me) me.dispose(); const p = S.paint[S.car]; me = new Car(S.car, p, { tune: S.tune[S.car], plate: S.plate || 'RickNacs', stripe: S.stripe[S.car] ? stripeFor(p) : null, neon: S.neon[S.car], name: 'Du', player: true }); me.farbe = p; me.ghost = 0; if (o) me.place(...o); scene.add(me.model.root);
+    const o = me && [me.x, me.z, me.yaw]; if (me) me.dispose(); const p = S.paint[S.car]; me = new Car(S.car, p, { tune: S.tune[S.car], plate: schild(), stripe: S.stripe[S.car] ? stripeFor(p) : null, neon: S.neon[S.car], name: 'Du', player: true }); me.farbe = p; me.ghost = 0; if (o) me.place(...o); scene.add(me.model.root);
     me.on = {
       hit(c, v, x, y, z) { Snd.play.crash(v); if (v > 4) Fx.spark(x, y, z, Math.min(34, 4 + v * 1.1 | 0)); shake = Math.min(1.1, Math.max(shake, v / 22)); if (v > 6) dropDrift(); Auftrag.stoss(v); },
       prop() { Snd.play.prop(); shake = Math.max(shake, .18); },
@@ -165,7 +167,7 @@
   function toSpot() { me.place(spotAt.x, spotAt.z, spotAt.yaw); }
   function menuCam() { C.orb = spotAt.yaw + 2.55; C.sw = 0; }
   function refresh() { cars = [me]; if (race) for (const e of race.list) { if (e.c !== me) cars.push(e.c); } else for (const o of Traffic.list) cars.push(o.c); others = cars.filter(c => c !== me); }
-  function clearAll() { Auftrag.stop(); Traffic.clear(); if (race) { for (const e of race.list) if (e.c !== me) e.c.dispose(); race = null; } for (const t of Tracks.list) t.group.visible = false; Col.group = ''; Dyn.resetAll(); Fx.clear(); Hud.hush(); lamp(0); $('falsch').classList.remove('an'); dropDrift(); me.ghost = 0; me.model.root.visible = true; refresh(); }
+  function clearAll() { kreis = null; zeigKreis(); Auftrag.stop(); Traffic.clear(); if (race) { for (const e of race.list) if (e.c !== me) e.c.dispose(); race = null; } for (const t of Tracks.list) t.group.visible = false; Col.group = ''; Dyn.resetAll(); Fx.clear(); Hud.hush(); lamp(0); $('falsch').classList.remove('an'); dropDrift(); me.ghost = 0; me.model.root.visible = true; refresh(); }
   function resetMe() {
     if (race) { const p = race.t.path, i = race.me.good; me.place(p.x[i], p.z[i], Math.atan2(p.tx[i], p.tz[i]), p.y[i] + .25); race.me.i = i; race.me.lost = 0; } else { const q = World.nearestRoad(me.x, me.z, me.yaw); me.place(q.x - Math.cos(q.yaw) * 2.6, q.z + Math.sin(q.yaw) * 2.6, q.yaw, q.y + .25); }
     me.ghost = 2; me.sunk = false; dropDrift(); cut();
@@ -176,10 +178,10 @@
   let fading = false; function fade(fn) { if (fading) return; fading = true; const b = $('blende'); b.style.opacity = 1; setTimeout(() => { try { fn(); } finally { b.style.opacity = 0; fading = false; dirty = true; } }, calm ? 20 : 300); }
   function toMenu(quick) { fade(() => { setPause(false); clearAll(); newMe(); toSpot(); refresh(); menuCam(); setState('menu'); showCar(); cut(); }); }
   /* ---------- Werkstatt: Auto wechseln, Leistung und Optik ---------- */
-  let shopVon = 'menu', shopZu = false, reiter = 'auto';
+  let shopVon = 'menu', reiter = 'auto';
   function toShop(von) { fade(() => { shopVon = von; setPause(false); clearAll(); newMe(); const q = City.WERK; me.place(q.x, q.z, q.yaw); refresh(); C.orb = -.75 - Math.PI / 2; C.sw = 0; C.near = 1; C.lift = 0; setState('shop'); showShop(); showCar(); free = room(); cut(); }); }
   function shopEnd() {
-    if (shopVon === 'menu') return toMenu(); fade(() => { shopZu = true; setState('free'); newMe(); me.nitro = 1; C.near = 1; cut(); Traffic.spawn(Q.l < 2 ? 9 : 16, scene, me.x, me.z); refresh(); showStars(); Auftrag.start(); Hud.msg('Gute Fahrt', Cars.SPECS[S.car].name, { t: 1900, ja: '出発' }); });
+    if (shopVon === 'menu') return toMenu(); fade(() => { setState('free'); newMe(); me.nitro = 1; C.near = 1; cut(); Traffic.spawn(Q.l < 2 ? 9 : 16, scene, me.x, me.z); refresh(); showStars(); Auftrag.start(); Hud.msg('Gute Fahrt', Cars.SPECS[S.car].name, { t: 1900, ja: '出発' }); });
   }
   const teile = () => S.tune[S.car] = Cars.teil(S.tune[S.car]);
   function umbau(k, v, laut) { teile()[k] = v; store(); newMe(); refresh(); if (laut) { me.bvh = -1.1; Snd.play.prop(); } showShop(); showCar(); }
@@ -197,13 +199,16 @@
     }
     el.scrollTop = y; if (fokus >= 0) { const b = el.querySelectorAll('button')[fokus]; if (b) b.focus({ preventScroll: true }); }
   }
-  function werkstattPlatz() { const q = City.WERK, d = Math.hypot(me.x - q.x, me.z - q.z); if (d > 9) shopZu = false; if (d > 4.2 || shopZu || fading) return; if (me.speed < 3) { shopZu = true; toShop('free'); } else Hud.points('Anhalten für die Werkstatt', '', 500); }
+  /* Kreise: wer darin anhält, bestätigt mit E, dem Knopf auf dem Bildschirm oder A am Gamepad */
+  let kreis = null, kreisT = ''; const angebot = (t, f) => { kreis = { t, f }; };
+  function zeigKreis() { const t = kreis ? kreis.t : ''; if (t === kreisT) return; kreisT = t; $('kreis').hidden = !t; if (t) { $('kreisText').textContent = t; $('punkte').classList.remove('an'); } }
+  function werkstattPlatz() { const q = City.WERK, d = Math.hypot(me.x - q.x, me.z - q.z); if (d > 4.2 || fading) return; if (me.speed < 2.2 && me.bo < .1) angebot('In die Werkstatt fahren', () => toShop('free')); else if (me.speed < 14) Hud.points('Anhalten für die Werkstatt', '', 500); }
   function toSetup() { fade(() => { clearAll(); setState('setup'); showSetup(); C.fl = Tracks.get(S.track).start; cut(); }); }
   function startFree(o) {
     const go = () => { setState('free'); Traffic.spawn(Q.l < 2 ? 9 : 16, scene, me.x, me.z); refresh(); showStars(); Auftrag.start(); if (!o) Hud.msg('Freie Fahrt', S.stars.length < Props.stars.length ? `Noch ${Props.stars.length - S.stars.length} Sterne sind versteckt. In der Stadt gibt es Aufträge` : 'In der Stadt warten Aufträge auf dich', { t: 3200, ja: '出発' }); help(); };
     if (state === 'menu') { me.place(me.x, me.z, me.yaw); C.yaw = me.yaw; C.y = me.yv; C.near = 1; C.lift = 0; glide(1.5); go(); } else fade(() => { clearAll(); toSpot(); cut(); go(); });
   }
-  let helpT = 0; function help() { helpT = 11; Hud.keys($('hilfe'), [['↑ ↓ ← →', 'Fahren'], ['Leertaste', 'Driften'], ['N', 'Nitro'], ...(race ? [['C', 'Kamera']] : [['↑ + ↓', 'Burnout']]), ['R', 'Zurücksetzen'], ...(race ? [] : [['G', 'Werkstatt']]), ['Esc', race ? 'Pause' : 'Karte']]); $('hilfe').classList.add('an'); }
+  let helpT = 0; function help() { helpT = 11; Hud.keys($('hilfe'), [['W A S D', 'Fahren'], ['Leertaste', 'Driften'], ['N', 'Nitro'], ...(race ? [['C', 'Kamera']] : [['W + S', 'Burnout']]), ['R', 'Zurücksetzen'], ...(race ? [] : [['G', 'Werkstatt']]), ['Esc', race ? 'Pause' : 'Karte']]); $('hilfe').classList.add('an'); }
   function setPause(v) {
     if (v === paused || (v && !(state === 'race' || state === 'free'))) return; paused = v; body.classList.toggle('paused', v); letGo(); if (v) merken(); dirty = true; Snd.horn(false); if (!v) { last = 0; view.focus({ preventScroll: true }); return; }
     Snd.update(me, cars, { x: 0, z: 0, rx: 1, rz: 0 }, false); Hud.drawMap($('mapBig'), me, race && race.t, race ? null : Props.stars); $('pauseTitle').textContent = race ? race.t.name : 'Pause'; const d = $('rekorde'); d.textContent = '';
@@ -295,7 +300,7 @@
   let photoT = 0; function snap(b, v) {
     const o = S.radar[b.id] || 0, rec = v > o; if (rec) { S.radar[b.id] = v; store(); } Auftrag.blitz(b, v); $('fotoTempo').textContent = v + ' km/h'; $('fotoText').textContent = `${b.name}, erlaubt ${b.limit}` + (rec && o ? '. Neuer Rekord!' : ''); photoT = 3.6;
     const d = Math.hypot(me.x - b.x, me.z - b.z); photoCam.position.set(b.x, b.y + .5, b.z); photoCam.lookAt(me.x, me.y + .7, me.z); photoCam.aspect = W / H; const need = 2 * Math.atan(1.65 / d) * 180 / Math.PI; photoCam.fov = clamp(W / H < 1.6 ? need * 1.6 / (W / H) : need, 5, 80); photoCam.updateProjectionMatrix(); const f = scene.fog.near; scene.fog.near = 900; me.sync(0); const ex = ren.toneMappingExposure; ren.toneMappingExposure = ex * 1.35; ren.render(scene, photoCam); ren.toneMappingExposure = ex; scene.fog.near = f;
-    const g = $('fotoBild').getContext('2d'), cw = view.width, ch = view.height, sw = Math.min(cw, ch * 1.6), sh = sw / 1.6; g.drawImage(view, (cw - sw) / 2, (ch - sh) / 2, sw, sh, 0, 0, 320, 200); g.fillStyle = '#000a'; g.fillRect(0, 182, 320, 18); g.fillStyle = '#fff'; g.font = '600 13px "Barlow Semi Condensed",sans-serif'; g.textBaseline = 'middle'; g.fillText(`${v} km/h   ${b.name}   ${S.plate || 'RickNacs'}`, 8, 191.5); $('foto').classList.add('an');
+    const g = $('fotoBild').getContext('2d'), cw = view.width, ch = view.height, sw = Math.min(cw, ch * 1.6), sh = sw / 1.6; g.drawImage(view, (cw - sw) / 2, (ch - sh) / 2, sw, sh, 0, 0, 320, 200); g.fillStyle = '#000a'; g.fillRect(0, 182, 320, 18); g.fillStyle = '#fff'; g.font = '600 13px "Barlow Semi Condensed",sans-serif'; g.textBaseline = 'middle'; g.fillText(`${v} km/h   ${b.name}   ${schild()}`, 8, 191.5); $('foto').classList.add('an');
     Snd.play.flash(); const e = $('blitzlicht'); e.style.transition = 'none'; e.style.opacity = calm ? .25 : .8; e.getBoundingClientRect(); e.style.transition = 'opacity .45s'; e.style.opacity = 0;
   }
   const ball = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 1.7, mesh: null, goal: 0, away: 0, n: 0 };
@@ -337,7 +342,7 @@
     if (me.ghost > 0) { me.ghost -= dt; me.model.root.visible = me.ghost <= 0 || calm || Math.floor(me.ghost * 9) % 2 === 0; }
     if (helpT > 0 && (helpT -= dt * (me.speed > 3 ? 1.4 : .6)) <= 0) $('hilfe').classList.remove('an'); if (photoT > 0 && (photoT -= dt) <= 0) $('foto').classList.remove('an');
     if (me.wet && !me.sunk) { me.sunk = true; Fx.splash(me.x, me.z); Snd.play.splash(); if (state === 'free') Hud.points('Platsch!', '', 1300); setTimeout(() => { if (me.sunk) fade(resetMe); }, 350); }
-    if (race) { if (race.time >= 0) { raceFrame(dt); if (!race.over) drift(dt); } return; } drift(dt); Auftrag.burnout(burnout(dt)); radar(dt); ballFrame(dt); werkstattPlatz(); Auftrag.update(dt, cam.position);
+    if (race) { if (race.time >= 0) { raceFrame(dt); if (!race.over) drift(dt); } return; } drift(dt); Auftrag.burnout(burnout(dt)); radar(dt); ballFrame(dt); kreis = null; werkstattPlatz(); Auftrag.update(dt, cam.position); zeigKreis();
     for (let i = 0; i < Props.stars.length; i++) { const s = Props.stars[i]; if (!s.got && Math.abs(s.x - me.x) < 2.9 && Math.abs(s.z - me.z) < 2.9 && Math.abs(s.y - me.y - .6) < 2.6) star(i); }
   }
   let hudT = 0; const ear = { x: 0, z: 0, rx: 1, rz: 0 };
@@ -391,7 +396,7 @@
   function full() { const d = document, r = d.documentElement; try { if (d.fullscreenElement) d.exitFullscreen(); else r.requestFullscreen().catch(() => Hud.points('Vollbild ist hier nicht möglich', '', 1600)); } catch (e) { } }
   function pick(dir) { const O = Cars.ORDER; S.car = O[(O.indexOf(S.car) + dir + O.length) % O.length]; store(); newMe(); if (state === 'shop') showShop(); else toSpot(); me.y = me.yv = me.y + .55; me.bvh = -1.6; refresh(); showCar(); }
   function showCar() {
-    const s = Cars.SPECS[S.car], wt = Cars.werte(S.car, S.tune[S.car]); $('carName').textContent = s.name; $('carKanji').textContent = s.kanji; $('carInfo').textContent = s.info; for (const w of [$('carStats'), $('shopStats')]) { w.textContent = ''; ['Tempo', 'Anzug', 'Kurven', 'Gelände'].forEach((n, i) => { const a = document.createElement('span'), b = document.createElement('i'); a.textContent = n; b.style.setProperty('--w', wt[i] + '%'); w.append(a, b); }); } $('shopName').textContent = s.name;
+    const s = Cars.SPECS[S.car], wt = Cars.werte(S.car, S.tune[S.car]); $('carName').textContent = s.name; $('plate').value = schild(); $('carKanji').textContent = s.kanji; $('carInfo').textContent = s.info; for (const w of [$('carStats'), $('shopStats')]) { w.textContent = ''; ['Tempo', 'Anzug', 'Kurven', 'Gelände'].forEach((n, i) => { const a = document.createElement('span'), b = document.createElement('i'); a.textContent = n; b.style.setProperty('--w', wt[i] + '%'); w.append(a, b); }); } $('shopName').textContent = s.name;
     $('stripe').setAttribute('aria-pressed', !!S.stripe[S.car]); $('stripe').textContent = s.panda ? 'Zweifarbig' : 'Streifen'; showNeon(); for (const b of document.querySelectorAll('.farben button')) b.setAttribute('aria-checked', b.dataset.v === S.paint[S.car]);
   }
   function showNeon() { const v = S.neon[S.car] || '', b = $('neon'), n = (Cars.NEON.find(q => q[1] === v) || Cars.NEON[0])[0]; b.style.setProperty('--n', v || '#0000'); b.classList.toggle('an', !!v); b.setAttribute('aria-label', 'Neonlicht unter dem Auto: ' + n); b.title = 'Neonlicht: ' + n; }
@@ -413,12 +418,12 @@
     radio('pHilfe', () => S.hilfe, v => { S.hilfe = v; store(); });
     buildPaints(); buildTracks(); showZeit = [radio('zeit', () => S.zeit, setZeit), radio('pZeit', () => S.zeit, setZeit)]; showLevel = radio('level', () => S.level, v => { S.level = +v; store(); }); showGrafik = radio('pGrafik', () => S.grafik, v => { S.grafik = v; store(); applyGrafik(); });
     on('goRace', () => toSetup()); on('goFree', () => startFree()); on('carPrev', () => pick(-1)); on('carNext', () => pick(1)); on('stripe', streifen); on('neon', () => neonWeiter(1)); on('goShop', () => toShop('menu')); on('shopEnd', shopEnd); on('pShop', () => toShop('free')); for (const b of $('reiter').children) { b.setAttribute('role', 'radio'); b.addEventListener('click', () => { reiter = b.dataset.v; $('shopInhalt').scrollTop = 0; showShop(); }); }
-    const pl = $('plate'); pl.value = S.plate; let pt; pl.addEventListener('input', () => { const v = pl.value.replace(/[^A-Za-zÄÖÜäöüß0-9 -]/g, ''); if (v !== pl.value) pl.value = v; S.plate = v.trim(); store(); clearTimeout(pt); pt = setTimeout(() => me.model.plate(S.plate || 'RickNacs'), 120); }); pl.addEventListener('blur', () => { if (!S.plate) { S.plate = pl.value = 'RickNacs'; store(); } });
+    const pl = $('plate'); pl.value = schild(); pl.addEventListener('focus', () => { if (!S.plate) pl.select(); }); let pt; pl.addEventListener('input', () => { const v = pl.value.replace(/[^A-Za-zÄÖÜäöüß0-9 -]/g, ''); if (v !== pl.value) pl.value = v; S.plate = ''; if (v.trim() !== schild()) S.plate = v.trim(); store(); clearTimeout(pt); pt = setTimeout(() => me.model.plate(schild()), 120); }); pl.addEventListener('blur', () => { pl.value = schild(); });
     on('setupBack', () => toMenu()); for (const b of $('strecken').children) b.addEventListener('click', () => { S.track = b.dataset.v; store(); showSetup(); C.fl = Tracks.get(S.track).start; cut(); }); const lap = d => { S.laps[S.track] = clamp(S.laps[S.track] + d, 1, 9); store(); showSetup(); }; on('lapMinus', () => lap(-1)); on('lapPlus', () => lap(1)); on('startRace', () => fade(startRace));
     on('btnMusic', () => setMusic(!S.music)); lautBauen(); neuBauen(); on('btnFull', full); on('btnPause', () => setPause(true)); if (!document.fullscreenEnabled) $('btnFull').hidden = true; setMusic(S.music); setSound(S.sound);
-    on('pResume', () => setPause(false)); on('pRestart', () => fade(() => { setPause(false); startRace(); })); on('pReset', () => { setPause(false); resetMe(); }); on('pAuftrag', () => { setPause(false); Auftrag.abbruch(); }); on('pMenu', () => toMenu()); on('rAgain', () => fade(startRace)); on('rMenu', () => toMenu());
+    on('pResume', () => setPause(false)); on('pRestart', () => fade(() => { setPause(false); startRace(); })); on('kreis', () => hot.KeyE()); on('pReset', () => { setPause(false); resetMe(); }); on('pAuftrag', () => { setPause(false); Auftrag.abbruch(); }); on('pMenu', () => toMenu()); on('rAgain', () => fade(startRace)); on('rMenu', () => toMenu());
     for (const o of ORTE) { const b = document.createElement('button'); b.textContent = o[0]; b.style.left = (o[4] + 900) / 18 + '%'; b.style.top = (o[5] + 900) / 18 + '%'; b.title = 'Hierhin fahren'; b.addEventListener('click', () => goTo(o)); $('karte').append(b); }
-    Hud.keys($('tasten'), [['↑ ↓ ← →', 'Fahren'], ['Leertaste', 'Handbremse, Drift'], ['↑ + ↓', 'Burnout im Stand'], ['N', 'Nitro'], ['C', 'Kamera'], ['V', 'Nach hinten sehen'], ['Rechtsklick', 'Halten: umsehen'], ['R', 'Zurücksetzen'], ['H', 'Hupe'], ['G', 'Werkstatt'], ['E', 'Auftrag abbrechen'], ['T', 'Tageszeit'], ['M', 'Musik'], ['F', 'Vollbild']]); addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#touch')) Snd.play.click(); });
+    Hud.keys($('tasten'), [['W A S D', 'Fahren'], ['Leertaste', 'Handbremse, Drift'], ['W + S', 'Burnout im Stand'], ['N', 'Nitro'], ['C', 'Kamera'], ['V', 'Nach hinten sehen'], ['Rechtsklick', 'Halten: umsehen'], ['R', 'Zurücksetzen'], ['H', 'Hupe'], ['G', 'Werkstatt'], ['E', 'Im Kreis bestätigen'], ['X', 'Auftrag abbrechen'], ['T', 'Tageszeit'], ['M', 'Musik'], ['F', 'Vollbild']]); addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#touch')) Snd.play.click(); });
   }
 
   /* ---------- Laden ---------- */
@@ -430,7 +435,7 @@
     const nap = () => new Promise(r => setTimeout(r, 12)); await Promise.race([Promise.all([...['500', '600', '700'].map(w => document.fonts.load(w + ' 40px "Barlow Semi Condensed"')), document.fonts.load('40px "Dela Gothic One"', '全開'), document.fonts.load('700 40px "Noto Sans JP"', '全開')]).catch(() => { }), new Promise(r => setTimeout(r, 3500))]);
     const L = [
       ['Insel wird aufgeschüttet', () => World.makeTerrain()], ['Straßen werden geteert', () => World.makeRoads()], ['Meer wird eingelassen', () => Env.init(scene, ren, 1024)], ['Rasen wird ausgerollt', () => { World.terrainMesh(scene); World.roadMeshes(scene); Mat.init(); Signs.init(); Neon.init(); }], ['Ideallinie wird gesucht', () => { Props.begin(scene); Props.auge = cam.position; Tracks.build(); }], ['Häuser werden gebaut', () => City.build(scene, Props.tree)],
-      ['Rampen werden aufgestellt', () => { Props.bridge(); Props.stunts(); Props.circuit(Tracks.get('track').start); }], ['Bäume werden gepflanzt', () => { Props.landmarks(); Props.roadside(); Props.alleen(); Props.forest(); Props.starPlaces(); }], ['Laternen werden angeschlossen', () => Props.finish(Tracks.list)], ['Autos rollen aus der Garage', () => { Cars.init(); Cars.parked(scene); Traffic.init(); NPC.init(scene); Auftrag.init(scene, { me: () => me, S, store, ZIEL_LACK, lack: buildPaints, blick: () => Math.atan2(C.look.x - C.pos.x, C.look.z - C.pos.z) }); Fx.init(scene); Fx.makeGrass(); Japan.blueten(handy ? 1400 : 2600); Japan.petals.an = !calm; makeBall(); }],
+      ['Rampen werden aufgestellt', () => { Props.bridge(); Props.stunts(); Props.circuit(Tracks.get('track').start); }], ['Bäume werden gepflanzt', () => { Props.landmarks(); Props.roadside(); Props.alleen(); Props.forest(); Props.starPlaces(); }], ['Laternen werden angeschlossen', () => Props.finish(Tracks.list)], ['Autos rollen aus der Garage', () => { Cars.init(); Cars.parked(scene); Traffic.init(); NPC.init(scene); Auftrag.init(scene, { kreis: angebot, me: () => me, S, store, ZIEL_LACK, lack: buildPaints, blick: () => Math.atan2(C.look.x - C.pos.x, C.look.z - C.pos.z) }); Fx.init(scene); Fx.makeGrass(); Japan.blueten(handy ? 1400 : 2600); Japan.petals.an = !calm; makeBall(); }],
       ['Tank wird gefüllt', () => { const R = World.road('ring'), i = R.b0 - 24; Object.assign(spotAt, { x: R.x[i] - R.tz[i] * 3.2, z: R.z[i] + R.tx[i] * 3.2, yaw: Math.atan2(R.tx[i], R.tz[i]) }); for (const s of S.stars) if (Props.stars[s]) Props.stars[s].got = true; Hud.init(); newMe(); toSpot(); refresh(); Env.set(S.zeit); applyGrafik(); menuCam(); menus(); }],
       ['Los geht’s', () => { body.dataset.state = 'menu'; state = 'menu'; resize(); cut(); advance(.016); ren.compile(scene, cam); draw(); }]
     ];
@@ -439,7 +444,7 @@
     Neues.nachUpdate();
   }
   // Für Fehlersuche und Neuladen mitten im Spiel
-  const Spiel = window.Spiel = { S, C, Q, inp, cam, scene, advance, draw, setPause, startFree, startRace, toMenu, toShop, shopEnd, goTo, ORTE, hot, down, ball, merken, fahrtJetzt, watch, quality, test: false, get me() { return me; }, get cars() { return cars; }, get race() { return race; }, get state() { return state; }, get ren() { return ren; }, get paused() { return paused; } };
+  const Spiel = window.Spiel = { S, schild, C, Q, inp, cam, scene, advance, draw, setPause, startFree, startRace, toMenu, toShop, shopEnd, goTo, ORTE, hot, down, ball, merken, fahrtJetzt, watch, quality, test: false, get me() { return me; }, get cars() { return cars; }, get race() { return race; }, get state() { return state; }, get ren() { return ren; }, get paused() { return paused; } };
   const fail = e => { console.error(e); body.dataset.state = 'load'; ladeFehler('Da ist beim Laden etwas schiefgegangen. Bitte lade die Seite neu.'); }, start = d => load(d).catch(fail), hr = window.claude && window.claude.hot;
   if (hr && hr.snapshot) hr.snapshot(() => ({ s: S, f: me ? fahrtJetzt() : null })); if (hr && hr.ready) hr.ready(start); else start(hr && hr.data);
 })();

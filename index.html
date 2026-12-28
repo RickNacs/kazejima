@@ -15,7 +15,7 @@
 
 <!-- Laden -->
 <section id="load">
-  <div class="titel"><span class="sonne" aria-hidden="true">Rick<br>Nacs</span><strong>Kazejima</strong></div>
+  <div class="titel"><span class="sonne" aria-hidden="true"><span class="insel">風島</span></span><strong>Kazejima</strong></div>
   <p id="loadText">Motor wird warm gefahren</p>
   <div class="strasse" role="progressbar" aria-label="Ladefortschritt" aria-valuemin="0" aria-valuemax="100"><i id="loadBar"></i></div>
   <button id="reload" class="haupt" hidden>Neu laden</button>
@@ -31,7 +31,7 @@
 <section id="menu" aria-label="Hauptmenü">
   <div class="mast">
     <svg class="balken" viewBox="0 0 420 50" preserveAspectRatio="none" aria-hidden="true"><path fill="#d92f17" d="M14 17Q210 39 406 17L400 34Q210 54 20 34Z"/><path fill="#1a1512" d="M0 0Q210 25 420 0L410 20Q210 43 10 20Z"/></svg>
-    <h1 class="logo"><span class="sonne" aria-hidden="true">Rick<br>Nacs</span><span><strong>Kazejima</strong><small lang="ja" aria-hidden="true">RickNacs 風島</small></span></h1>
+    <h1 class="logo"><span class="sonne" aria-hidden="true"><span class="insel">風島</span></span><span><strong>Kazejima</strong><small>Die Windinsel</small></span></h1>
     <button id="goRace" class="schild rot"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 23H30v21H18V23H7z"/></svg><span><b>Rennen</b><small>Drei Strecken, fünf Gegner</small></span><i class="ja" lang="ja" aria-hidden="true">レース</i></button>
     <button id="goFree" class="schild"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M42 6v24l-8-8-18 20-9-8 18-20-7-8z"/></svg><span><b>Freie Fahrt</b><small>Einfach los und die Insel erkunden</small></span><i class="ja" lang="ja" aria-hidden="true">ドライブ</i></button>
     <button id="goShop" class="schild schwarz"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M44 13a12 12 0 0 1-16 11L14 38a5.6 5.6 0 0 1-8-8l14-14A12 12 0 0 1 35 4l-7 7 1 7 7 1z"/></svg><span><b>Werkstatt</b><small>Autos wechseln und tunen</small></span><i class="ja" lang="ja" aria-hidden="true">改造</i></button>
@@ -96,6 +96,7 @@
   <div id="hilfe"></div>
   <div id="meldung"></div>
   <div id="punkte"></div>
+  <button id="kreis" hidden><kbd>E</kbd><span id="kreisText"></span></button>
   <figure id="foto"><canvas id="fotoBild" width="320" height="200"></canvas><figcaption><b id="fotoTempo"></b><span id="fotoText"></span></figcaption></figure>
   <canvas id="mini" width="200" height="200"></canvas>
   <canvas id="tacho" width="230" height="230"></canvas>

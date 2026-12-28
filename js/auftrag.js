@@ -1,12 +1,12 @@
 'use strict';
-/* Aufträge: Leute in der Stadt winken am Straßenrand. Wer im gelben Kreis anhält, bekommt eine Aufgabe.
+/* Aufträge: Leute in der Stadt winken am Straßenrand. Wer im gelben Kreis anhält und mit E bestätigt, bekommt eine Aufgabe.
    Fünf Arten: Fahrgast, Pakete, heiße Suppe, Burnout-Show und Blitzerfoto. */
 const Auftrag = (() => {
   const RING = 3.4, NAMEN = ['Mika', 'Yuki', 'Kenta', 'Hana', 'Sora', 'Emi', 'Taro', 'Rin', 'Daiki', 'Aiko', 'Jun', 'Nana'], ZIEL = '#35c46a', GELB = '#ffc21a';
   // Orte außerhalb der Stadt: Name, x, z, Text
   const ORTE = [['Flugplatz', -372, 118, 'Mein Flugzeug geht gleich!'], ['Strand', -13, 640, 'Ich will schwimmen gehen!'], ['Gipfel', -262, -334, 'Von oben sieht man die ganze Insel.'], ['Rummel', -14, 547, 'Das Riesenrad wartet!'], ['Rennstrecke', 268, 128, 'Das Rennen fängt gleich an!'], ['Nordküste', 38, -545, 'Dort ist es schön ruhig.']];
   const ARTEN = ['taxi', 'paket', 'suppe', 'burnout', 'blitz', 'taxi', 'paket'], MANN = ['mann', 'frau', 'kimono', 'mann', 'frau'];
-  let scene, api, plaetze = [], kunden = [], gast, lauf = null, ringe = [], saeule, an = false, netz = null, weg = [], uhr = 0, halt = 0, wegT = 0, pause = 0, nr = 0, letzte = '';
+  let scene, api, plaetze = [], kunden = [], gast, lauf = null, ringe = [], saeule, an = false, netz = null, weg = [], uhr = 0, wegT = 0, pause = 0, nr = 0, letzte = '';
   const r = Math.random, wahl = a => a[r() * a.length | 0], T = () => $('auftrag');
 
   /* ---------- Straßennetz für die Wegsuche: Straßen, Stadtraster, Flugplatz ---------- */
@@ -66,13 +66,13 @@ const Auftrag = (() => {
     if (L.art === 'burnout') { L.soll = 10000; L.max = L.t = 40; L.titel = 'Burnout-Show für ' + k.name; L.text = 'Gas und Bremse zusammen drücken'; L.wort = 'Zeig mir einen Burnout!'; }
     if (L.art === 'blitz') { const b = wahl(Props.blitzer.slice().sort((a, b) => weit({ x: a.tx, z: a.tz }, P) - weit({ x: b.tx, z: b.tz }, P)).slice(0, 4)); L.b = b; L.tempo = b.limit + 40; L.ziele = [{ x: b.tx, z: b.tz, n: b.name, durch: true }]; L.titel = 'Blitzerfoto für ' + k.name; L.text = `Lass dich mit ${L.tempo} km/h blitzen`; L.wort = 'Ich sammle Blitzerfotos!'; }
     if (L.ziele.length) { let x = me.x, z = me.z, l = 0; for (const q of L.ziele) { l += suche(x, z, q.x, q.z).l; x = q.x; z = q.z; } L.max = L.t = zeitFuer(l) + (L.ziele.length - 1) * 4 + (L.art === 'suppe' ? 8 : L.art === 'blitz' ? 25 : 0); }
-    for (const q of kunden) { q.g.visible = q.s.visible = false; if (q !== k) q.p.aus = true; } if (!k.p.aus) k.p.wink = 2.5; halt = 0; Snd.play.lap(); Hud.msg(L.wort, L.text, { t: 3600, ja: '依頼' }); zielSetzen(); karte();
+    for (const q of kunden) { q.g.visible = q.s.visible = false; if (q !== k) q.p.aus = true; } if (!k.p.aus) k.p.wink = 2.5; Snd.play.lap(); Hud.msg(L.wort, L.text, { t: 3600, ja: '依頼' }); zielSetzen(); karte();
   }
   function zielSetzen() {
     const L = lauf, q = L && L.ziele[L.i]; ringe.ziel.visible = !!q; weg = []; wegT = 0; if (!q) return; ringe.ziel.position.set(q.x, World.ground(q.x, q.z).y + .06, q.z); gast.aus = true;
     if (q.p) Object.assign(gast, { x: q.p.px, z: q.p.pz, fx: q.p.px, fz: q.p.pz, yaw: q.p.yaw, fyaw: q.p.yaw, y: 7.14, h: 0, vy: 0, schreck: 0, wink: 0, aus: false, boden: false, wegIn: 0 });
   }
-  function ende() { lauf = null; halt = 0; Hud.auftrag = null; if (ringe.ziel) ringe.ziel.visible = false; weg = []; $('auftrag').hidden = true; $('pAuftrag').hidden = true; }
+  function ende() { lauf = null; Hud.auftrag = null; if (ringe.ziel) ringe.ziel.visible = false; weg = []; $('auftrag').hidden = true; $('pAuftrag').hidden = true; }
   function weiter() { ende(); for (const k of kunden) if (k.platz) { k.p.aus = false; k.g.visible = k.s.visible = true; } pause = 2.5; }
   function abbruch(grund = 'Auftrag abgebrochen', sub = '') { if (!lauf) return; const k = lauf.k; k.p.aus = false; Hud.msg(grund, sub, { t: 2600, blau: true }); Snd.play.nope(); gast.aus = true; weiter(); stellen(k); }
   function geschafft() {
@@ -100,16 +100,17 @@ const Auftrag = (() => {
     }
     if (gast.wegIn > 0 && !gast.aus && (gast.wegIn -= dt) <= 0) gast.aus = true;
     if (!lauf) { // im gelben Kreis anhalten
-      const k = pause > 0 ? null : kunden.find(k => k.platz && k.g.visible && Math.hypot(me.x - k.platz.x, me.z - k.platz.z) < RING + .6); if (!k) halt = 0; else if (me.speed > 2.2 || me.bo > .1) { halt = 0; if (me.speed < 14) Hud.points('Anhalten für den Auftrag', '', 500); } else if ((halt += dt) > .45) annehmen(k); return;
+      const k = pause > 0 ? null : kunden.find(k => k.platz && k.g.visible && Math.hypot(me.x - k.platz.x, me.z - k.platz.z) < RING + .6); if (!k) return; if (me.speed > 2.2 || me.bo > .1) { if (me.speed < 14) Hud.points('Anhalten für den Auftrag', '', 500); } else api.kreis('Auftrag annehmen', () => annehmen(k)); return;
     }
     const L = lauf, q = L.ziele[L.i]; L.t -= dt; if (L.t <= 0) return abbruch('Zeit vorbei', 'Such dir einen neuen Auftrag');
     if (q) {
       ringe.zr.material.opacity = .6 + puls * .4; const nah = Math.hypot(me.x - q.x, me.z - q.z); saeule.material.opacity = clamp((nah - 5) / 25, 0, 1) * .8; if ((wegT -= dt) <= 0) { wegT = 1.5; weg = nah > 45 ? suche(me.x, me.z, q.x, q.z).w : []; } if (nah < 40 && q.p && gast.wink <= 0) gast.wink = 1.6;
       if (q.durch && nah < 12 && me.vx * L.b.dx + me.vz * L.b.dz < -4) Hud.points('Falsche Seite: dreh um und fahr zurück', '', 2200); // Blitzer lösen nur in einer Fahrtrichtung aus
-      if (!q.durch && nah < RING + .8 && Math.abs(me.y - World.ground(q.x, q.z).y) < 2) { if (me.speed > 2.5) { halt = 0; if (me.speed < 14) Hud.points('Anhalten', '', 400); } else if ((halt += dt) > .3) { halt = 0; if (++L.i >= L.ziele.length) return geschafft(); gast.wink = 3; Snd.play.star(); Hud.msg('Abgeliefert', `Noch ${L.ziele.length - L.i} ${L.ziele.length - L.i > 1 ? 'Pakete' : 'Paket'}`, { t: 1500 }); zielSetzen(); } }
+      if (!q.durch && nah < RING + .8 && Math.abs(me.y - World.ground(q.x, q.z).y) < 2) { if (me.speed > 2.5) { if (me.speed < 14) Hud.points('Anhalten', '', 400); } else api.kreis({ taxi: 'Fahrgast aussteigen lassen', paket: 'Paket abgeben', suppe: 'Suppe abgeben' }[L.art], abgeben); }
     }
     Hud.auftrag = { weg, ziel: q }; if ((nr = (nr + 1) % 4) === 0) karte();
   }
+  function abgeben() { const L = lauf; if (!L) return; if (++L.i >= L.ziele.length) return geschafft(); gast.wink = 3; Snd.play.star(); Hud.msg('Abgeliefert', `Noch ${L.ziele.length - L.i} ${L.ziele.length - L.i > 1 ? 'Pakete' : 'Paket'}`, { t: 1500 }); zielSetzen(); karte(); }
   /* Meldungen aus dem Spiel */
   function stoss(v) { const L = lauf; if (!L || L.art !== 'suppe' || v < 2.5) return; L.voll = Math.max(0, L.voll - Math.min(45, v * 2.4)); if (L.voll <= 0) abbruch('Die Suppe ist verschüttet', 'Beim nächsten Mal vorsichtiger'); else Hud.points('Suppe schwappt über!', '', 900); }
   function burnout(v) { const L = lauf; if (!L || L.art !== 'burnout' || !v) return; if (Math.hypot(api.me().x - L.k.p.x, api.me().z - L.k.p.z) > 45) { if (r() < .05) Hud.points('Zu weit weg', '', 900); return; } L.show += v; if (L.show >= L.soll) geschafft(); }

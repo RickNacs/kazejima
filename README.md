@@ -12,7 +12,7 @@ Windows kann beim ersten Start vor einer unbekannten App warnen, weil das Spiel 
 
 | Taste | |
 |---|---|
-| Pfeiltasten | Fahren |
+| W A S D | Fahren |
 | Leertaste | Handbremse, Drift |
 | N | Nitro |
 | R | Auto zurücksetzen |
