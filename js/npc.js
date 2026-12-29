@@ -84,11 +84,16 @@ const NPC = (() => {
       for (let i = 0; i < n; i++) { for (const [a, f] of F) a.setXYZ(i, ...col(f[r() * f.length | 0])); list.push({ art: ai, nr: i, gr: k === 'kind' ? .68 + r() * .1 : (k === 'mann' ? 1 : .94) + r() * .08, v: (k === 'kimono' ? .95 : k === 'kind' ? 1.45 : 1.2) + r() * .4, ph: r() * 6 }); }
       arten.push({ im, gang, n }); scene.add(im);
     });
+    { // Regenschirme: gut die Hälfte der Leute hat einen dabei
+      const g = new Mesher(), n = 10, R = .62; for (let i = 0; i < n; i++) { const a = i / n * TAU, b = (i + 1) / n * TAU, q = (w, r, y) => [Math.sin(w) * r, y, Math.cos(w) * r], f = i % 2 ? [1, 1, 1] : [.84, .84, .84]; g.tri([0, .3, 0], q(a, R * .55, .22), q(b, R * .55, .22), f); g.quad(q(a, R * .55, .22), q(a, R, 0), q(b, R, 0), q(b, R * .55, .22), f); }
+      g.rod([0, .36, 0], [0, -1.02, 0], .014, [.12, .12, .13], 5);
+      schirm = new THREE.InstancedMesh(g.build(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), list.length); schirm.frustumCulled = false; schirm.castShadow = true; schirm.visible = false; const F = ['#d92f17', '#1d2f5e', '#fbf4e4', '#ffcf5c', '#2f8f6a', '#e987a8', '#26282c', '#5b7fa8']; list.forEach((p, i) => { p.sn = i; p.schirm = r() < .62; schirm.setMatrixAt(i, NULL); schirm.setColorAt(i, new THREE.Color(...col(F[r() * F.length | 0]))); }); scene.add(schirm);
+    }
     bau = { stoff, F: k => ({ cHaut: HAUT, cOben: k === 'kimono' ? ['#c2185b', '#1d2f5e', '#2f6f5e', '#6d3f8a'] : OBEN, cUnten: k === 'kimono' ? ['#ffcf5c', '#fbf4e4'] : UNTEN, cHaar: HAAR }) };
     for (const p of list) setzen(p, 0, 0, 0, 1e9); for (let k = 0; k < 20; k++) { const a = list[k], b = list[60 + k]; if (!a.fest && !b.fest) gruppe(a, b); }
   }
   /* einzelne Figur für Aufträge: steht fest an ihrem Platz, weicht Autos aber genauso aus. aus = unsichtbar, boden = steht außerhalb der Stadt */
-  let bau; function extra(scene, k) {
+  let bau, schirm; function extra(scene, k) {
     const g = figur(k), mat = new THREE.MeshLambertMaterial({ vertexColors: true }), tief = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); mat.onBeforeCompile = tief.onBeforeCompile = bau.stoff; mat.customProgramCacheKey = tief.customProgramCacheKey = () => 'npc';
     const im = new THREE.InstancedMesh(g, mat, 1), gang = new THREE.InstancedBufferAttribute(new Float32Array(4), 4), F = bau.F(k); g.setAttribute('gang', gang); for (const n in F) g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(col(F[n][r() * F[n].length | 0])), 3)); im.customDepthMaterial = tief; im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.visible = false; scene.add(im);
     const p = { A: { im, gang }, art: Math.max(0, ['mann', 'frau', 'kimono', 'kind'].indexOf(k)), nr: 0, gr: 1, v: 1.3, ph: r() * 6, fest: true, aus: true, x: 0, z: 0, fx: 0, fz: 0, y: Y, yaw: 0, fyaw: 0, h: 0, vy: 0, sx: 0, sz: 0, schreck: 0, ruhe: 0, wink: 0, amp: 0, warte: 0 }; einzel.push(p); return p;
@@ -100,7 +105,7 @@ const NPC = (() => {
     if (c.player && huiT <= 0) { huiT = .5; Snd.play.hui(); }
   }
   function update(dt, cars, me, cam, imRennen, hupe) {
-    const nah = Math.max(0, STADT.abstand(cam.x, cam.z) - 8); const an = nah < 230; if (an !== da) { da = an; for (const a of arten) a.im.visible = an; } for (const p of einzel) p.A.im.visible = !p.aus; const alle = (an ? list : []).concat(einzel.filter(p => !p.aus)); if (!alle.length) return;
+    const nah = Math.max(0, STADT.abstand(cam.x, cam.z) - 8); const an = nah < 230; if (an !== da) { da = an; for (const a of arten) a.im.visible = an; } schirm.visible = an && Wetter.regen > .3; for (const p of einzel) p.A.im.visible = !p.aus; const alle = (an ? list : []).concat(einzel.filter(p => !p.aus)); if (!alle.length) return;
     huiT -= dt; if (rennen !== imRennen) { rennen = imRennen; for (const p of list) if (!p.fest && p.zebra) setzen(p, me.x, me.z, 0, 1e9); }
     for (const p of alle) {
       const dm = Math.hypot(p.x - cam.x, p.z - cam.z); if (!p.fest && nah < 40 && dm > 150 && r() < dt) setzen(p, cam.x, cam.z, 95, 145);
@@ -131,13 +136,14 @@ const NPC = (() => {
       if (p.h <= 0) p.yaw += angDiff(ziel, p.yaw) * (1 - Math.exp(-9 * dt)); p.amp = damp(p.amp, p.h > 0 ? .7 : tempo ? (p.art === 2 && !MI ? .24 : .52) : 0, 10, dt); p.ph += dt * (tempo ? tempo * 4.6 / p.gr : 2.2);
       zeichne(p);
     }
-    for (const a of arten.concat(einzel.map(p => p.A))) { a.im.instanceMatrix.needsUpdate = true; a.gang.needsUpdate = true; }
+    if (schirm.visible) schirm.instanceMatrix.needsUpdate = true; for (const a of arten.concat(einzel.map(p => p.A))) { a.im.instanceMatrix.needsUpdate = true; a.gang.needsUpdate = true; }
   }
-  const M = new THREE.Matrix4(), QQ = new THREE.Quaternion(), PP = new THREE.Vector3(), SS = new THREE.Vector3(), OB = new THREE.Vector3(0, 1, 0);
+  const NULL = new THREE.Matrix4().makeScale(0, 0, 0), M = new THREE.Matrix4(), QQ = new THREE.Quaternion(), PP = new THREE.Vector3(), SS = new THREE.Vector3(), OB = new THREE.Vector3(0, 1, 0);
   function zeichne(p) {
     const A = p.A || arten[p.art], auf = p.h > 0 ? 2.3 : p.schreck > .5 ? 2.5 + Math.sin(p.ph * 6) * .25 : 0, w = p.wink > 0 ? 2.7 + Math.sin(p.wink * 11) * .3 : 0, rede = p.fest && !auf && !w && p.amp < .05 ? .45 + .4 * Math.sin(p.ph * .9 + p.nr) : 0;
     M.compose(PP.set(p.x, p.y + p.h + Math.abs(Math.cos(p.ph)) * p.amp * .05, p.z), QQ.setFromAxisAngle(OB, p.yaw), SS.setScalar(p.gr)); A.im.setMatrixAt(p.nr, M);
-    A.gang.setXYZW(p.nr, p.ph, p.amp, Math.max(auf, w, rede), auf);
+    const nass = p.schirm && Wetter.regen > .35 && !auf; if (p.schirm && schirm.visible) { if (nass) { const g = p.gr, s = Math.sin(p.yaw), c = Math.cos(p.yaw), x = .2 * g, z = .3 * g; M.compose(PP.set(p.x + c * x + s * z, p.y + p.h + 1.98 * g, p.z - s * x + c * z), QQ, SS); } else M.copy(NULL); schirm.setMatrixAt(p.sn, M); }
+    A.gang.setXYZW(p.nr, p.ph, p.amp, nass ? .82 : Math.max(auf, w, rede), auf);
   }
   /* für den Verkehr: wie weit ist der nächste Fußgänger auf der Straße vor diesem Auto weg? */
   function voraus(c, s, k, weit) { let d = 1e9; if (!da) return d; for (const p of list) { if (p.y > Y + .09) continue; const dx = p.x - c.x, dz = p.z - c.z, f = dx * s + dz * k; if (f > 1 && f < weit && f < d && Math.abs(dx * k - dz * s) < 2.4) d = f; } return d; }

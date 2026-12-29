@@ -22,21 +22,21 @@ const Hud = (() => {
   const dot = (g, x, y, r, f, st = '#151618', w = r * .5) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.lineWidth = w; g.strokeStyle = st; g.stroke(); g.fillStyle = f; g.fill(); };
 
   let auftrag = null; // laufender Auftrag: { weg, ziel }
-  function drawMini(me, others, track, stars) {
+  function drawMini(me, others, track, geist) { // Sterne, Aufträge und versteckte Autos stehen absichtlich nicht auf der Karte: man soll sie suchen
     const s = mini.width, r = s / 2, q = s / 190, z = q * .62 * lerp(1, .68, clamp(me.speed / 65, 0, 1)), R = r * 1.55 / z, phi = me.yaw - Math.PI, g = mg;
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = WASSER; g.fillRect(0, 0, s, s); g.translate(r, r * 1.2); g.rotate(phi); g.scale(z, z); g.translate(-me.x, -me.z);
     const x0 = Math.max(-HALF, me.x - R), z0 = Math.max(-HALF, me.z - R), x1 = Math.min(HALF, me.x + R), z1 = Math.min(HALF, me.z + R);
     if (x1 > x0 && z1 > z0) g.drawImage(map, (x0 + HALF) / 2, (z0 + HALF) / 2, (x1 - x0) / 2, (z1 - z0) / 2, x0, z0, x1 - x0, z1 - z0);
     if (Math.abs(me.x) + R > HALF) { g.save(); g.beginPath(); g.rect(MEER.raus > 0 ? HALF : -HALF - 4000, me.z - 2 * R, 4000, 4 * R); g.clip(); g.lineJoin = 'round'; g.strokeStyle = '#8b8674'; g.lineWidth = 13; g.stroke(line.meer); g.strokeStyle = '#fffdf6'; g.lineWidth = 8; g.stroke(line.meer); g.restore(); } // Meeresbrücke jenseits der Karte
     if (track) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 17; g.stroke(line[track.id]); g.strokeStyle = '#1d2f5e'; g.lineWidth = 11; g.stroke(line[track.id]); }
-    const A = track ? null : auftrag, auf = track ? [] : Auftrag.punkte();
+    const A = track ? null : auftrag;
     if (A && A.weg.length > 1) { g.beginPath(); A.weg.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#0f3d22'; g.lineWidth = 8.5 * q / z; g.stroke(); g.strokeStyle = '#3fdc7c'; g.lineWidth = 5 * q / z; g.stroke(); }
-    if (stars) for (const o of stars) if (!o.got && Math.abs(o.x - me.x) < R && Math.abs(o.z - me.z) < R) dot(g, o.x, o.z, 4.6 * q / z, '#ffcf1a', '#151618', 2 * q / z);
     for (const o of others) if (Math.abs(o.x - me.x) < R && Math.abs(o.z - me.z) < R) dot(g, o.x, o.z, (track ? 4.4 : 3) * q / z, track ? o.farbe : '#fdfdfa', '#151618', 2 * q / z);
+    if (geist && Math.abs(geist.x - me.x) < R && Math.abs(geist.z - me.z) < R) { g.globalAlpha = .8; dot(g, geist.x, geist.z, 4.4 * q / z, geist.farbe, '#fff', 2 * q / z); g.globalAlpha = 1; }
     g.setTransform(q, 0, 0, q, r, r * 1.2); arrow(g, 9.5);
-    // Aufträge und Ziel: bleiben am Rand der Karte sichtbar
+    // Ziel eines angenommenen Auftrags: bleibt am Rand der Karte sichtbar
     const marke = (x, y, f, t) => { const dx = (x - me.x) * z, dy = (y - me.z) * z, c = Math.cos(phi), n = Math.sin(phi); let u = dx * c - dy * n, v = dx * n + dy * c + r * .2; const l = Math.hypot(u, v), m = r * .86; if (l > m) { u *= m / l; v *= m / l; } g.setTransform(q, 0, 0, q, r + u, r + v); dot(g, 0, 0, 8.5, f, '#151618', 2.5); g.fillStyle = '#151618'; g.font = '700 14' + F; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 0, .8); };
-    if (A && A.ziel) marke(A.ziel.x, A.ziel.z, '#3fdc7c', '★'); else for (const p of auf.map(p => [Math.hypot(p.x - me.x, p.z - me.z), p]).sort((a, b) => a[0] - b[0]).filter((p, i) => i < 1 || p[0] < R * .6)) marke(p[1].x, p[1].z, '#ffc21a', '!');
+    if (A && A.ziel) marke(A.ziel.x, A.ziel.z, '#3fdc7c', '★');
     // Norden
     const a = phi - Math.PI / 2; g.setTransform(q, 0, 0, q, r + Math.cos(a) * r * .84, r + Math.sin(a) * r * .84); dot(g, 0, 0, 8.5, '#fdfdfa', '#151618', 2); g.fillStyle = '#151618'; g.font = '700 13' + F; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', 0, .8);
   }
@@ -61,11 +61,10 @@ const Hud = (() => {
   }
 
   /* Übersichtskarte in der Pause */
-  function drawMap(cv, me, track, stars) {
+  function drawMap(cv, me, track) {
     const g = cv.getContext('2d'), k = 450 / HALF; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(map, 0, 0, 900, 900); g.setTransform(k, 0, 0, k, 450, 450); const q = .5 / k;
     if (track) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 34 * q; g.stroke(line[track.id]); g.strokeStyle = '#1d2f5e'; g.lineWidth = 22 * q; g.stroke(line[track.id]); }
-    if (stars) for (const o of stars) if (o.got) dot(g, o.x, o.z, 12 * q, '#ffcf1a', '#151618', 5 * q);
-    if (!track) { if (auftrag && auftrag.weg.length > 1) { g.beginPath(); auftrag.weg.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#0f3d22'; g.lineWidth = 20 * q; g.stroke(); g.strokeStyle = '#3fdc7c'; g.lineWidth = 12 * q; g.stroke(); } if (auftrag && auftrag.ziel) dot(g, auftrag.ziel.x, auftrag.ziel.z, 20 * q, '#3fdc7c', '#151618', 7 * q); for (const p of Auftrag.punkte()) dot(g, p.x, p.z, 15 * q, '#ffc21a', '#151618', 6 * q); }
+    if (!track) { if (auftrag && auftrag.weg.length > 1) { g.beginPath(); auftrag.weg.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#0f3d22'; g.lineWidth = 20 * q; g.stroke(); g.strokeStyle = '#3fdc7c'; g.lineWidth = 12 * q; g.stroke(); } if (auftrag && auftrag.ziel) dot(g, auftrag.ziel.x, auftrag.ziel.z, 20 * q, '#3fdc7c', '#151618', 7 * q); }
     g.setTransform(1, 0, 0, 1, clamp(450 + me.x * k, 24, 876), clamp(450 + me.z * k, 24, 876)); g.rotate(Math.PI - me.yaw); arrow(g, 19);
   }
 

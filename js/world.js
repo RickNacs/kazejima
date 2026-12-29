@@ -28,6 +28,8 @@ const World = (() => {
     { id: 'fair', x: -60, z: 546, hw: 50, hd: 22, h: 5, m: 26, surf: 1 },
     { id: 'summit', x: -250, z: -330, r: 27, h: 110, m: 27, surf: 0 }
   ];
+  /* ebene Höfe für die versteckten Autos, siehe scheunen.js */
+  const HOEFE = KARTE.miami ? [{ auto: 'flamingo', x: -1004, z: 1240 }, { auto: 'corsario', x: 208, z: -1076 }] : [{ auto: 'hako', x: -500, z: 76 }, { auto: 'kabuto', x: 496, z: 124 }];
   const area = id => AREAS.find(a => a.id === id);
 
   const roads = [], ramps = [], SEG = new Array(SN * SN), FERNE = new Map(), drin = (a, b) => a >= 0 && b >= 0 && a < SN && b < SN, fern = (a, b) => (b + 1024) * 4096 + a + 1024; // FERNE = Straßen draußen auf dem Meer, jenseits des Geländes
@@ -44,6 +46,7 @@ const World = (() => {
     const land = smooth(45, 210, inl);
     h += land * (3 + 15 * (fbm(x * .0045 + 3, z * .0045 - 7, 4) * .5 + .5) + 1.1 * fbm(x * .03, z * .03, 2));
     h += 27 * Math.exp(-((x - 260) ** 2 + (z + 520) ** 2) / (2 * 78 * 78)) * smooth(20, 110, inl);
+    h += 14 * Math.exp(-((x - 235) ** 2 + (z + 462) ** 2) / (2 * 48 * 48)) * smooth(20, 110, inl); // Kuppe für den Momiji-Pass
     const d2 = (x - MTN.x) ** 2 + (z - MTN.z) ** 2;
     if (d2 < 150000) h += MTN.h * Math.exp(-d2 / (2 * MTN.s * MTN.s)) * (.93 + .24 * fbm(x * .013, z * .013, 3));
     return h;
@@ -55,16 +58,20 @@ const World = (() => {
   }
 
   function makeTerrain() {
+    for (const q of HOEFE) q.h = baseH(q.x, q.z);
     for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) {
       const x = i * CELL - HALF, z = j * CELL - HALF; let h = baseH(x, z);
       for (const a of AREAS) {
         const d = areaDist(a, x, z); if (d > a.m) continue;
         h = lerp(a.h, h, smooth(4, a.m, d)); PR[k] = Math.max(PR[k], 1 - smooth(2, 10, d)); RD[k] = Math.min(RD[k], a.surf ? d : Math.max(d, 3.1));
       }
+      for (const q of HOEFE) { const d = Math.hypot(x - q.x, z - q.z) - 12; if (d < 17) h = lerp(q.h, h, smooth(3, 17, d)); }
       H[k] = h;
     }
   }
 
+  /* Straßen ziehen den Boden mit: Höfe danach noch einmal eben machen */
+  function hoefeEben() { for (const q of HOEFE) { const h = terrainY(q.x, q.z), a = Math.round((q.x + HALF) / CELL), b = Math.round((q.z + HALF) / CELL); for (let j = b - 4; j <= b + 4; j++) for (let i = a - 4; i <= a + 4; i++) { const d = Math.hypot(i * CELL - HALF - q.x, j * CELL - HALF - q.z), k = j * N + i; H[k] = lerp(h, H[k], smooth(11.5, 17, d)); } } }
   function terrainY(x, z) {
     const gx = (x + HALF) / CELL, gz = (z + HALF) / CELL, i = Math.floor(gx), j = Math.floor(gz);
     if (i < 0 || j < 0 || i >= N - 1 || j >= N - 1) return -14;
@@ -164,6 +171,8 @@ const World = (() => {
     addRoad({ name: 'ring', w: 13, kind: 'road', prio: 3, closed: true, bridge: true, lam: .003, pts: ringPts() });
     addRoad({ name: 'north', w: 11, kind: 'road', prio: 2, pts: [[4, 204], [0, 150], [16, 70], [40, -20], [24, -110], [0, -180], [10, -260], [52, -360], [54, -460], [36, -540], [28.6, -600]] });
     addRoad({ name: 'berg', w: 9.5, kind: 'berg', prio: 1, lam: .02, verge: 3.5, blend: 18, pts: spiral() });
+    addRoad({ name: 'pass', w: 10, kind: 'berg', prio: 1, closed: true, lam: .004, verge: 2.5, blend: 12, pts: [[150, -474], [190, -462], [235, -454], [268, -453], [289, -446], [296, -432], [287, -419], [266, -415], [225, -411], [196, -405], [183, -393], [189, -380], [210, -375], [255, -375], [293, -372], [310, -363], [310, -349], [293, -340], [255, -338], [205, -334], [160, -331], [128, -334], [108, -350], [104, -374], [118, -396], [124, -416], [112, -436], [114, -460], [128, -474]] });
+    addRoad({ name: 'passweg', w: 9, kind: 'road', prio: .5, verge: 3, blend: 12, pts: [[54, -385], [78, -381], [105, -373]] });
     addRoad({ name: 'south', w: 11, kind: 'road', prio: 1, pts: [[76, 497], [78, 545], [82, 620]] });
     addRoad({ name: 'west', w: 11, kind: 'road', prio: 1, pts: [[-143, 350], [-200, 350], [-262, 340], [-316, 310], [-346, 236]] });
     addRoad({ name: 'strand', w: 10, kind: 'road', prio: 1, pts: [[-434, 40], [-520, 44], [-590, 41], [-642, 45]] });
@@ -308,7 +317,7 @@ const World = (() => {
       g.fillStyle = '#e9e9e9'; g.fillRect(0, 0, w, h); const r = rng(3);
       for (let i = 0; i < 2600; i++) { const v = 205 + r() * 50 | 0; g.strokeStyle = `rgba(${v},${v},${v},.55)`; g.lineWidth = 1 + r(); const x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 7, y - 3 - r() * 8); g.stroke(); }
     }, true);
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: tex });
+    const mat = Wetter.nasse(new THREE.MeshLambertMaterial({ vertexColors: true, map: tex }), true);
     const cs = col('#ead7a4'), cw = col('#c7ad78'), g1 = col('#7fae47'), g2 = col('#548f3a'), g3 = col('#a6b257'), r1 = col('#9a9186'), r2 = col('#77706a'), gv = col('#a99f86');
     const C = new Float32Array(N * N * 3), NO = new Float32Array(N * N * 3), h = (i, j) => H[clamp(j, 0, N - 1) * N + clamp(i, 0, N - 1)];
     for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) {
@@ -366,7 +375,7 @@ const World = (() => {
       if (kind === 'track') { g.fillRect(.15 * px, 0, .22 * px, h); g.fillRect(w - .37 * px, 0, .22 * px, h); }
     }, true);
     map.anisotropy = 16;
-    return roadTex[kind] = new THREE.MeshLambertMaterial({ map });
+    return roadTex[kind] = Wetter.nasse(new THREE.MeshLambertMaterial({ map }));
   }
   /* Band entlang der Straße zwischen zwei seitlichen Abständen (links positiv) */
   function ribbon(r, i0, i1, prof, uv, cols) {
@@ -394,9 +403,9 @@ const World = (() => {
       g.setIndex([...g.index.array].filter((_, i) => Math.floor(i / 6) % 3 !== 1)); add(g, kies);
     }
     // rot-weiße Randsteine in den Kurven der Rennstrecke
-    const red0 = col('#d4302a'), pink = col('#ff4fa8'), wht = col('#f2f0ea'), cm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), ms = new Mesher(); for (const t of roads) if (t.name === 'track' || t.name === 'drift') { const dr = t.name === 'drift', red = dr ? pink : red0, ka = dr ? 6.9 : 6.9, kb = dr ? 7.95 : 8.1;
+    const red0 = col('#d4302a'), pink = col('#ff4fa8'), wht = col('#f2f0ea'), cm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), ms = new Mesher(); for (const t of roads) if (t.name === 'track' || t.name === 'drift' || t.name === 'pass') { const dr = t.name === 'drift', eng = t.name === 'pass', red = dr ? pink : red0, ka = eng ? 4.6 : 6.9, kb = eng ? 5.55 : dr ? 7.95 : 8.1;
     const pt = (i, lat, y) => { i = (i + t.n) % t.n; return [t.x[i] + t.tz[i] * lat, t.y[i] + y, t.z[i] - t.tx[i] * lat]; };
-    for (let i = 0; i < t.n; i++) if (Math.abs(t.k[i]) > (dr ? .009 : .0062)) for (const sd of [1, -1]) {
+    for (let i = 0; i < t.n; i++) if (Math.abs(t.k[i]) > (eng ? .018 : dr ? .009 : .0062)) for (const sd of [1, -1]) {
       if (muendungen.some(m => m.M === t && Math.hypot(t.x[i] + t.tz[i] * sd * 7.5 - m.x, t.z[i] - t.tx[i] * sd * 7.5 - m.z) < m.R)) continue;
       const a = sd * ka, b = sd * kb, c = i % 2 ? red : wht, q = [pt(i, a, .07), pt(i + 1, a, .07), pt(i + 1, b, .12), pt(i, b, .12)];
       ms.quad(...(sd < 0 ? q.reverse() : q), c);
@@ -423,7 +432,7 @@ const World = (() => {
       }
     }
     const tex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#f0f0f0'; g.fillRect(0, 0, w, h); const r = rng(23); for (let i = 0; i < 1100; i++) { g.fillStyle = `rgba(${r() < .5 ? '255,255,255' : '0,0,0'},${.03 + r() * .05})`; g.fillRect(r() * w, r() * h, 1 + r() * 4, 1 + r() * 4); } grain(g, w, h, 20); }, true); tex.anisotropy = 16;
-    const V = (m, o) => { const e = new THREE.Mesh(m.build(), new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true }, o))); e.receiveShadow = true; e.matrixAutoUpdate = false; scene.add(e); };
+    const V = (m, o) => { const e = new THREE.Mesh(m.build(), Wetter.nasse(new THREE.MeshLambertMaterial(Object.assign({ vertexColors: true }, o)))); e.receiveShadow = true; e.matrixAutoUpdate = false; scene.add(e); };
     V(ki, { side: THREE.DoubleSide }); V(as, { map: tex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); V(li, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   }
 
@@ -450,5 +459,5 @@ const World = (() => {
     return c;
   }
 
-  return { N, CELL, HALF, H, PR, RD, AREAS, MTN, BAY, ASPHALT, GRASS, SAND, WOOD, area, areaDist, coastR, roads, road, ramps, HOLZ, addRamp, makeTerrain, makeRoads, terrainY, ground, roadAt, roadDist, aufBruecke, nearestRoad, terrainMesh, roadMeshes, muendungen, trichter, amTrichter, ribbon, mapCanvas };
+  return { N, CELL, HALF, H, PR, RD, AREAS, HOEFE, hoefeEben, MTN, BAY, ASPHALT, GRASS, SAND, WOOD, area, areaDist, coastR, roads, road, ramps, HOLZ, addRamp, makeTerrain, makeRoads, terrainY, ground, roadAt, roadDist, aufBruecke, nearestRoad, terrainMesh, roadMeshes, muendungen, trichter, amTrichter, ribbon, mapCanvas };
 })();

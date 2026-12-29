@@ -11,7 +11,7 @@ function follow(p, x, z, i0, back = 8, fwd = 18) {
 class Racer {
   constructor(car, track, o) { this.car = car; this.t = track; this.o = o; this.i = 0; this.bias = 0; this.stuck = 0; this.lost = 0; this.f = 1; this.wob = Math.random() * 9; this.setup(); }
   /* Fahrwerte vom Auto des Spielers ableiten: so bleibt jedes Rennen spannend */
-  setup() { const c = this.car.p, b = this.o.base, k = this.o.skill; c.top = b.top * lerp(.9, 1.0, k); c.acc = b.acc * lerp(.8, .98, k); c.grip = b.grip * lerp(.86, 1.02, k); c.brake = b.brake; c.turnR = Math.min(5.6, b.turnR); this.v = Tracks.profile(this.t, c.grip * lerp(.74, .96, k), c.brake * .62, c.top * 1.02); }
+  setup() { const c = this.car.p, b = this.o.base, k = this.o.skill; c.top = b.top * lerp(.9, 1.0, k); c.acc = b.acc * lerp(.8, .98, k); c.grip = b.grip * lerp(.9, 1.1, k); c.brake = b.brake; c.turnR = Math.min(5.6, b.turnR); this.v = Tracks.profile(this.t, c.grip * lerp(.74, .96, k), c.brake * .62, c.top * 1.02); }
   update(dt, cars, race) {
     const c = this.car, t = this.t, p = t.path, n = t.n, I = c.in, sf = Math.sin(c.yaw), cf = Math.cos(c.yaw), sp = Math.max(0, c.vf); this.i = follow(p, c.x, c.z, this.i);
     if (!race) { I.thr = 0; I.brk = 1; I.steer = c.steer = 0; if (c.vf < .5) I.brk = 0; return; }
@@ -20,7 +20,7 @@ class Racer {
     this.bias = damp(this.bias, clamp(want, -5, 5), want ? 3 : .9, dt); this.wob += dt;
     const La = 6 + sp * .36, j = (this.i + Math.round(La / p.ds)) % n, lim = t.w / 2 - 1.7, lat = clamp(t.off[j] + this.bias + Math.sin(this.wob * .5) * .35, -lim, lim), tx = p.x[j] + p.tz[j] * lat, tz = p.z[j] - p.tx[j] * lat;
     const a = angDiff(Math.atan2(tx - c.x, tz - c.z), c.yaw), kap = 2 * Math.sin(clamp(a, -1.5, 1.5)) / Math.max(4, Math.hypot(tx - c.x, tz - c.z)), P = c.p, km = kurve(P, P.grip, c.vf); I.steer = c.steer = clamp(kap / km, -1, 1);
-    const vt = Math.min(this.v[(this.i + 1) % n], this.v[(this.i + 1 + Math.round(sp * .1 / p.ds)) % n]) * Math.min(this.f, 1.08) * slow; I.thr = sp < vt ? clamp((vt - sp) * .6, .15, 1) : 0; I.brk = sp > vt + .7 ? clamp((sp - vt) * .3, .1, 1) : 0;
+    const vt = Math.min(this.v[(this.i + 1) % n], this.v[(this.i + 1 + Math.round(sp * .1 / p.ds)) % n]) * Math.min(this.f, 1.08) * slow * Math.sqrt(Wetter.grip); I.thr = sp < vt ? clamp((vt - sp) * .6, .15, 1) : 0; I.brk = sp > vt + .7 ? clamp((sp - vt) * .3, .1, 1) : 0;
     // Lenkung am Anschlag und das Auto schiebt nach außen: Fuß vom Gas, bis es wieder einlenkt
     const need = Math.abs(kap / km); if (need > .98 && sp > 9) { I.thr *= clamp(1 - (need - .98) * 6, 0, 1); if (need > 1.3) I.brk = Math.max(I.brk, .4); }
     I.nitro = c.nitro > .35 && need < .5 && Math.abs(t.lk[(this.i + 12) % n]) < .003 && Math.abs(t.lk[(this.i + 24) % n]) < .004 && sp > 20 && this.f >= 1 || (I.nitro && c.nitro > .05 && I.thr > .9 && this.f >= 1);

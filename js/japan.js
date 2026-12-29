@@ -214,7 +214,7 @@ const Japan = (() => {
       #include <encodings_fragment>
       }`
     }));
-    bl.frustumCulled = false; scene.add(bl); Env.onSet.push((n, name) => bu.licht.value.set(name === 'nacht' ? '#b39cbc' : name === 'abend' ? '#ffd3bd' : '#ffffff'));
+    bl.frustumCulled = false; scene.add(bl); Env.onSet.push(() => Env.farbe(bu.licht.value, '#ffffff', '#ffd3bd', '#b39cbc'));
   }
   /* merkt sich, wo Kirschbäume stehen: nur dort fallen Blüten */
   const baum = (x, z) => { const k = Math.floor(x / DZ) * 4096 + Math.floor(z / DZ); dichte.set(k, (dichte.get(k) || 0) + 1); };

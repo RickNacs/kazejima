@@ -37,6 +37,7 @@ const Tracks = (() => {
     const c = roundedPath(nodes, 17, 3); c.y.fill(7);
     make({ id: 'track', name: 'Inselring', text: 'Rennstrecke mit engen Kurven und Tribünen', path: R, w: 14, laps: 3, start: Props.near(R, 345, 77) });
     make({ id: 'ring', name: 'Küstenrunde', text: 'Vollgas rund um die Insel und über die Brücke', path: K, w: 13, laps: 1, start: Props.near(K, 50, 626) });
+    make({ id: 'pass', drift: true, name: 'Momiji-Pass', text: 'Enge Kehren am Hang. Du sammelst Driftpunkte, ohne Gegner', path: World.road('pass'), w: 10, laps: 2, start: Drift.start() });
     make({ id: 'city', name: 'Stadtkurs', text: 'Enge Ecken mitten durch die Stadt', path: c, w: 15, laps: 3, margin: 2.6, start: Props.near(c, 52, 494), nodes });
     return list;
   }

@@ -2,6 +2,7 @@
 /* Das ist neu: geht nach einem Update einmal auf. Bei jeder neuen Version oben einen Eintrag mit kurzen Sätzen ergänzen.
    n = Nummer, die man sieht (1.0.0, 1.1.0 …). v = laufende Zahl aus version.json, nur damit vergleicht die App, was neuer ist */
 const NEUES = [
+  { v: 22, n: '1.5.0', punkte: ['Es kann jetzt regnen. Dann sind Straßen und Gras nass und rutschig.', 'Beim Fahren wird es langsam Abend, Nacht und wieder Tag.', 'Die Autos kommen jetzt viel besser um schnelle Kurven.', 'Nachts gibt es ein Autotreffen mit Neonlicht und Musik.', 'Auf der Insel gibt es eine neue, enge Bergstrecke: den Momiji-Pass.', 'Der Oni ist ein neues Auto und geht besonders leicht quer.', 'Vier alte Autos sind in Scheunen und Garagen versteckt. Finde sie, dann kannst du sie fahren.', 'In jedem Rennen fährst du gegen deinen eigenen Geist.', 'In der Werkstatt gibt es Aufkleber: Muster, Nummern, Schriftzüge oder selbst gemalt.', 'Der Reifenrauch kann pink, blau oder grün sein. Teste ihn in der Werkstatt mit einem Burnout.', 'Mit B öffnest du den Fotomodus und speicherst Bilder.', 'Beim Laden siehst du jetzt beide Karten von oben.'] },
   { v: 21, n: '1.4.3', punkte: ['Das ist noch ein kleines Test-Update.', 'Am Spiel selbst ändert sich nichts.'] },
   { v: 20, n: '1.4.2', punkte: ['Beim Aktualisieren wird jetzt auch die EXE zuverlässig erneuert.', 'Ist deine EXE einmal zurückgeblieben, holt der Knopf Aktualisieren die neue nach.'] },
   { v: 19, n: '1.4.1', punkte: ['Das ist ein kleines Test-Update.', 'Siehst du diesen Text, hat das neue Aktualisieren geklappt.'] },

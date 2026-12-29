@@ -7,13 +7,16 @@
   let ren, me = null, cars = [], solid = [], others = [], state = 'load', paused = false, dirty = true, last = 0, clock = 0, race = null, shake = 0, W = 1, H = 1;
 
   /* ---------- Spielstand (bleibt im Browser gespeichert) ---------- */
-  const KEY = 'vollgas-insel-v1', MI = KARTE.miami, STERNE = MI ? 'starsM' : 'stars', VOR = MI ? 'm' : '', STR = MI ? 'trackM' : 'track'; // jede Karte hat eigene Sterne und Rekordblitze
-  const S = { stand: 3, car: 'skyline', tune: {}, paint: { skyline: '#0b5fc4', kitsune: '#eef0ee', tengu: '#15171b', blitz: '#d11f1a', donner: '#f05a0c', flitzer: '#ffbe00', brocken: '#4fae1c' }, stripe: { skyline: false, kitsune: true, tengu: false, blitz: false, donner: true, flitzer: false, brocken: false }, neon: { skyline: '#10d8ff', kitsune: '#ff2f8e', tengu: '#10d8ff', blitz: '', donner: '', flitzer: '', brocken: '' }, plate: '', zeit: 'tag', track: 'track', trackM: 'mtrack', level: 1, laps: { track: 3, ring: 1, city: 3, mtrack: 3, mring: 1, mcity: 3, mdrift: 1 }, sound: true, music: true, lautT: 70, lautM: 70, grafik: 'auto', hilfe: 'an', cam: 0, best: {}, lap: {}, stars: [], starsM: [], radar: {}, jump: 0, drift: 0, driftM: 0, burnout: 0, auftr: 0, herz: 0 };
+  const KEY = 'vollgas-insel-v1', MI = KARTE.miami, STERNE = MI ? 'starsM' : 'stars', VOR = MI ? 'm' : '', STR = MI ? 'trackM' : 'track', DRF = MI ? 'driftM' : 'driftI'; // jede Karte hat eigene Sterne und Rekordblitze
+  const S = { stand: 4, car: 'skyline', tune: {}, paint: { skyline: '#0b5fc4', kitsune: '#eef0ee', tengu: '#15171b', blitz: '#d11f1a', donner: '#f05a0c', flitzer: '#ffbe00', brocken: '#4fae1c', oni: '#c2185b', hako: '#9aa5ae', kabuto: '#8fc4c0', flamingo: '#f59dbd', corsario: '#d11f1a' }, stripe: { skyline: false, kitsune: true, tengu: false, blitz: false, donner: true, flitzer: false, brocken: false, oni: false, hako: false, kabuto: false, flamingo: true, corsario: false }, neon: { skyline: '#10d8ff', kitsune: '#ff2f8e', tengu: '#10d8ff', blitz: '', donner: '', flitzer: '', brocken: '', oni: '#9a40ff', hako: '', kabuto: '', flamingo: '', corsario: '' }, rauch: {}, kleb: {}, plate: '', zeit: 'wechsel', uhr: 10, wetter: 'wechsel', track: 'track', trackM: 'mtrack', level: 1, laps: { track: 3, ring: 1, city: 3, mtrack: 3, mring: 1, mcity: 3, mdrift: 1 }, sound: true, music: true, lautT: 70, lautM: 70, grafik: 'auto', hilfe: 'an', geist: 'an', cam: 0, best: {}, lap: {}, stars: [], starsM: [], fund: [], radar: {}, jump: 0, drift: 0, driftM: 0, driftI: 0, burnout: 0, auftr: 0, herz: 0 };
+  const rauchArt = () => Cars.RAUCH.find(q => q[1] === (S.rauch[S.car] || '')) || Cars.RAUCH[0];
+  const meins = id => !Cars.SPECS[id].fund || S.fund.includes(id), MEINE = () => Cars.ORDER.filter(meins); // versteckte Autos gehören erst nach dem Fund dazu
   function take(o) { // gespeicherten Stand übernehmen, Unpassendes auslassen
     if (o) for (const k in S) { const a = S[k], b = o[k]; if (b == null || typeof a !== typeof b || Array.isArray(a) !== Array.isArray(b)) continue; S[k] = typeof a === 'object' && !Array.isArray(a) ? Object.assign(a, b) : b; }
     if (o && !(o.stand >= 2)) { S.car = 'skyline'; S.plate = ''; } // nach der Tuning-Erweiterung einmal das neue Auto zeigen
-    if (o && !(o.stand >= 3) && S.plate === 'RickNacs') S.plate = ''; S.stand = 3; // das alte Standard-Kennzeichen wird einmal zum Autonamen
-    if (!Cars.ORDER.includes(S.car)) S.car = 'skyline'; if (!Env.TIMES[S.zeit]) S.zeit = 'tag'; S.stars = S.stars.filter(i => i >= 0); S.starsM = S.starsM.filter(i => i >= 0); if (!['mtrack', 'mring', 'mcity', 'mdrift'].includes(S.trackM)) S.trackM = 'mtrack'; if (!['track', 'ring', 'city'].includes(S.track)) S.track = 'track'; for (const k of ['lautT', 'lautM']) S[k] = S[k] >= 5 && S[k] <= 100 ? S[k] : 70;
+    if (o && !(o.stand >= 3) && S.plate === 'RickNacs') S.plate = ''; // das alte Standard-Kennzeichen wird einmal zum Autonamen
+    if (o && !(o.stand >= 4)) { S.uhr = { abend: 17, nacht: 21 }[S.zeit] || 10; S.zeit = 'wechsel'; } S.stand = 4; // seit es den Tageslauf gibt, läuft er einmal von selbst an
+    S.fund = [...new Set(S.fund)].filter(id => Cars.SPECS[id] && Cars.SPECS[id].fund); if (!Cars.ORDER.includes(S.car) || !meins(S.car)) S.car = 'skyline'; if (S.zeit !== 'wechsel' && !Env.TIMES[S.zeit]) S.zeit = 'wechsel'; if (!(S.uhr >= 0 && S.uhr < 24)) S.uhr = 10; if (!['sonne', 'regen', 'wechsel'].includes(S.wetter)) S.wetter = 'wechsel'; S.stars = S.stars.filter(i => i >= 0); S.starsM = S.starsM.filter(i => i >= 0); if (!['mtrack', 'mring', 'mcity', 'mdrift'].includes(S.trackM)) S.trackM = 'mtrack'; if (!['track', 'ring', 'city', 'pass'].includes(S.track)) S.track = 'track'; for (const k of ['lautT', 'lautM']) S[k] = S[k] >= 5 && S[k] <= 100 ? S[k] : 70;
   }
   try { take(JSON.parse(localStorage.getItem(KEY))); } catch (e) { /* ohne Speicher geht es auch */ }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
@@ -22,10 +25,10 @@
   const fkey = m => 'kazejima-fahrt' + (m ? '-miami' : ''), FKEY = fkey(MI), FALT = 'chronon-fahrt', rund = v => Math.round(v * 1000) / 1000, ort = c => ({ x: rund(c.x), z: rund(c.z), yaw: rund(c.yaw), vx: rund(c.vx), vz: rund(c.vz), nitro: rund(c.nitro) });
   function fahrtJetzt() {
     if (state === 'free') return { art: 'frei', ich: ort(me) }; if (state !== 'race' || !race || race.over) return null; const R = race;
-    return { art: 'rennen', strecke: R.t.id, runden: R.laps, stufe: R.level, zeit: R.time, punkte: R.punkte.map(rund), autos: R.list.map(e => ({ ...ort(e.c), id: e.c.id, name: e.c.name, farbe: e.c.farbe, i: e.i, last: e.last, cnt: e.cnt, pr: e.pr, done: e.done, t0: e.t0, best: e.best, fin: e.fin, wait: e.wait, spread: e.spread, good: e.good, ai: e.a ? e.a.i : 0, bias: e.a ? e.a.bias : 0 })) };
+    return { art: 'rennen', strecke: R.t.id, runden: R.laps, stufe: R.level, zeit: R.time, marke: R.schrift.marke, punkte: R.punkte.map(rund), autos: R.list.map(e => ({ ...ort(e.c), id: e.c.id, name: e.c.name, farbe: e.c.farbe, i: e.i, last: e.last, cnt: e.cnt, pr: e.pr, done: e.done, t0: e.t0, best: e.best, fin: e.fin, wait: e.wait, spread: e.spread, good: e.good, ai: e.a ? e.a.i : 0, bias: e.a ? e.a.bias : 0 })) };
   }
   try { const alt = localStorage.getItem(FALT); if (alt) { if (!localStorage.getItem(FKEY)) localStorage.setItem(FKEY, alt); localStorage.removeItem(FALT); } } catch (e) { } // Fahrt aus der Zeit vor dem neuen Namen
-  let merkZeit = 0; function merken() { if (!me || state === 'load' || state === 'shop' || fading) return; const f = fahrtJetzt(); try { if (f) localStorage.setItem(FKEY, JSON.stringify(f)); else localStorage.removeItem(FKEY); } catch (e) { } }
+  let merkZeit = 0; function merken() { if (!me || state === 'load' || state === 'shop' || fading) return; const f = fahrtJetzt(); try { if (f) { localStorage.setItem(FKEY, JSON.stringify(f)); if (f.art === 'rennen') Geist.merken(race.schrift); } else localStorage.removeItem(FKEY); } catch (e) { } }
   function fahrtLesen(o) {
     const zahl = (q, ...k) => k.every(n => Number.isFinite(q[n])), da = q => q && zahl(q, 'x', 'z', 'yaw', 'vx', 'vz', 'nitro') && Math.max(Math.abs(q.x), Math.abs(q.z)) < World.HALF + 200 || zahl(q, 'x', 'z') && Math.abs(q.z - MEER.tor[1]) < 200 && q.x * MEER.raus > 0 && q.x * MEER.raus < MEER.tor[0] * MEER.raus;
     try { if (!o) o = JSON.parse(localStorage.getItem(FKEY)); } catch (e) { return null; } if (!o) return null; if (o.art === 'frei') return da(o.ich) ? o : null;
@@ -70,18 +73,32 @@
   const hot = {
     KeyC() { if (!driving()) return; S.cam = (S.cam + 1) % 4; store(); if (S.cam === 2 || S.cam === 3) cut(); else glide(.6); Hud.points('Kamera: ' + ['nah', 'fern', 'Motorhaube', 'von oben'][S.cam], '', 1200); },
     KeyR() { if (driving() && !(race && race.time < 0)) resetMe(); },
-    KeyT() { if (state !== 'load') setZeit({ tag: 'abend', abend: 'nacht', nacht: 'tag' }[S.zeit]); },
-    KeyE() { if (state !== 'free' || paused || fading || !kreis) return; const f = kreis.f; kreis = null; zeigKreis(); f(); }, KeyX() { if (state === 'free' && !paused) Auftrag.abbruch(); }, KeyG() { if (state === 'free' && !paused) toShop('free'); },
+    KeyT() { if (state !== 'load') setZeit({ tag: 'abend', abend: 'nacht', nacht: 'wechsel', wechsel: 'tag' }[S.zeit]); },
+    KeyY() { if (state === 'load') return; const v = { sonne: 'regen', regen: 'wechsel', wechsel: 'sonne' }[S.wetter]; setWetter(v); if (driving()) Hud.points({ sonne: 'Trocken', regen: 'Regen', wechsel: 'Wechselnd' }[v], '', 1300); },
+    KeyE() { if (state !== 'free' || paused || fading || !kreis) return; const f = kreis.f; kreis = null; zeigKreis(); f(); }, KeyX() { if (state === 'free' && !paused) Auftrag.abbruch(); }, KeyG() { if (state === 'free' && !paused) toShop('free'); }, KeyB() { if (fading || state !== 'race' && state !== 'free') return; const p = paused; if (!p) setPause(true); Foto.start(p); },
     KeyM() { setMusic(!S.music); }, KeyF() { full(); },
     KeyP() { if (state === 'race' || state === 'free') setPause(!paused); }, Escape() { if (state === 'setup') toMenu(true); else if (state === 'shop') shopEnd(); else hot.KeyP(); }
   };
   addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT') { if (e.code === 'Enter' || e.code === 'Escape') e.target.blur(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (state === 'shop' && !fading && werkTaste(e)) return;
     const k = KEYS[e.code]; if (k && driving()) { down.add(e.code); if (body.classList.contains('touch')) { body.classList.remove('touch'); Hud.resize(); } e.preventDefault(); if (document.activeElement && document.activeElement !== body && document.activeElement !== view) document.activeElement.blur(); return; }
     if (e.repeat) return; if (hot[e.code]) { hot[e.code](); e.preventDefault(); return; }
     if ((state === 'menu' || state === 'shop') && !e.target.closest('.seg,.farben')) { if (e.code === 'ArrowLeft') pick(-1); if (e.code === 'ArrowRight') pick(1); }
   });
   addEventListener('keyup', e => down.delete(e.code));
+  /* Werkstatt: mit W und Leertaste (oder W und S) lässt sich ein Burnout testen. Wer mit Tab durch die Knöpfe geht, drückt sie weiter mit der Leertaste */
+  let werkMaus = true, werkHalt = false; addEventListener('pointerdown', () => { werkMaus = true; }, true);
+  function werkTaste(e) {
+    if (e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return false; if (e.code === 'Tab' || e.code.startsWith('Arrow')) { werkMaus = false; return false; }
+    if (!['KeyW', 'KeyS', 'Space'].includes(e.code)) return false; const b = document.activeElement; if (e.code === 'Space' && !werkMaus && !down.has('KeyW') && b && b.tagName === 'BUTTON') return false;
+    if (b && b !== body) b.blur(); down.add(e.code); e.preventDefault(); return true;
+  }
+  { const b = $('shopBurn'), aus = () => { werkHalt = false; b.classList.remove('an'); }; b.addEventListener('pointerdown', e => { if (e.button) return; werkHalt = true; b.classList.add('an'); }); for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, aus); b.addEventListener('contextmenu', e => e.preventDefault()); b.addEventListener('click', e => { if (!e.detail) rauchT = 2.2; }); }
+  function werkBurnout(dt) { // das Auto bleibt dabei auf der Stelle stehen
+    const an = !fading && (werkHalt || inp.thr > .5 && (inp.hb || inp.brk > .5)); rauchT = Math.max(0, rauchT - dt); const z = an ? 1 : rauchT > 0 ? .8 : 0; if (!z && !me.bo) return false;
+    me.bo = z ? Math.min(z, me.bo + dt * 3.2) : Math.max(0, me.bo - dt * 2.2); me.in.thr = z ? 1 : 0; me.rpm = damp(me.rpm, z ? .9 + Math.random() * .12 : .2, 9, dt); me.bvh += (Math.random() - .5) * .3 * me.bo; Fx.car(me, dt, true); return me.bo > 0;
+  }
   const letGo = () => { down.clear(); fingers.clear(); document.querySelectorAll('#touch .an').forEach(b => b.classList.remove('an')); };
   addEventListener('blur', () => { letGo(); if (driving() && !Spiel.test) setPause(true); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { letGo(); if (driving() && !Spiel.test) setPause(true); merken(); } }); addEventListener('pagehide', merken); addEventListener('beforeunload', merken);
@@ -149,25 +166,26 @@
     }
     if (W < H * 1.25) f = clamp(2 * Math.atan(Math.tan(f * Math.PI / 360) * (state === 'menu' || state === 'shop' ? 1 : 1.25 * H / W)) * 180 / Math.PI, f, 88); // Hochformat: mehr Blickfeld
     cam.position.copy(C.pos); if (!calm && driving()) { shake = Math.max(0, shake - dt * 2.4); const q = shake * shake * .32 + (me.gr && me.off > .5 ? clamp(me.speed / 60, 0, 1) * .025 : 0) + (me.nOn ? .012 : 0); if (q) { cam.position.x += (Math.random() - .5) * q; cam.position.y += (Math.random() - .5) * q; cam.position.z += (Math.random() - .5) * q; } }
-    cam.lookAt(C.look); cam.fov = f; cam.aspect = W / H; const x = C.r.ox, y = C.r.oy; if (Math.abs(x) + Math.abs(y) > .002) cam.setViewOffset(W, H, -x * W, -y * H, W, H); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix();
+    cam.lookAt(C.look); C.neig = damp(C.neig || 0, (state === 'free' || state === 'race') && !paused && !calm && me.gr ? clamp(me.ay * .0011, -.055, .055) * smooth(12, 35, me.speed) : 0, 5, dt); if (Math.abs(C.neig) > .0005) cam.rotateZ(C.neig); cam.fov = f; cam.aspect = W / H; const x = C.r.ox, y = C.r.oy; if (Math.abs(x) + Math.abs(y) > .002) cam.setViewOffset(W, H, -x * W, -y * H, W, H); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix();
   }
 
   /* ---------- eigenes Auto ---------- */
   const schild = () => S.plate || Cars.SPECS[S.car].name.replace('Nissan ', ''); // Kennzeichen: eigener Text, sonst der Name vom Auto
+  const streif = (id, c) => Cars.SPECS[id].streif || stripeFor(c);
   const stripeFor = c => { const q = new THREE.Color(c); return q.r * .3 + q.g * .6 + q.b * .1 > .3 ? '#15171b' : '#f4f2ec'; };
   function newMe() {
-    const o = me && [me.x, me.z, me.yaw]; if (me) me.dispose(); const p = S.paint[S.car]; me = new Car(S.car, p, { tune: S.tune[S.car], plate: schild(), stripe: S.stripe[S.car] ? stripeFor(p) : null, neon: S.neon[S.car], name: 'Du', player: true }); me.farbe = p; me.ghost = 0; if (o) me.place(...o); scene.add(me.model.root);
+    const o = me && [me.x, me.z, me.yaw]; if (me) me.dispose(); const p = S.paint[S.car]; me = new Car(S.car, p, { tune: S.tune[S.car], plate: schild(), stripe: S.stripe[S.car] ? streif(S.car, p) : null, neon: S.neon[S.car], kleb: S.kleb[S.car], name: 'Du', player: true }); me.farbe = p; me.rauch = rauchArt()[3]; me.ghost = 0; if (o) me.place(...o); scene.add(me.model.root);
     me.on = {
       hit(c, v, x, y, z) { Snd.play.crash(v); if (v > 4) Fx.spark(x, y, z, Math.min(34, 4 + v * 1.1 | 0)); shake = Math.min(1.1, Math.max(shake, v / 22)); if (v > 6) dropDrift(); Auftrag.stoss(v); },
       prop() { Snd.play.prop(); shake = Math.max(shake, .18); },
-      land(c, v, air) { if (air > .12) Snd.play.land(v); if (v > 8) shake = Math.max(shake, Math.min(.8, v / 26)); if (air > .3) Auftrag.stoss(v); if (air > .4) for (let i = 0; i < 14; i++) c.off > .5 ? Fx.dust(c.x + (Math.random() - .5) * 2, c.y, c.z + (Math.random() - .5) * 3, c.vx, c.vz, false) : Fx.smoke(c.x + (Math.random() - .5) * 2, c.y, c.z + (Math.random() - .5) * 3, c.vx, c.vz, .3); if (air > .85 && c.jump0) jumped(Math.hypot(c.x - c.jump0[0], c.z - c.jump0[1])); }
+      land(c, v, air) { if (air > .12) Snd.play.land(v); if (v > 8) shake = Math.max(shake, Math.min(.8, v / 26)); if (air > .3) Auftrag.stoss(v); if (air > .4) for (let i = 0; i < 14; i++) c.off > .5 ? Fx.dust(c.x + (Math.random() - .5) * 2, c.y, c.z + (Math.random() - .5) * 3, c.vx, c.vz, false) : Fx.smoke(c.x + (Math.random() - .5) * 2, c.y, c.z + (Math.random() - .5) * 3, c.vx, c.vz, .3, c.rauch); if (air > .85 && c.jump0) jumped(Math.hypot(c.x - c.jump0[0], c.z - c.jump0[1])); }
     };
   }
   const spotAt = { x: 0, z: 0, yaw: 0 };
   function toSpot() { me.place(spotAt.x, spotAt.z, spotAt.yaw); }
   function menuCam() { C.orb = spotAt.yaw + 2.55; C.sw = 0; }
   function refresh() { cars = [me]; if (race) for (const e of race.list) { if (e.c !== me) cars.push(e.c); } else for (const o of Traffic.list) cars.push(o.c); others = cars.filter(c => c !== me); }
-  function clearAll() { kreis = null; zeigKreis(); Auftrag.stop(); Traffic.clear(); if (race) { for (const e of race.list) if (e.c !== me) e.c.dispose(); race = null; } for (const t of Tracks.list) t.group.visible = false; Col.group = ''; Dyn.resetAll(); Fx.clear(); Hud.hush(); lamp(0); $('falsch').classList.remove('an'); dropDrift(); me.ghost = 0; me.model.root.visible = true; refresh(); }
+  function clearAll() { kreis = null; zeigKreis(); Auftrag.stop(); Traffic.clear(); if (race) { for (const e of race.list) if (e.c !== me) e.c.dispose(); if (race.geist) race.geist.weg(); race = null; } for (const t of Tracks.list) t.group.visible = false; Col.group = ''; Dyn.resetAll(); Fx.clear(); Hud.hush(); lamp(0); $('falsch').classList.remove('an'); dropDrift(); me.ghost = 0; me.model.root.visible = true; refresh(); }
   function resetMe() {
     if (race) { const p = race.t.path, i = race.me.good; me.place(p.x[i], p.z[i], Math.atan2(p.tx[i], p.tz[i]), p.y[i] + .25); race.me.i = i; race.me.lost = 0; } else { const q = World.nearestRoad(me.x, me.z, me.yaw); me.place(q.x - Math.cos(q.yaw) * 2.6, q.z + Math.sin(q.yaw) * 2.6, q.yaw, q.y + .25); }
     me.ghost = 2; me.sunk = false; dropDrift(); cut();
@@ -179,7 +197,7 @@
   function toMenu(quick) { fade(() => { setPause(false); clearAll(); newMe(); toSpot(); refresh(); menuCam(); setState('menu'); showCar(); cut(); }); }
   /* ---------- Werkstatt: Auto wechseln, Leistung und Optik ---------- */
   let shopVon = 'menu', reiter = 'auto';
-  function toShop(von) { fade(() => { shopVon = von; setPause(false); clearAll(); newMe(); const q = City.WERK; me.place(q.x, q.z, q.yaw); refresh(); C.orb = -.75 - Math.PI / 2; C.sw = 0; C.near = 1; C.lift = 0; setState('shop'); showShop(); showCar(); free = room(); cut(); }); }
+  function toShop(von) { fade(() => { shopVon = von; setPause(false); clearAll(); newMe(); const q = City.WERK; rauchT = 0; me.place(q.x, q.z, q.yaw); refresh(); C.orb = -.75 - Math.PI / 2; C.sw = 0; C.near = 1; C.lift = 0; setState('shop'); showShop(); showCar(); free = room(); cut(); if (document.fonts) document.fonts.ready.then(() => { if (state === 'shop' && S.kleb[S.car]) me.model.kleb(S.kleb[S.car]); }); }); }
   function shopEnd() {
     if (shopVon === 'menu') return toMenu(); fade(() => { setState('free'); newMe(); me.nitro = 1; C.near = 1; cut(); Traffic.spawn(Q.l < 2 ? 9 : MI ? 20 : 16, scene, me.x, me.z); refresh(); showStars(); Auftrag.start(); Hud.msg('Gute Fahrt', Cars.SPECS[S.car].name, { t: 1900, ja: '出発' }); });
   }
@@ -187,28 +205,47 @@
   function umbau(k, v, laut) { teile()[k] = v; store(); newMe(); refresh(); if (laut) { me.bvh = -1.1; Snd.play.prop(); } showShop(); showCar(); }
   const knopf = (t, fn, o = {}) => { const b = document.createElement('button'); b.textContent = t; for (const k in o) b.setAttribute(k, o[k]); b.addEventListener('click', fn); return b; };
   function waehler(name, wert, fn) { const d = document.createElement('div'), s = document.createElement('span'), w = document.createElement('div'), b = document.createElement('b'); d.className = 'zeile'; s.textContent = name; w.className = 'waehl'; b.textContent = wert; w.append(knopf('‹', () => fn(-1), { 'aria-label': name + ': zurück' }), b, knopf('›', () => fn(1), { 'aria-label': name + ': weiter' })); d.append(s, w); return d; }
+  /* Aufkleber: Muster, Nummer, Schriftzug. Jedes Auto hat seine eigenen */
+  let klebT = 0; const klebt = () => S.kleb[S.car] = Kleber.teil(S.kleb[S.car]);
+  function klebSeite(el) {
+    const K = klebt(), F = Kleber.FARBEN, neu = (o, spaet) => { Object.assign(K, o); store(); clearTimeout(klebT); const c = me.model; if (spaet) klebT = setTimeout(() => { if (me.model === c) c.kleb(K); }, 120); else c.kleb(K); }, ganz = o => { neu(o); showShop(); }, rund = (v, d, n) => (v + d + n) % n;
+    const farbe = (name, k) => { const z = waehler(name, F[K[k]][0], d => ganz({ [k]: rund(K[k], d, F.length) })), i = document.createElement('i'); i.style.setProperty('--c', F[K[k]][1]); z.querySelector('b').prepend(i); el.append(z); };
+    const feld = (name, k, n, tipp, sauber, o) => { const z = document.createElement('label'), s = document.createElement('span'), i = document.createElement('input'); z.className = 'zeile'; s.textContent = name; i.className = 'tippfeld'; i.value = K[k]; i.maxLength = n; i.placeholder = tipp; i.autocomplete = 'off'; i.spellcheck = false; if (o) i.inputMode = o; let mitte = false; const los = () => { if (mitte) return; const v = sauber(i.value); if (v !== i.value) i.value = v; neu({ [k]: v }, true); }; i.addEventListener('compositionstart', () => mitte = true); i.addEventListener('compositionend', () => { mitte = false; los(); }); i.addEventListener('input', los); z.append(s, i); el.append(z); };
+    el.append(waehler('Muster', Kleber.MUSTER[K.m], d => ganz({ m: rund(K.m, d, Kleber.MUSTER.length) }))); if (K.m === Kleber.SELBST) { const q = S.paint[S.car]; Kleber.malfeld.lack = q; el.append(Kleber.malfeld(K, Cars.geometry(S.car, S.tune[S.car]).kF, b => neu({ bild: b }))); } else if (K.m) farbe('Farbe vom Muster', 'mf');
+    feld('Nummer', 'nr', 3, 'keine', Kleber.ziffern, 'numeric'); feld('Schriftzug', 't', 16, 'Dein Text', v => Kleber.text(v, 16)); farbe('Farbe der Schrift', 'tf'); el.append(waehler('Schriftart', Kleber.SCHRIFT[K.s], d => ganz({ s: rund(K.s, d, Kleber.SCHRIFT.length) })));
+    const z = document.createElement('div'); z.className = 'knopf'; z.append(knopf('Alle Aufkleber abziehen', () => ganz({ m: 0, nr: '', t: '' }), { class: 'chip' })); el.append(z);
+  }
   function showShop() {
     const el = $('shopInhalt'), T = teile(), fokus = document.activeElement && el.contains(document.activeElement) ? [...el.querySelectorAll('button')].indexOf(document.activeElement) : -1, y = el.scrollTop; for (const b of $('reiter').children) b.setAttribute('aria-checked', b.dataset.v === reiter); el.textContent = '';
-    if (reiter === 'auto') { const g = document.createElement('div'); g.className = 'autos'; g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', 'Auto'); for (const id of Cars.ORDER) { const s = Cars.SPECS[id], b = knopf('', () => { S.car = id; store(); newMe(); me.y = me.yv = me.y + .4; me.bvh = -1.4; refresh(); showShop(); showCar(); }, { role: 'radio', 'aria-checked': id === S.car }), i = document.createElement('i'), n = document.createElement('b'), t = document.createElement('small'); i.style.setProperty('--c', S.paint[id] === Cars.GOLD ? '#e8a317' : S.paint[id]); n.textContent = s.name; t.textContent = s.info; const q = document.createElement('span'); q.append(n, t); b.append(i, q); g.append(b); } el.append(g); }
+    if (reiter === 'auto') { const g = document.createElement('div'); g.className = 'autos'; g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', 'Auto'); for (const id of MEINE()) { const s = Cars.SPECS[id], b = knopf('', () => { S.car = id; store(); newMe(); me.y = me.yv = me.y + .4; me.bvh = -1.4; refresh(); showShop(); showCar(); }, { role: 'radio', 'aria-checked': id === S.car }), i = document.createElement('i'), n = document.createElement('b'), t = document.createElement('small'); i.style.setProperty('--c', S.paint[id] === Cars.GOLD ? '#e8a317' : S.paint[id]); n.textContent = s.name; t.textContent = s.info; const q = document.createElement('span'); q.append(n, t); b.append(i, q); g.append(b); } for (const id of Cars.ORDER) if (!meins(id)) { const d = document.createElement('div'), i = document.createElement('i'), n = document.createElement('b'), t = document.createElement('small'), q = document.createElement('span'); d.className = 'zu'; i.textContent = '?'; n.textContent = 'Verstecktes Auto'; t.textContent = Cars.SPECS[id].fund === 'miami' ? 'Steht in einer alten Garage in Costa Brisa' : 'Steht in einer alten Scheune auf Kazejima'; q.append(n, t); d.append(i, q); g.append(d); } el.append(g); }
     if (reiter === 'leistung') { for (const [k, n, info] of Cars.LEISTUNG) { const d = document.createElement('div'), s = document.createElement('span'), t = document.createElement('small'), g = document.createElement('div'); d.className = 'zeile'; s.textContent = n; t.textContent = info; s.append(t); g.className = 'seg'; g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', n); ['Serie', '1', '2', '3'].forEach((q, i) => g.append(knopf(q, () => umbau(k, i, true), { role: 'radio', 'aria-checked': T[k] === i, 'aria-label': i ? 'Stufe ' + i : 'Serie' }))); d.append(s, g); el.append(d); } const alle = v => () => { for (const [k] of Cars.LEISTUNG) T[k] = v; umbau('motor', v, true); }, z = document.createElement('div'); z.className = 'knopf'; z.append(knopf('Alles auf Serie', alle(0), { class: 'chip' }), knopf('Alles auf Stufe 3', alle(3), { class: 'chip' })); el.append(z); }
     if (reiter === 'optik') {
       const p = document.createElement('div'); p.className = 'farben'; p.setAttribute('role', 'radiogroup'); p.setAttribute('aria-label', 'Farbe'); fillPaints(p); el.append(p);
       const opt = k => { const [, n, l] = Cars.OPTIK.find(q => q[0] === k); el.append(waehler(n, l[T[k]], d => umbau(k, (T[k] + d + l.length) % l.length, k !== 'lack' && k !== 'felgf'))); }; opt('lack');
       el.append(waehler(Cars.SPECS[S.car].panda ? 'Zweifarbig' : 'Streifen', S.stripe[S.car] ? 'An' : 'Aus', () => { streifen(); showShop(); })); for (const k of ['kit', 'spoiler', 'felge', 'felgf', 'tief', 'auspuff']) opt(k);
       el.append(waehler('Neonlicht', (Cars.NEON.find(q => q[1] === (S.neon[S.car] || '')) || Cars.NEON[0])[0], d => { neonWeiter(d); showShop(); }));
+      { const r = rauchArt(), z = waehler('Reifenrauch', r[0], d => { rauchWeiter(d); showShop(); }), i = document.createElement('i'); i.style.setProperty('--c', r[2]); z.querySelector('b').prepend(i); el.append(z); }
     }
-    el.scrollTop = y; if (fokus >= 0) { const b = el.querySelectorAll('button')[fokus]; if (b) b.focus({ preventScroll: true }); }
+    if (reiter === 'kleber') klebSeite(el);
+    el.scrollTop = y; if (reiter === 'auto') { const b = el.querySelector('[aria-checked=true]'); if (b) b.scrollIntoView({ block: 'nearest' }); } if (fokus >= 0) { const b = el.querySelectorAll('button')[fokus]; if (b) b.focus({ preventScroll: true }); }
   }
   /* Kreise: wer darin anhält, bestätigt mit E, dem Knopf auf dem Bildschirm oder A am Gamepad */
-  let kreis = null, kreisT = ''; const angebot = (t, f) => { kreis = { t, f }; };
+  let kreis = null, kreisT = ''; const angebot = (t, f) => { if (kreisT !== t) $('punkte').classList.remove('an'); kreis = { t, f }; };
   function zeigKreis() { const t = kreis ? kreis.t : ''; if (t === kreisT) return; kreisT = t; $('kreis').hidden = !t; if (t) { $('kreisText').textContent = t; $('punkte').classList.remove('an'); } }
   function gipfelPlatz() { if (MI) return; const q = Gipfel.platz, d = Math.hypot(me.x - q.x, me.z - q.z); if (d > q.r || fading || !Gipfel.frei) return; if (me.speed < 2.2 && me.bo < .1) angebot('Glocke läuten', () => { if (!Gipfel.laeuten()) return; Snd.play.glocke(); Hud.points('Der Wind trägt deinen Wunsch davon', '', 4200); }); else if (me.speed < 14) Hud.points('Anhalten für die Glocke', '', 500); }
   /* Mitte der Meeresbrücke: hier geht es auf der anderen Karte mit gleichem Tempo weiter */
   function meeresTor() {
     const M = MEER, d = (me.x - M.tor[0]) * M.raus; if (d < 0 || d > 400 || fading || Math.abs(me.z - M.tor[1]) > 12) return; const Z = MEERE[MI ? 'insel' : 'miami'], a = ort(me), v = MI ? 'insel' : 'miami';
     const f = { art: 'frei', bruecke: 1, ich: { ...a, x: rund(Z.tor[0] - Z.raus * 34), z: rund(Z.tor[1] + clamp(me.z - M.tor[1], -5, 5)) } }, hier = { art: 'frei', ich: { x: M.tor[0] - M.raus * 60, z: M.tor[1] - M.raus * 3.2, yaw: rund(Math.atan2(-M.raus, 0)), vx: 0, vz: 0, nitro: a.nitro } };
-    if (Auftrag.lauf) Auftrag.abbruch('Auftrag abgebrochen', 'Du hast die Karte verlassen'); dropDrift(); store(); fade(() => { state = 'load'; body.dataset.state = 'load'; $('loadText').textContent = MI ? 'Über das Meer nach Kazejima' : 'Über das Meer nach Costa Brisa'; $('loadBar').style.width = '4%'; try { localStorage.setItem(FKEY, JSON.stringify(hier)); localStorage.setItem(fkey(!MI), JSON.stringify(f)); } catch (e) { } setTimeout(() => KARTE.wechsel(v, f), 60); });
+    if (Auftrag.lauf) Auftrag.abbruch('Auftrag abgebrochen', 'Du hast die Karte verlassen'); dropDrift(); store(); fade(() => { state = 'load'; body.dataset.state = 'load'; $('loadText').textContent = MI ? 'Über das Meer nach Kazejima' : 'Über das Meer nach Costa Brisa'; ladeKarte(MI ? 'insel' : 'miami'); ladeStand(3); try { localStorage.setItem(FKEY, JSON.stringify(hier)); localStorage.setItem(fkey(!MI), JSON.stringify(f)); } catch (e) { } setTimeout(() => KARTE.wechsel(v, f), 60); });
   }
+  function scheunenPlatz() { // versteckte Autos: Tor öffnen, danach umsteigen
+    if (fading || Auftrag.lauf) return; for (const h of Scheunen.liste) {
+      const k = h.kreis, d = Math.hypot(me.x - k.x, me.z - k.z), da = Scheunen.gefunden(h); if (d < 75 && !da && !h.tipp) { h.tipp = true; Hud.points('Hier riecht es nach altem Motoröl', 'Schau dich mal um', 3200); }
+      if (d > k.r) continue; if (!da && h.ziel || da && S.car === h.id) return; if (me.speed < 2.2 && me.bo < .1) { if (!da) angebot('Tor öffnen', () => { if (Scheunen.oeffnen(h)) Snd.play.tor(); }); else angebot(`In den ${Cars.SPECS[h.id].name} umsteigen`, () => fade(() => { S.car = h.id; store(); newMe(); me.place(k.x, k.z, h.yaw); me.nitro = 1; refresh(); showCar(); cut(); C.yaw = me.yaw; C.near = 1; Snd.play.lap(); })); } else if (me.speed < 14 && !da) Hud.points('Anhalten vor dem Tor', '', 500);
+    }
+  }
+  function gefunden(h, sp) { store(); showCar(); const n = S.fund.length, N = Scheunen.anzahl, [x, z] = Scheunen.hof(h, 0, -.6); Fx.poof(x, h.y + 1, z, 30, [.9, .8, .62]); Fx.confetti(me.x, me.y, me.z); Snd.play.win(); Hud.msg(sp.name + ' gefunden!', n === N ? 'Das war der letzte. Alle versteckten Autos gehören dir' : `${sp.info}. Noch ${N - n} versteckt`, { t: 5600, ja: sp.kanji }); }
   function werkstattPlatz() { const q = City.WERK, d = Math.hypot(me.x - q.x, me.z - q.z); if (d > 4.2 || fading) return; if (me.speed < 2.2 && me.bo < .1) angebot('In die Werkstatt fahren', () => toShop('free')); else if (me.speed < 14) Hud.points('Anhalten für die Werkstatt', '', 500); }
   function toSetup() { fade(() => { clearAll(); setState('setup'); showSetup(); C.fl = Tracks.get(S[STR]).start; cut(); }); }
   function startFree(o) {
@@ -218,9 +255,9 @@
   let helpT = 0; function help() { helpT = 11; Hud.keys($('hilfe'), [['W A S D', 'Fahren'], ['Leertaste', 'Driften'], ['N', 'Nitro'], ...(race ? [['C', 'Kamera']] : [['W + S', 'Burnout']]), ['R', 'Zurücksetzen'], ...(race ? [] : [['G', 'Werkstatt']]), ['Esc', race ? 'Pause' : 'Karte']]); $('hilfe').classList.add('an'); }
   function setPause(v) {
     if (v === paused || (v && !(state === 'race' || state === 'free'))) return; paused = v; body.classList.toggle('paused', v); letGo(); if (v) merken(); dirty = true; Snd.horn(false); if (!v) { last = 0; view.focus({ preventScroll: true }); return; }
-    Snd.update(me, cars, { x: 0, z: 0, rx: 1, rz: 0 }, false); Hud.drawMap($('mapBig'), me, race && race.t, race ? null : Props.stars); $('pauseTitle').textContent = race ? race.t.name : 'Pause'; const d = $('rekorde'); d.textContent = '';
-    $('zHilfe').style.display = race ? '' : 'none';
-    for (const [a, b] of [['Sterne', `${S[STERNE].length} von ${Props.stars.length}`], ['Weitester Sprung', S.jump ? Math.round(S.jump) + ' m' : '–'], ['Bester Drift', S.drift ? Hud.num(S.drift) : '–'], ['Aufträge', S.auftr ? `${S.auftr} (${S.herz} ♥)` : '–'], ['Bester Burnout', S.burnout ? Hud.num(S.burnout) : '–'], ['Schnellstes Blitzerfoto', Object.values(S.radar).length ? Math.max(...Object.values(S.radar)) + ' km/h' : '–']]) { const t = document.createElement('dt'), e = document.createElement('dd'); t.textContent = a; e.textContent = b; d.append(t, e); } $('pResume').focus({ preventScroll: true });
+    Snd.update(me, cars, { x: 0, z: 0, rx: 1, rz: 0 }, false); Snd.regen(0); Hud.drawMap($('mapBig'), me, race && race.t); $('pauseTitle').textContent = race ? race.t.name : 'Pause'; const d = $('rekorde'); d.textContent = '';
+    $('zHilfe').style.display = race ? '' : 'none'; $('zGeist').style.display = race ? '' : 'none'; showGeist.forEach(f => f());
+    for (const [a, b] of [['Sterne', `${S[STERNE].length} von ${Props.stars.length}`], ['Versteckte Autos', `${S.fund.length} von ${Scheunen.anzahl}`], ['Weitester Sprung', S.jump ? Math.round(S.jump) + ' m' : '–'], ['Bester Drift', S.drift ? Hud.num(S.drift) : '–'], ['Aufträge', S.auftr ? `${S.auftr} (${S.herz} ♥)` : '–'], ['Bester Burnout', S.burnout ? Hud.num(S.burnout) : '–'], ['Schnellstes Blitzerfoto', Object.values(S.radar).length ? Math.max(...Object.values(S.radar)) + ' km/h' : '–']]) { const t = document.createElement('dt'), e = document.createElement('dd'); t.textContent = a; e.textContent = b; d.append(t, e); } $('pResume').focus({ preventScroll: true });
   }
 
   /* ---------- Rennen ---------- */
@@ -231,9 +268,9 @@
   /* Gegner richten sich nach deinem Auto und rüsten bei Tuning zur Hälfte mit: Tuning lohnt sich, das Rennen bleibt aber eins */
   function gegnerBasis() { const a = Cars.SPECS[S.car], b = Cars.tuned(S.car, S.tune[S.car]), o = {}; for (const k of ['top', 'acc', 'grip', 'brake', 'turnR']) o[k] = (a[k] + b[k]) / 2; return o; }
   function startRace(alt) {
-    clearAll(); newMe(); const t = Tracks.get(S[STR]), laps = alt ? alt.runden : S.laps[t.id], lv = alt ? alt.stufe : S.level, sk = [.12, .5, .95][lv], names = mix(NAMES), basis = gegnerBasis(), ids = mix([...Cars.ORDER, 'kitsune', 'tengu']), cols = mix(Cars.PAINT.map(p => p[1]).filter(c => c !== me.farbe)); t.group.visible = true; Col.group = t.id;
+    clearAll(); newMe(); const t = Tracks.get(S[STR]), laps = alt ? alt.runden : t.drift ? t.laps : S.laps[t.id], lv = alt ? alt.stufe : S.level, sk = [.12, .5, .95][lv], names = mix(NAMES), basis = gegnerBasis(), ids = mix([...Cars.ORDER.filter(id => !Cars.SPECS[id].fund), 'kitsune', 'tengu']), cols = mix(Cars.PAINT.map(p => p[1]).filter(c => c !== me.farbe)); t.group.visible = true; Col.group = t.id;
     if (alt) alt.autos.forEach((a, k) => { if (k < alt.autos.length - 1) { names[k] = a.name; ids[k] = a.id; cols[k] = a.farbe; } });
-    const N = t.drift ? 1 : 6; race = { t, laps, level: lv, list: [], punkte: alt && Array.isArray(alt.punkte) && alt.punkte.length === 4 && alt.punkte.every(Number.isFinite) ? alt.punkte : [0, 0, 0, 0], teil: -1, time: -4.4, over: 0, wrong: 0, order: [], tick: 0, me: null };
+    const N = t.drift ? 1 : 6; race = { t, laps, level: lv, list: [], punkte: alt && Array.isArray(alt.punkte) && alt.punkte.length === 4 && alt.punkte.every(Number.isFinite) ? alt.punkte : [0, 0, 0, 0], teil: -1, time: -4.4, over: 0, wrong: 0, order: [], tick: 0, me: null, schrift: Geist.schreiber(!!alt, alt ? alt.zeit : 0, alt && alt.marke), geist: Geist.laden(scene, t, laps) };
     for (let k = 0; k < N; k++) {
       const mine = k === N - 1, c = mine ? me : new Car(ids[k], cols[k], { name: names[k], plate: names[k].split('-')[1], stripe: k % 2 || ids[k] === 'kitsune' ? stripeFor(cols[k]) : null, neon: k % 2 ? Cars.NEON[1 + k % 5][1] : '' }), i = grid(c, t, k); if (!mine) { c.farbe = cols[k]; scene.add(c.model.root); c.on = { hit(q, v, x, y, z) { if (Math.hypot(x - me.x, z - me.z) < 60 && v > 5) Fx.spark(x, y, z, 8); } }; }
       const a = mine ? null : new Racer(c, t, { base: basis, skill: clamp(sk + (2 - k) * .06, 0, 1) }); if (a) a.i = i; let cnt = i - t.start; if (cnt > t.n / 2) cnt -= t.n;
@@ -248,17 +285,20 @@
     if (b >= 0) { race.time = 0; lamp(3); Snd.play.go(); if (race.gas && race.gas > -.38) { me.vx += Math.sin(me.yaw) * 7; me.vz += Math.cos(me.yaw) * 7; me.nitro = 1; Hud.msg('Perfekter Start', '', { t: 1400, ja: '完璧' }); } }
   }
   function raceStep(h) {
-    const R = race, t = R.t, p = t.path, n = t.n; R.time += h;
+    const R = race, t = R.t, p = t.path, n = t.n; R.time += h; if (!R.over) Geist.schreiben(R.schrift, R.time, me, t.drift ? summe() : 0);
     for (const e of R.list) {
       const c = e.c, i = e.a ? e.a.i : (e.i = follow(p, c.x, c.z, e.i)); if (e.a && e.c === me) e.i = i; let d = i - e.last; if (d > n / 2) d -= n; else if (d < -n / 2) d += n; e.cnt += d; e.last = i; e.pr = e.cnt + ((c.x - p.x[i]) * p.tx[i] + (c.z - p.z[i]) * p.tz[i]) / p.ds; if (e.fin) continue;
-      if (e.pr >= (e.done + 1) * n) { const v = R.time - e.t0; e.t0 = R.time; e.done++; if (!e.best || v < e.best) e.best = v; if (e.done >= R.laps) { e.fin = R.time; if (e === R.me) finish(v); } else if (e === R.me) { const rec = record(v); Snd.play.lap(); Hud.msg(e.done === R.laps - 1 ? 'Letzte Runde' : 'Runde ' + (e.done + 1), Hud.zeit(v) + (rec ? ', neue Bestzeit' : ''), { blau: true, ja: e.done === R.laps - 1 ? '最終周' : '' }); } }
+      if (e.pr >= (e.done + 1) * n) { const v = R.time - e.t0; e.t0 = R.time; e.done++; if (!e.best || v < e.best) e.best = v; if (e.done >= R.laps) { e.fin = R.time; if (e === R.me) finish(v); } else if (e === R.me) { const rec = record(v); if (t.drift) continue; Snd.play.lap(); Hud.msg(e.done === R.laps - 1 ? 'Letzte Runde' : 'Runde ' + (e.done + 1), Hud.zeit(v) + (rec ? ', neue Bestzeit' : ''), { blau: true, ja: e.done === R.laps - 1 ? '最終周' : '' }); } }
     }
   }
   function record(v) { const id = race.t.id, o = S.lap[id]; if (o && v >= o) return false; S.lap[id] = v; store(); return !!o; }
   const rank = () => { race.order.sort((a, b) => a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.pr - a.pr); return race.order.indexOf(race.me) + 1; };
+  /* Fahrt für den Geist aufheben */
+  function geistFertig(punkte) { const R = race; Geist.schreiben(R.schrift, R.time, me, punkte); return Geist.fertig(R.schrift, R.t, R.laps, R.time, punkte, { id: S.car, farbe: S.paint[S.car], tune: S.tune[S.car] || {} }); }
+  const geistText = () => race.gNeu === 'erster' ? 'Diese Fahrt fährt beim nächsten Mal als Geister-Auto mit.' : race.gNeu ? 'Das ist dein neues Geister-Auto.' : '', dazu = (a, b) => b ? a + (/[.!]$/.test(a) ? ' ' : '. ') + b : a;
   function finish(v) {
     if (race.t.drift) return driftZiel(v);
-    const R = race, r = rank(), id = R.t.id + R.laps, old = S.best[id]; R.over = R.time; $('time').textContent = Hud.zeit(R.time); R.rec = record(v); if (!old || R.time < old) { S.best[id] = R.time; R.recT = !!old; } store(); lamp(0); $('falsch').classList.remove('an');
+    const R = race, r = rank(), id = R.t.id + R.laps, old = S.best[id]; R.over = R.time; $('time').textContent = Hud.zeit(R.time); R.rec = record(v); if (!old || R.time < old) { S.best[id] = R.time; R.recT = !!old; } R.gNeu = geistFertig(0); store(); lamp(0); $('falsch').classList.remove('an');
     Hud.msg(r === 1 ? 'Gewonnen!' : r + '. Platz', 'Zeit ' + Hud.zeit(R.time), { t: 3300, ja: r === 1 ? '優勝' : '' }); if (r === 1) { Snd.play.win(); Fx.confetti(me.x, me.y, me.z); } else r <= 3 ? Snd.play.lap() : Snd.play.lose(); R.me.a = new Racer(me, R.t, { base: Cars.SPECS[me.id], skill: .3 }); R.me.a.i = R.me.i; R.me.a.f = .8; me.nitro = 0;
   }
   function raceFrame(dt) {
@@ -283,18 +323,28 @@
     } else if (DK.t > 0 && (DK.t -= dt) <= 0) { const v = D.p; dropDrift(); if (v > 40) Hud.points('+' + Hud.num(v), '', 1100, 'ドリフト'); }
   }
   function driftZiel(v) {
-    const R = race, P = Math.round(summe()), m = Drift.medaille(P), old = S.driftM; R.over = R.time; record(v); R.recT = P > old && old > 0; if (P > old) S.driftM = P; store(); lamp(0); $('falsch').classList.remove('an'); raceHud();
+    const R = race, P = Math.round(summe()), m = Drift.medaille(P), old = S[DRF]; R.over = R.time; record(v); R.recT = P > old && old > 0; if (P > old) S[DRF] = P; R.gNeu = geistFertig(P); store(); lamp(0); $('falsch').classList.remove('an'); raceHud();
     Hud.msg(m < 0 ? 'Im Ziel!' : 'Medaille in ' + Drift.MEDAILLEN[m][0] + '!', Hud.num(P) + ' Punkte', { t: 3300, ja: m === 2 ? '優勝' : '' }); if (m === 2) { Snd.play.win(); Fx.confetti(me.x, me.y, me.z); } else Snd.play.lap(); R.me.a = new Racer(me, R.t, { base: Cars.SPECS[me.id], skill: .3 }); R.me.a.i = R.me.i; R.me.a.f = .8; me.nitro = 0;
   }
   const kopf = L => [...$('resBody').parentElement.tHead.rows[0].cells].forEach((c, i) => { c.textContent = L[i]; });
   function driftErgebnis() {
     const R = race, P = Math.round(summe()), m = Drift.medaille(P), tb = $('resBody'); tb.textContent = ''; kopf(['', 'Abschnitt', 'Punkte', 'Medaille']); const zeile = (L, ich) => { const tr = document.createElement('tr'); if (ich) tr.className = 'ich'; for (const v of L) { const td = document.createElement('td'); td.textContent = v; tr.append(td); } tb.append(tr); };
     Drift.TEILE.forEach(([n], i) => zeile([i + 1, n, Hud.num(R.punkte[i]), ''])); zeile(['', 'Zusammen', Hud.num(P), m < 0 ? '–' : Drift.MEDAILLEN[m][0]], true); const w = Drift.MEDAILLEN[m + 1];
-    $('resTitle').textContent = m < 0 ? 'Geschafft' : Drift.MEDAILLEN[m][0]; $('resJa').textContent = m === 2 ? '優勝' : '結果'; $('resSub').textContent = `${R.t.name}, Zeit ${Hud.zeit(R.over)}` + (R.recT ? '. Neuer Rekord!' : '') + (w ? `. ${w[0]} gibt es ab ${Hud.num(w[1])} Punkten.` : ''); C.orb = me.yaw + 2.6; Hud.hush(); setState('result'); cut(); $('rAgain').focus({ preventScroll: true });
+    $('resTitle').textContent = m < 0 ? 'Geschafft' : Drift.MEDAILLEN[m][0]; $('resJa').textContent = m === 2 ? '優勝' : '結果'; $('resSub').textContent = dazu(`${R.t.name}, Zeit ${Hud.zeit(R.over)}` + (R.recT ? '. Neuer Rekord!' : '') + (w ? `. ${w[0]} gibt es ab ${Hud.num(w[1])} Punkten` : ''), geistText()); C.orb = me.yaw + 2.6; Hud.hush(); setState('result'); cut(); $('rAgain').focus({ preventScroll: true });
   }
-  function driftPlatz() { if (!MI || fading || Auftrag.lauf) return; const q = Drift.platz(); if (Math.hypot(me.x - q.x, me.z - q.z) > q.r) return; if (me.speed < 2.2 && me.bo < .1) angebot('Drift-Runde starten', () => { S[STR] = 'mdrift'; store(); fade(startRace); }); else if (me.speed < 14) Hud.points('Anhalten für die Drift-Runde', '', 500); }
+  function treffenPlatz() {
+    const q = Treffen.platz, d = Math.hypot(me.x - q.x, me.z - q.z); if (d > 26 || fading || Auftrag.lauf || Treffen.lauf) return; if (Env.night <= .8) { if (d < 12 && me.speed < 14) Hud.points('Das Autotreffen ist nur nachts', '', 500); return; }
+    if (d > q.r) return; if (me.speed < 2.2 && me.bo < .1) angebot('Dein Auto zeigen', () => Treffen.zeigen()); else if (me.speed < 14) Hud.points('Anhalten und dein Auto zeigen', '', 500);
+  }
+  function driftPlatz() { if (fading || Auftrag.lauf) return; const q = Drift.platz(); if (Math.hypot(me.x - q.x, me.z - q.z) > q.r) return; if (me.speed < 2.2 && me.bo < .1) angebot(Tracks.get(Drift.id).name + ' starten', () => { S[STR] = Drift.id; store(); fade(startRace); }); else if (me.speed < 14) Hud.points(MI ? 'Anhalten für die Drift-Runde' : 'Anhalten für den Momiji-Pass', '', 500); }
+  /* Abstand zum Geist an derselben Stelle der Strecke: Sekunden, auf den Driftstrecken Punkte. Grün heißt, du bist besser */
+  function geistHud() {
+    const R = race, an = R.geist && S.geist === 'an', z = $('geistRow'); z.hidden = !an; if (!an) return; const q = R.time > 0 && !R.over ? R.geist.stand(R.me.pr, R.time) : null, e = $('geist'); if (R.over) return; if (!q) { e.textContent = '–'; e.className = ''; return; }
+    const d = R.t.drift ? summe() - q.p : -q.s, gut = d >= 0; e.textContent = (gut ? R.t.drift ? '+' : '−' : R.t.drift ? '−' : '+') + (R.t.drift ? Hud.num(Math.abs(d)) : Math.abs(d).toFixed(1).replace('.', ',') + ' s'); e.className = gut ? 'gut' : 'schlecht';
+  }
   function raceHud() {
-    $('lapL').textContent = race.t.drift ? 'Abschnitt' : 'Runde'; $('bestL').textContent = race.t.drift ? 'Rekord' : 'Beste'; $('posOf').textContent = race.t.drift ? 'Punkte' : 'von 6'; if (race.t.drift) { $('pos').textContent = Hud.num(summe()); $('lap').textContent = Math.max(0, race.teil) + 1 + '/4'; $('best').textContent = S.driftM ? Hud.num(S.driftM) : '–'; return; }
+    geistHud();
+    $('lapL').textContent = race.t.drift ? 'Abschnitt' : 'Runde'; $('bestL').textContent = race.t.drift ? 'Rekord' : 'Beste'; $('posOf').textContent = race.t.drift ? 'Punkte' : 'von 6'; if (race.t.drift) { $('pos').textContent = Hud.num(summe()); $('lap').textContent = Math.max(0, race.teil) + 1 + '/4'; $('best').textContent = S[DRF] ? Hud.num(S[DRF]) : '–'; return; }
     const R = race, r = rank(), ds = R.t.path.ds; $('pos').textContent = r; $('lap').textContent = Math.min(R.laps, R.me.done + 1) + '/' + R.laps; $('best').textContent = Hud.zeit(S.lap[R.t.id]); const o = $('stand');
     R.order.forEach((e, k) => { if (o.children[k] !== e.li) o.insertBefore(e.li, o.children[k] || null); e.li.firstChild.data = `${k + 1}  ${e.c.name}`; const g = Math.round((e.pr - R.me.pr) * ds); e.li.lastChild.textContent = e === R.me ? '' : e.fin ? 'Ziel' : (g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(g) + ' m'; });
   }
@@ -302,7 +352,7 @@
     if (race.t.drift) return driftErgebnis(); kopf(['Platz', 'Name', 'Zeit', 'Beste Runde']);
     const R = race, n = R.t.n, ds = R.t.path.ds, L = R.list.map(e => ({ e, t: e.fin || R.time + Math.max(1, (R.laps * n - e.pr) * ds / Math.max(18, e.pr * ds / R.time)) })).sort((a, b) => a.t - b.t), r = L.findIndex(q => q.e === R.me) + 1, tb = $('resBody'); tb.textContent = '';
     L.forEach((q, i) => { const tr = document.createElement('tr'); if (q.e === R.me) tr.className = 'ich'; for (const v of [i + 1, q.e.c.name, Hud.zeit(q.t), Hud.zeit(q.e.best || q.t / R.laps)]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); } tb.append(tr); });
-    $('resTitle').textContent = r === 1 ? 'Gewonnen!' : r + '. Platz'; $('resJa').textContent = r === 1 ? '優勝' : '結果'; $('resSub').textContent = `${R.t.name}, ${R.laps} ${R.laps > 1 ? 'Runden' : 'Runde'}, ${LV[R.level]}` + (R.recT ? '. Neue Bestzeit!' : R.rec ? '. Neue beste Runde!' : ''); C.orb = me.yaw + 2.6; Hud.hush(); setState('result'); cut(); $('rAgain').focus({ preventScroll: true });
+    $('resTitle').textContent = r === 1 ? 'Gewonnen!' : r + '. Platz'; $('resJa').textContent = r === 1 ? '優勝' : '結果'; $('resSub').textContent = dazu(`${R.t.name}, ${R.laps} ${R.laps > 1 ? 'Runden' : 'Runde'}, ${LV[R.level]}` + (R.recT ? '. Neue Bestzeit!' : R.rec ? '. Neue beste Runde!' : ''), geistText()); C.orb = me.yaw + 2.6; Hud.hush(); setState('result'); cut(); $('rAgain').focus({ preventScroll: true });
   }
 
   /* ---------- Freie Fahrt: Sterne, Blitzer, Sprünge, Drifts, Fußball ---------- */
@@ -349,23 +399,23 @@
   }
 
   /* ---------- Orte zum Hinfahren ---------- */
-  const ORTE = MI ? Miami.ORTE : [['Stadt', .6, 300, 0, 50, 372], ['Werkstatt', City.WERK.x + 13.5, City.WERK.z - 40, 0, 125, 190], ['Rennstrecke', 0, 0, 0, 330, -30], ['Flugplatz', -420, -126, 0, -480, 60], ['Gipfel', -258, -333, 1.27, -250, -330], ['Strand', -13, 636, -.86, 60, 690], ['Bolzplatz', -262, 245, Math.PI / 2, -262, 262], ['Rummel', 8, 547, -Math.PI / 2, -130, 566], ['Brücke', 0, 0, 0, 640, 330], ['Costa Brisa', -684, 41.8, -Math.PI / 2, -690, -125]];
-  function goTo(o) { fade(() => { setPause(false); let [, x, z, y] = o; if (o[0] === 'Rennstrecke') { const t = Tracks.list[0], i = t.start - 6, p = t.path; x = p.x[i]; z = p.z[i]; y = Math.atan2(p.tx[i], p.tz[i]); } if (o[0] === 'Brücke' && !MI) ({ x, z, yaw: y } = spotAt); me.place(x, z, y); me.nitro = 1; me.ghost = 1.5; Fx.clear(); dropDrift(); cut(); C.near = 1; Traffic.spawn(Traffic.list.length || 12, scene, x, z); refresh(); if (Auftrag.lauf) Auftrag.abbruch('Auftrag abgebrochen', 'Mit der Karte springen gilt nicht'); else Hud.msg(o[0], '', { t: 1700 }); }); }
+  const ORTE = MI ? [...Miami.ORTE, ['Autotreffen', ...Treffen.START, 760, 345]] : [['Stadt', .6, 300, 0, 50, 372], ['Werkstatt', City.WERK.x + 13.5, City.WERK.z - 40, 0, 125, 190], ['Rennstrecke', 0, 0, 0, 330, -30], ['Flugplatz', -420, -126, 0, -480, 60], ['Autotreffen', ...Treffen.START, -400, -65], ['Momiji-Pass', 66, -383, Math.PI / 2, 215, -395], ['Gipfel', -258, -333, 1.27, -250, -330], ['Strand', -13, 636, -.86, 60, 690], ['Bolzplatz', -262, 245, Math.PI / 2, -262, 262], ['Rummel', 8, 547, -Math.PI / 2, -130, 566], ['Brücke', 0, 0, 0, 640, 330], ['Costa Brisa', -684, 41.8, -Math.PI / 2, -690, -125]];
+  function goTo(o) { fade(() => { setPause(false); let [, x, z, y] = o; if (o[0] === 'Autotreffen' && Env.night <= .8) { if (S.zeit === 'wechsel') { S.uhr = 21; Env.uhrzeit(S.uhr, true); } else setZeit('nacht'); } if (o[0] === 'Rennstrecke') { const t = Tracks.list[0], i = t.start - 6, p = t.path; x = p.x[i]; z = p.z[i]; y = Math.atan2(p.tx[i], p.tz[i]); } if (o[0] === 'Brücke' && !MI) ({ x, z, yaw: y } = spotAt); me.place(x, z, y); me.nitro = 1; me.ghost = 1.5; Fx.clear(); dropDrift(); cut(); C.near = 1; Traffic.spawn(Traffic.list.length || 12, scene, x, z); refresh(); if (Auftrag.lauf) Auftrag.abbruch('Auftrag abgebrochen', 'Mit der Karte springen gilt nicht'); else Hud.msg(o[0], '', { t: 1700 }); }); }
 
   /* ---------- Bild für Bild ---------- */
   /* Fahrhilfe im Rennen: bremst rechtzeitig vor engen Kurven und lenkt sanft mit. Wer gegenlenkt oder driftet, behält das Steuer */
   const hilf = { need: 0, vmax: 999 };
   function fahrhilfe(c) {
-    hilf.need = 0; hilf.vmax = 999; if (!race || race.t.drift || S.hilfe === 'aus' || !c.gr || c.vf < 4 || c.dr > .15 || inp.hb) return; const p = race.t.path, n = p.n, i = race.me.i, sp = c.vf, dx = c.x - p.x[i], dz = c.z - p.z[i], lat = dx * p.tz[i] - dz * p.tx[i], W2 = race.t.w / 2; if (Math.abs(lat) > W2 + 7) return;
-    const G = c.p.grip * HAFT * .74, far = Math.min(n >> 1, Math.round((6 + sp * 1.7) / p.ds)); for (let e = 0; e < far; e += 2) { const k = Math.abs(p.k[(i + e) % n]); if (k > .004) hilf.vmax = Math.min(hilf.vmax, Math.sqrt(G * abtrieb(sp) / k + 2 * c.p.brake * .6 * Math.max(0, e * p.ds - 3))); }
+    hilf.need = 0; hilf.vmax = 999; if (!race || race.t.drift || S.hilfe === 'aus' || !c.gr || c.vf < 4 || c.dr > .36 || inp.hb) return; const p = race.t.path, n = p.n, i = race.me.i, sp = c.vf, dx = c.x - p.x[i], dz = c.z - p.z[i], lat = dx * p.tz[i] - dz * p.tx[i], W2 = race.t.w / 2; if (Math.abs(lat) > W2 + 7) return;
+    const G = c.p.grip * Wetter.grip * HAFT * lerp(.9, .74, Wetter.nass), far = Math.min(n >> 1, Math.round((6 + sp * 1.7) / p.ds)); for (let e = 0; e < far; e += 2) { const k = Math.abs(p.k[(i + e) % n]); if (k > .004) hilf.vmax = Math.min(hilf.vmax, Math.sqrt(G * lage(sp, true) / k + 2 * c.p.brake * .6 * Math.max(0, e * p.ds - 3))); }
     const La = 6 + sp * .42, j = (i + Math.round(La / p.ds)) % n, l = clamp(lat, -(W2 - 2.4), W2 - 2.4), tx = p.x[j] + p.tz[j] * l, tz = p.z[j] - p.tx[j] * l, a = angDiff(Math.atan2(tx - c.x, tz - c.z), c.yaw); if (Math.abs(a) > 1.2) return;
-    hilf.need = clamp(2 * Math.sin(a) / Math.max(5, Math.hypot(tx - c.x, tz - c.z)) / kurve(c.p, c.p.grip, sp), -1, 1);
+    hilf.need = clamp(2 * Math.sin(a) / Math.max(5, Math.hypot(tx - c.x, tz - c.z)) / kurve(c.p, c.p.grip, sp, true), -1, 1);
   }
   function step(dt) {
     const n = Math.max(1, Math.ceil(dt * 120 - .01)), h = dt / n, go = !race || race.time >= 0, bl = !race && (Math.abs(ball.x - me.x) < 260 && Math.abs(ball.z - me.z) < 260); if (!go) { countdown(dt); return; }
-    solid = me.ghost > 0 ? others : cars; fahrhilfe(me); me.hand = !(race && race.me.a); const auto = race && race.me.a, t = inp.st ? clamp(inp.st * .85 + hilf.need * .5, -1, 1) : hilf.need * .4, br = me.vf > hilf.vmax ? clamp((me.vf - hilf.vmax) * .22, 0, .9) : 0;
+    solid = me.ghost > 0 ? others : cars; fahrhilfe(me); me.not = Math.abs(hilf.need); me.hand = !(race && race.me.a); const auto = race && race.me.a, t = inp.st ? clamp(inp.st * (hilf.need ? .85 : 1) + hilf.need * .5, -1, 1) : hilf.need * .4, br = me.vf > hilf.vmax ? clamp((me.vf - hilf.vmax) * .22, 0, .9) : 0;
     for (let q = 0; q < n; q++) {
-      if (!auto) { const c = me, r = (inp.ana ? 14 : Math.abs(t) < Math.abs(c.steer) || t * c.steer < 0 ? 14 : lerp(8.5, 6, clamp(c.speed / 55, 0, 1))) * (c.p.lenk || 1); c.steer += clamp(t - c.steer, -r * h, r * h); const I = c.in; I.steer = c.steer; I.thr = br ? 0 : inp.thr; I.brk = Math.max(inp.brk, br); I.hb = inp.hb; I.nitro = inp.nitro; }
+      if (!auto) { const c = me, r = (inp.ana ? 16 : Math.abs(t) < Math.abs(c.steer) || t * c.steer < 0 ? 17 : lerp(9.5, 8, clamp(c.speed / 55, 0, 1))) * (c.p.lenk || 1); c.steer += clamp(t - c.steer, -r * h, r * h); const I = c.in; I.steer = c.steer; I.thr = br ? 0 : inp.thr; I.brk = Math.max(inp.brk, br); I.hb = inp.hb; I.nitro = inp.nitro; }
       if (race) for (const e of race.list) { if (e.a) e.a.update(h, cars, race.time > e.wait); } else if (Traffic.list.length) Traffic.update(h, cars, me);
       for (const c of cars) { c.step(h); Phys.statics(c); Phys.dyn(c); } Phys.pairs(solid); if (bl) Phys.ballStep(ball, solid, h, (k, v) => Snd.play.kick(v)); if (race) raceStep(h);
     }
@@ -374,30 +424,48 @@
     if (me.ghost > 0) { me.ghost -= dt; me.model.root.visible = me.ghost <= 0 || calm || Math.floor(me.ghost * 9) % 2 === 0; }
     if (helpT > 0 && (helpT -= dt * (me.speed > 3 ? 1.4 : .6)) <= 0) $('hilfe').classList.remove('an'); if (photoT > 0 && (photoT -= dt) <= 0) $('foto').classList.remove('an');
     if (me.wet && !me.sunk) { me.sunk = true; Fx.splash(me.x, me.z); Snd.play.splash(); if (state === 'free') Hud.points('Platsch!', '', 1300); setTimeout(() => { if (me.sunk) fade(resetMe); }, 350); }
-    if (race) { if (race.time >= 0) { raceFrame(dt); if (!race.over) (race.t.drift ? driftLauf : drift)(dt); } return; } drift(dt); Auftrag.burnout(burnout(dt)); radar(dt); ballFrame(dt); kreis = null; werkstattPlatz(); gipfelPlatz(); driftPlatz(); meeresTor(); Auftrag.update(dt, cam.position); zeigKreis();
+    if (race) { if (race.time >= 0) { raceFrame(dt); if (!race.over) (race.t.drift ? driftLauf : drift)(dt); } return; } drift(dt); Auftrag.burnout(burnout(dt)); radar(dt); ballFrame(dt); kreis = null; werkstattPlatz(); gipfelPlatz(); driftPlatz(); treffenPlatz(); scheunenPlatz(); meeresTor(); Auftrag.update(dt, cam.position); zeigKreis();
     for (let i = 0; i < Props.stars.length; i++) { const s = Props.stars[i]; if (!s.got && Math.abs(s.x - me.x) < 2.9 && Math.abs(s.z - me.z) < 2.9 && Math.abs(s.y - me.y - .6) < 2.6) star(i); }
   }
   let hudT = 0; const ear = { x: 0, z: 0, rx: 1, rz: 0 };
   function frame(now) {
-    requestAnimationFrame(frame); const ms = last ? now - last : 16; last = now; if (paused || state === 'load') { if (dirty && state !== 'load') { dirty = false; draw(0); } return; } watch(ms); advance(Math.min(.05, ms / 1000)); draw(1); if (now - merkZeit > 1500) { merkZeit = now; merken(); }
+    requestAnimationFrame(frame); const ms = last ? now - last : 16; last = now; if (Foto.an) { Foto.lauf(ms / 1000); if (Foto.an) { fotoSzene(ren.domElement.height); draw(); } return; } if (paused || state === 'load') { if (dirty && state !== 'load') { dirty = false; draw(0); } return; } watch(ms); advance(Math.min(.05, ms / 1000)); draw(1); if (now - merkZeit > 1500) { merkZeit = now; merken(); }
   }
   function advance(dt) {
-    clock += dt; readInput(); const run = state === 'race' || state === 'free' || state === 'result'; if (run) { step(dt); if (state !== 'result') rules(dt); }
+    clock += dt; readInput(); const run = state === 'race' || state === 'free' || state === 'result'; if (run) { step(dt); if (state !== 'result') { rules(dt); tagLauf(dt); } }
     for (const c of cars) { const d = Math.hypot(c.x - cam.position.x, c.z - cam.position.z); if (c !== me) c.model.root.visible = d < 520; if (c === me || d < 520) c.sync(dt); if (run) Fx.car(c, dt, d < 130); }
-    Dyn.update(dt, me.x, me.z); Props.update(dt, cam.position); camera(dt); NPC.update(dt, cars, me, cam.position, !!race, inp.horn && run); light(); Fx.update(dt, cam, ren.domElement.height); Japan.update(dt, cam, ren.domElement.height, state === 'setup' ? cam.position.x : me.x, state === 'setup' ? cam.position.z : me.z); const f = state === 'setup' ? cam.position : me; if (Q.l > 1) Fx.grassUpdate(f.x, f.z);
-    focus.set(0, 0, -1).applyQuaternion(cam.quaternion); focus.multiplyScalar(state === 'menu' || state === 'shop' ? 14 : state === 'setup' ? 75 : 46).add(cam.position); focus.y = state === 'setup' ? World.terrainY(focus.x, focus.z) : me.y; Env.update(dt, focus, cam);
-    const e = cam.matrixWorld.elements; ear.x = cam.position.x; ear.z = cam.position.z; ear.rx = e[0]; ear.rz = e[2]; Snd.update(me, cars, ear, run); if (run) Snd.horn(inp.horn && state !== 'result');
-    if (run && state !== 'result') { Hud.drawTacho(me); if ((hudT -= dt) <= 0) { hudT = .03; Hud.drawMini(me, others, race && race.t, race ? null : Props.stars); } }
+    const probe = state === 'shop' && werkBurnout(dt);
+    Dyn.update(dt, me.x, me.z); Props.update(dt, cam.position); camera(dt); Treffen.update(dt, cam.position, me, state === 'free' && !paused, inp.horn && run); Scheunen.update(dt); if (race && race.geist) race.geist.stell(Math.max(0, race.time), me, S.geist === 'an' && state === 'race'); NPC.update(dt, cars, me, cam.position, !!race, inp.horn && run); light(); Fx.update(dt, cam, ren.domElement.height); Japan.update(dt, cam, ren.domElement.height, state === 'setup' ? cam.position.x : me.x, state === 'setup' ? cam.position.z : me.z); const f = state === 'setup' ? cam.position : me; if (Q.l > 1) Fx.grassUpdate(f.x, f.z);
+    focus.set(0, 0, -1).applyQuaternion(cam.quaternion); focus.multiplyScalar(state === 'menu' || state === 'shop' ? 14 : state === 'setup' ? 75 : 46).add(cam.position); focus.y = state === 'setup' ? World.terrainY(focus.x, focus.z) : me.y; Wetter.update(dt, cam, ren.domElement.height, !!race); Env.update(dt, focus, cam);
+    const e = cam.matrixWorld.elements; ear.x = cam.position.x; ear.z = cam.position.z; ear.rx = e[0]; ear.rz = e[2]; Snd.update(me, cars, ear, run, probe); Snd.regen(Wetter.regen * (run ? 1 : .55), run ? me.speed : 0); if (run) Snd.horn(inp.horn && state !== 'result');
+    if (run && state !== 'result') { Hud.drawTacho(me); if ((hudT -= dt) <= 0) { hudT = .03; Hud.drawMini(me, others, race && race.t, race && race.geist && race.geist.sichtbar ? race.geist : null); } }
   }
-  function draw() { ren.render(scene, cam); }
+  /* Fotomodus: nichts bewegt sich, nur Himmel, Licht, Gras und Regen richten sich nach der freien Kamera */
+  function fotoSzene(h) {
+    const p = cam.position; me.model.root.visible = true; for (const c of cars) if (c !== me) c.model.root.visible = Math.hypot(c.x - p.x, c.z - p.z) < 520; Props.update(0, p); light(); Fx.update(0, cam, h); Japan.update(0, cam, h, p.x, p.z); if (Q.l > 1) Fx.grassUpdate(p.x, p.z);
+    focus.set(0, 0, -1).applyQuaternion(cam.quaternion).multiplyScalar(clamp(Math.hypot(me.x - p.x, me.z - p.z), 5, 46)).add(p); focus.y = me.y; Wetter.update(0, cam, h, true); Env.update(0, focus, cam);
+  }
+  function fotoGross(stell, nimm) { // für die Datei einmal viel feiner zeichnen, als der Bildschirm es zeigt
+    const k = Math.min(Q.l > 1 ? 3840 : 2560, ren.capabilities.maxTextureSize) / Math.max(W, H), w = Math.round(W * k), h = Math.round(H * k), pr = ren.getPixelRatio();
+    try { ren.setPixelRatio(1); ren.setSize(w, h, false); stell(); fotoSzene(h); draw(); if (Wetter.nass > .02) draw(); nimm(ren.domElement); } finally { ren.setPixelRatio(pr); ren.setSize(W, H, false); stell(); fotoSzene(ren.domElement.height); draw(); } return [w, h];
+  }
+  function draw() { ren.render(scene, cam); Wetter.merke(ren, cam, Q.l > 1); }
 
   /* Scheinwerfer: nur nachts und in der Dämmerung. Etwas höher als echt, sonst streift das Licht nur über den Boden */
-  let beam; function light() { const on = Env.night > .2 && state !== 'setup'; if (!beam) { if (!on) return; beam = new THREE.SpotLight('#fff1cf', 1, 95, .5, .85, 1.1); beam.castShadow = false; scene.add(beam, beam.target); } beam.visible = on; if (!on) return; if (state === 'shop') { beam.intensity = 2.6; beam.position.set(cam.position.x, me.yv + 5.5, cam.position.z); beam.target.position.set(me.x, me.yv + .5, me.z); return; } beam.intensity = Env.night > .8 ? 5 : 1.3; const s = Math.sin(me.yaw), k = Math.cos(me.yaw), L = me.S.L / 2 - .2, p = Math.sin(me.pitch); beam.position.set(me.x + s * L, me.yv + 3.4 + p * L, me.z + k * L); beam.target.position.set(me.x + s * 27, me.yv - .4 + p * 27, me.z + k * 27); }
+  let beam; function light() { const on = Env.night > .2 && state !== 'setup'; if (!beam) { if (!on) return; beam = new THREE.SpotLight('#fff1cf', 1, 95, .5, .85, 1.1); beam.castShadow = false; scene.add(beam, beam.target); } beam.visible = on; if (!on) return; if (state === 'shop') { beam.intensity = 2.6; beam.position.set(cam.position.x, me.yv + 5.5, cam.position.z); beam.target.position.set(me.x, me.yv + .5, me.z); return; } beam.intensity = lerp(1.3, 5, smooth(.4, .95, Env.night)); const s = Math.sin(me.yaw), k = Math.cos(me.yaw), L = me.S.L / 2 - .2, p = Math.sin(me.pitch); beam.position.set(me.x + s * L, me.yv + 3.4 + p * L, me.z + k * L); beam.target.position.set(me.x + s * 27, me.yv - .4 + p * 27, me.z + k * 27); }
 
   /* ---------- Menüs ---------- */
   function radio(id, get, set) { const el = $(id), bs = [...el.querySelectorAll('button')], show = () => { for (const b of bs) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', b.dataset.v === String(get())); } }; for (const b of bs) b.addEventListener('click', () => { set(b.dataset.v); show(); }); show(); return show; }
-  const on = (id, fn) => $(id).addEventListener('click', fn); let showZeit = [], showLevel, showGrafik;
-  function setZeit(z) { S.zeit = z; store(); Env.set(z); showZeit.forEach(f => f()); dirty = true; if (driving()) Hud.points({ tag: 'Tag', abend: 'Abend', nacht: 'Nacht' }[z], '', 1100); }
+  const on = (id, fn) => $(id).addEventListener('click', fn); let showWetter = [], showZeit = [], showGeist = [], showLevel, showGrafik;
+  /* Tageslauf: eine Spielstunde dauert 30 Sekunden, ein ganzer Tag also 12 Minuten. Die Uhr läuft nur beim Fahren. Beim Autotreffen wartet sie, damit dort nicht mitten in der Show der Morgen kommt */
+  const zeigZeit = () => S.zeit === 'wechsel' ? Env.uhrzeit(S.uhr, true) : Env.set(S.zeit);
+  function tagLauf(dt) {
+    if (S.zeit !== 'wechsel' || Env.night > .8 && !race && (Treffen.lauf || Math.hypot(me.x - Treffen.platz.x, me.z - Treffen.platz.z) < 60)) return;
+    const a = S.uhr; S.uhr = (a + dt / 30) % 24; Env.uhrzeit(S.uhr); if (Math.floor(a * 3) !== Math.floor(S.uhr * 3)) store(); if (race || state !== 'free') return;
+    if (a < 17.6 && S.uhr >= 17.6) Hud.points('Die Sonne geht unter', 'Bald gehen die Laternen an', 2600); if (a < 5.6 && S.uhr >= 5.6) Hud.points('Die Sonne geht auf', 'Ein neuer Tag beginnt', 2600);
+  }
+  function setZeit(z) { S.zeit = z; store(); zeigZeit(); showZeit.forEach(f => f()); dirty = true; if (driving()) Hud.points({ tag: 'Tag', abend: 'Abend', nacht: 'Nacht', wechsel: 'Tag und Nacht im Wechsel' }[z], '', 1100); }
+  function setWetter(v) { S.wetter = v; store(); Wetter.setze(v, paused); showWetter.forEach(f => f()); dirty = true; }
   function setMusic(v) { S.music = v; store(); Snd.setMusic(v); $('btnMusic').setAttribute('aria-pressed', v); zeigLaut(); }
   function setSound(v) { S.sound = v; store(); Snd.setSound(v); $('btnSound').classList.toggle('aus', !v); zeigLaut(); }
   /* Lautstärke: 70 ist der normale Pegel, darüber wird es lauter als bisher; 0 schaltet aus */
@@ -426,7 +494,7 @@
     addEventListener('pointerdown', e => { if (!e.target.closest('#lautBox, #btnSound')) zu(true); }); addEventListener('keydown', e => { if (e.code === 'Escape' && !$('lautBox').hidden) { zu(true); e.stopPropagation(); } }, true);
   }
   function full() { const d = document, r = d.documentElement; try { if (d.fullscreenElement) d.exitFullscreen(); else r.requestFullscreen().catch(() => Hud.points('Vollbild ist hier nicht möglich', '', 1600)); } catch (e) { } }
-  function pick(dir) { const O = Cars.ORDER; S.car = O[(O.indexOf(S.car) + dir + O.length) % O.length]; store(); newMe(); if (state === 'shop') showShop(); else toSpot(); me.y = me.yv = me.y + .55; me.bvh = -1.6; refresh(); showCar(); }
+  function pick(dir) { const O = MEINE(); S.car = O[(O.indexOf(S.car) + dir + O.length) % O.length]; store(); newMe(); if (state === 'shop') showShop(); else toSpot(); me.y = me.yv = me.y + .55; me.bvh = -1.6; refresh(); showCar(); }
   function showCar() {
     const s = Cars.SPECS[S.car], wt = Cars.werte(S.car, S.tune[S.car]); $('carName').textContent = s.name; $('plate').value = schild(); $('carKanji').textContent = s.kanji; $('carInfo').textContent = s.info; for (const w of [$('carStats'), $('shopStats')]) { w.textContent = ''; ['Tempo', 'Anzug', 'Kurven', 'Gelände'].forEach((n, i) => { const a = document.createElement('span'), b = document.createElement('i'); a.textContent = n; b.style.setProperty('--w', wt[i] + '%'); w.append(a, b); }); } $('shopName').textContent = s.name;
     $('stripe').setAttribute('aria-pressed', !!S.stripe[S.car]); $('stripe').textContent = s.panda ? 'Zweifarbig' : 'Streifen'; showNeon(); for (const b of document.querySelectorAll('.farben button')) b.setAttribute('aria-checked', b.dataset.v === S.paint[S.car]);
@@ -437,7 +505,8 @@
     const all = Math.max(S.stars.length, S.starsM.length) >= 30; el.textContent = '';
     for (const [n, c] of [...Cars.PAINT, ['Gold', Cars.GOLD], ['Rosé-Gold', Cars.ROSE]]) { const b = document.createElement('button'), gold = c === Cars.GOLD; b.dataset.v = c; b.style.setProperty('--c', gold ? 'linear-gradient(135deg,#fff0b0,#e8a317 45%,#9a6200)' : c); b.setAttribute('role', 'radio'); const rose = c === Cars.ROSE, zu = gold && !all || rose && S.auftr < ZIEL_LACK; if (rose) b.style.setProperty('--c', 'linear-gradient(135deg,#ffe3d8,#e58a7b 45%,#9c4a40)'); b.title = zu ? gold ? 'Gold: finde alle 30 Sterne auf einer Karte' : `Rosé-Gold: erledige ${ZIEL_LACK} Aufträge in der Stadt` : n; b.setAttribute('aria-label', b.title); b.disabled = zu; b.addEventListener('click', () => { S.paint[S.car] = c; store(); me.model.paint(c); me.farbe = c; if (S.stripe[S.car]) me.model.stripe(stripeFor(c)); showCar(); }); el.append(b); }
   }
-  function streifen() { const v = S.stripe[S.car] = !S.stripe[S.car]; store(); me.model.stripe(v ? stripeFor(S.paint[S.car]) : null); showCar(); }
+  function streifen() { const v = S.stripe[S.car] = !S.stripe[S.car]; store(); me.model.stripe(v ? streif(S.car, S.paint[S.car]) : null); showCar(); }
+  let rauchT = 0; function rauchWeiter(d) { const N = Cars.RAUCH, i = N.indexOf(rauchArt()), n = N[(i + d + N.length) % N.length]; S.rauch[S.car] = n[1]; store(); me.rauch = n[3]; rauchT = 2.2; } // in der Werkstatt drehen kurz die Räder durch, damit man die Farbe sieht
   function neonWeiter(d) { const N = Cars.NEON, i = N.findIndex(q => q[1] === (S.neon[S.car] || '')); S.neon[S.car] = N[(i + d + N.length) % N.length][1]; store(); me.model.neon(S.neon[S.car]); showNeon(); }
   function buildTracks() {
     const el = $('strecken'); el.textContent = ''; for (const t of Tracks.list) {
@@ -445,22 +514,23 @@
       b.innerHTML = `<svg viewBox="0 0 120 80" aria-hidden="true"><path d="${d}Z"/></svg><span><b></b><small></small></span><em><strong></strong><span></span></em>`; b.querySelector('b').textContent = t.name; b.querySelector('small').textContent = t.text; b.querySelector('strong').textContent = (p.len / 1000).toFixed(1).replace('.', ',') + ' km'; b.dataset.v = t.id; el.append(b);
     }
   }
-  function showSetup() { const t = Tracks.get(S[STR]); for (const k of ['level', 'laps']) $(k).closest('.zeile').style.display = t.drift ? 'none' : ''; $('laps').textContent = S.laps[S[STR]]; for (const b of $('strecken').children) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', b.dataset.v === S[STR]); b.querySelector('em span').textContent = b.dataset.v === 'mdrift' ? S.driftM ? 'Rekord ' + Hud.num(S.driftM) : 'noch kein Rekord' : S.lap[b.dataset.v] ? 'Beste Runde ' + Hud.zeit(S.lap[b.dataset.v]) : 'noch keine Zeit'; } for (const q of Tracks.list) q.group.visible = q === t; }
+  function showSetup() { const t = Tracks.get(S[STR]), gk = Geist.kopf(t, t.drift ? t.laps : S.laps[t.id]); $('geistInfo').textContent = gk ? (t.drift ? Hud.num(gk.punkte) + ' Punkte' : Hud.zeit(gk.zeit)) + (gk.auto ? ' im ' + gk.auto : '') : 'kommt nach deiner ersten Fahrt'; for (const k of ['level', 'laps']) $(k).closest('.zeile').style.display = t.drift ? 'none' : ''; $('laps').textContent = S.laps[S[STR]]; for (const b of $('strecken').children) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', b.dataset.v === S[STR]); b.querySelector('em span').textContent = b.dataset.v === Drift.id ? S[DRF] ? 'Rekord ' + Hud.num(S[DRF]) : 'noch kein Rekord' : S.lap[b.dataset.v] ? 'Beste Runde ' + Hud.zeit(S.lap[b.dataset.v]) : 'noch keine Zeit'; } for (const q of Tracks.list) q.group.visible = q === t; }
   /* Kartenwahl: die andere Karte wird frisch geladen, jede merkt sich ihre eigene Fahrt */
   function kartenwahl() {
-    for (const id of ['karteWahl', 'pKarte']) radio(id, () => KARTE.id, v => { if (v === KARTE.id || fading) return; merken(); store(); fade(() => { state = 'load'; body.dataset.state = 'load'; $('loadText').textContent = v === 'miami' ? 'Auf nach Costa Brisa' : 'Zurück nach Kazejima'; $('loadBar').style.width = '4%'; setTimeout(() => KARTE.wechsel(v), 60); }); });
+    for (const id of ['karteWahl', 'pKarte']) radio(id, () => KARTE.id, v => { if (v === KARTE.id || fading) return; merken(); store(); fade(() => { state = 'load'; body.dataset.state = 'load'; $('loadText').textContent = v === 'miami' ? 'Auf nach Costa Brisa' : 'Zurück nach Kazejima'; ladeKarte(v); ladeStand(3); setTimeout(() => KARTE.wechsel(v), 60); }); });
     if (!MI) return; document.querySelector('#goRace small').textContent = 'Drei Rennen und eine Drift-Runde'; $('freiText').textContent = 'Einfach los und Costa Brisa erkunden'; document.querySelector('.logo small').textContent = 'Costa Brisa'; body.classList.add('miami');
   }
   function menus() {
+    for (const id of ['geistWahl', 'pGeist']) showGeist.push(radio(id, () => S.geist, v => { S.geist = v; store(); showGeist.forEach(f => f()); if (race) { raceHud(); advance(0); } dirty = true; }));
     radio('pHilfe', () => S.hilfe, v => { S.hilfe = v; store(); });
-    buildPaints(); buildTracks(); kartenwahl(); showZeit = [radio('zeit', () => S.zeit, setZeit), radio('pZeit', () => S.zeit, setZeit)]; showLevel = radio('level', () => S.level, v => { S.level = +v; store(); }); showGrafik = radio('pGrafik', () => S.grafik, v => { S.grafik = v; store(); applyGrafik(); });
+    buildPaints(); buildTracks(); kartenwahl(); showZeit = [radio('zeit', () => S.zeit, setZeit), radio('pZeit', () => S.zeit, setZeit)]; showWetter = [radio('wetter', () => S.wetter, setWetter), radio('pWetter', () => S.wetter, setWetter)]; showLevel = radio('level', () => S.level, v => { S.level = +v; store(); }); showGrafik = radio('pGrafik', () => S.grafik, v => { S.grafik = v; store(); applyGrafik(); });
     on('goRace', () => toSetup()); on('goFree', () => startFree()); on('carPrev', () => pick(-1)); on('carNext', () => pick(1)); on('stripe', streifen); on('neon', () => neonWeiter(1)); on('goShop', () => toShop('menu')); on('shopEnd', shopEnd); on('pShop', () => toShop('free')); for (const b of $('reiter').children) { b.setAttribute('role', 'radio'); b.addEventListener('click', () => { reiter = b.dataset.v; $('shopInhalt').scrollTop = 0; showShop(); }); }
     const pl = $('plate'); pl.value = schild(); pl.addEventListener('focus', () => { if (!S.plate) pl.select(); }); let pt; pl.addEventListener('input', () => { const v = pl.value.replace(/[^A-Za-zÄÖÜäöüß0-9 -]/g, ''); if (v !== pl.value) pl.value = v; S.plate = ''; if (v.trim() !== schild()) S.plate = v.trim(); store(); clearTimeout(pt); pt = setTimeout(() => me.model.plate(schild()), 120); }); pl.addEventListener('blur', () => { pl.value = schild(); });
     on('setupBack', () => toMenu()); for (const b of $('strecken').children) b.addEventListener('click', () => { S[STR] = b.dataset.v; store(); showSetup(); C.fl = Tracks.get(S[STR]).start; cut(); }); const lap = d => { S.laps[S[STR]] = clamp(S.laps[S[STR]] + d, 1, 9); store(); showSetup(); }; on('lapMinus', () => lap(-1)); on('lapPlus', () => lap(1)); on('startRace', () => fade(startRace));
     on('btnMusic', () => setMusic(!S.music)); lautBauen(); neuBauen(); on('btnFull', full); on('btnPause', () => setPause(true)); if (!document.fullscreenEnabled) $('btnFull').hidden = true; setMusic(S.music); setSound(S.sound);
-    on('pResume', () => setPause(false)); on('pRestart', () => fade(() => { setPause(false); startRace(); })); on('kreis', () => hot.KeyE()); on('pReset', () => { setPause(false); resetMe(); }); on('pAuftrag', () => { setPause(false); Auftrag.abbruch(); }); on('pMenu', () => toMenu()); on('rAgain', () => fade(startRace)); on('rMenu', () => toMenu());
+    on('pResume', () => setPause(false)); on('pFoto', () => Foto.start(true)); Foto.init({ view, cam, me: () => me, blocked, gross: fotoGross, ende(ausPause) { dirty = true; if (ausPause) $('pFoto').focus({ preventScroll: true }); else setPause(false); } }); on('pRestart', () => fade(() => { setPause(false); startRace(); })); on('kreis', () => hot.KeyE()); on('pReset', () => { setPause(false); resetMe(); }); on('pAuftrag', () => { setPause(false); Auftrag.abbruch(); }); on('pMenu', () => toMenu()); on('rAgain', () => fade(startRace)); on('rMenu', () => toMenu());
     for (const o of ORTE) { const b = document.createElement('button'); b.textContent = o[0]; b.style.left = (o[4] + World.HALF) / World.HALF * 50 + '%'; b.style.top = (o[5] + World.HALF) / World.HALF * 50 + '%'; b.title = 'Hierhin fahren'; b.addEventListener('click', () => goTo(o)); $('karte').append(b); }
-    Hud.keys($('tasten'), [['W A S D', 'Fahren'], ['Leertaste', 'Handbremse, Drift'], ['W + S', 'Burnout im Stand'], ['N', 'Nitro'], ['C', 'Kamera'], ['V', 'Nach hinten sehen'], ['Rechtsklick', 'Halten: umsehen'], ['R', 'Zurücksetzen'], ['H', 'Hupe'], ['G', 'Werkstatt'], ['E', 'Im Kreis bestätigen'], ['X', 'Auftrag abbrechen'], ['T', 'Tageszeit'], ['M', 'Musik'], ['F', 'Vollbild']]); addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#touch')) Snd.play.click(); });
+    Hud.keys($('tasten'), [['W A S D', 'Fahren'], ['Leertaste', 'Handbremse, Drift'], ['W + S', 'Burnout im Stand'], ['N', 'Nitro'], ['C', 'Kamera'], ['V', 'Nach hinten sehen'], ['Rechtsklick', 'Halten: umsehen'], ['R', 'Zurücksetzen'], ['H', 'Hupe'], ['G', 'Werkstatt'], ['E', 'Im Kreis bestätigen'], ['X', 'Auftrag abbrechen'], ['T', 'Tageszeit'], ['Z', 'Wetter'], ['M', 'Musik'], ['B', 'Fotomodus'], ['F', 'Vollbild']]); addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#touch')) Snd.play.click(); });
   }
 
   /* ---------- Laden ---------- */
@@ -469,16 +539,16 @@
     if (data && data.s) take(data.s);
     try { ren = new THREE.WebGLRenderer({ canvas: view, antialias: true, powerPreference: 'high-performance' }); } catch (e) { $('loadText').textContent = 'Dieser Browser zeigt leider keine 3D-Grafik an. Bitte probiere Chrome, Edge oder Firefox und schalte dort die Hardwarebeschleunigung ein.'; return; }
     ren.outputEncoding = THREE.sRGBEncoding; ren.toneMapping = THREE.ACESFilmicToneMapping; ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; W = innerWidth || 1; H = innerHeight || 1; ren.setSize(W, H, false);
-    const nap = () => new Promise(r => setTimeout(r, 12)); await Promise.race([Promise.all([...['500', '600', '700'].map(w => document.fonts.load(w + ' 40px "Barlow Semi Condensed"')), document.fonts.load('40px "Dela Gothic One"', '全開'), document.fonts.load('700 40px "Noto Sans JP"', '全開')]).catch(() => { }), new Promise(r => setTimeout(r, 3500))]);
+    const nap = () => new Promise(r => { requestAnimationFrame(() => setTimeout(r, 4)); setTimeout(r, 60); }); await Promise.race([Promise.all([...['500', '600', '700'].map(w => document.fonts.load(w + ' 40px "Barlow Semi Condensed"')), document.fonts.load('40px "Dela Gothic One"', '全開'), document.fonts.load('700 40px "Noto Sans JP"', '全開')]).catch(() => { }), new Promise(r => setTimeout(r, 3500))]);
     const L = MI ? Miami.laden({ scene, ren, cam, handy, angebot, S, store, ZIEL_LACK, buildPaints, C, makeBall, me: () => me, calm }) : [
-      ['Insel wird aufgeschüttet', () => World.makeTerrain()], ['Straßen werden geteert', () => World.makeRoads()], ['Meer wird eingelassen', () => Env.init(scene, ren, 1024)], ['Rasen wird ausgerollt', () => { World.terrainMesh(scene); World.roadMeshes(scene); Mat.init(); Signs.init(); Neon.init(); }], ['Ideallinie wird gesucht', () => { Props.begin(scene); Props.auge = cam.position; Tracks.build(); }], ['Häuser werden gebaut', () => City.build(scene, Props.tree)],
-      ['Rampen werden aufgestellt', () => { Props.bridge(); Props.stunts(); Props.circuit(Tracks.get('track').start); }], ['Bäume werden gepflanzt', () => { Props.landmarks(); Props.roadside(); Props.alleen(); Props.forest(); Props.starPlaces(); }], ['Laternen werden angeschlossen', () => Props.finish(Tracks.list)], ['Autos rollen aus der Garage', () => { Cars.init(); Cars.parked(scene); Traffic.init(); NPC.init(scene); Auftrag.init(scene, { kreis: angebot, me: () => me, S, store, ZIEL_LACK, lack: buildPaints, blick: () => Math.atan2(C.look.x - C.pos.x, C.look.z - C.pos.z) }); Fx.init(scene); Fx.makeGrass(); Japan.blueten(handy ? 1400 : 2600); Japan.petals.an = !calm; makeBall(); }],
+      ['Insel wird aufgeschüttet', () => World.makeTerrain()], ['Straßen werden geteert', () => { World.makeRoads(); World.hoefeEben(); }], ['Meer wird eingelassen', () => Env.init(scene, ren, 1024)], ['Rasen wird ausgerollt', () => { World.terrainMesh(scene); World.roadMeshes(scene); Mat.init(); Signs.init(); Neon.init(); }], ['Ideallinie wird gesucht', () => { Props.begin(scene); Props.auge = cam.position; Tracks.build(); }], ['Häuser werden gebaut', () => City.build(scene, Props.tree)],
+      ['Rampen werden aufgestellt', () => { Props.bridge(); Props.stunts(); Props.circuit(Tracks.get('track').start); Treffen.bauen(); Drift.bauen(); Scheunen.bauen(scene); }], ['Bäume werden gepflanzt', () => { Props.landmarks(); Props.roadside(); Props.alleen(); Props.forest(); Props.starPlaces(); }], ['Laternen werden angeschlossen', () => Props.finish(Tracks.list)], ['Autos rollen aus der Garage', () => { Cars.init(); Cars.parked(scene); Traffic.init(); NPC.init(scene); Auftrag.init(scene, { kreis: angebot, me: () => me, S, store, ZIEL_LACK, lack: buildPaints, blick: () => Math.atan2(C.look.x - C.pos.x, C.look.z - C.pos.z) }); Fx.init(scene); Fx.makeGrass(); Japan.blueten(handy ? 1400 : 2600); Japan.petals.an = !calm; makeBall(); }],
     ];
     L.push(
-      ['Tank wird gefüllt', () => { if (MI) Object.assign(spotAt, Miami.START); else { const R = World.road('ring'), i = R.b0 - 24; Object.assign(spotAt, { x: R.x[i] - R.tz[i] * 3.2, z: R.z[i] + R.tx[i] * 3.2, yaw: Math.atan2(R.tx[i], R.tz[i]) }); } for (const s of S[STERNE]) if (Props.stars[s]) Props.stars[s].got = true; Hud.init(); newMe(); toSpot(); refresh(); Env.set(S.zeit); applyGrafik(); menuCam(); menus(); }],
+      ['Tank wird gefüllt', () => { Treffen.init(scene, { S, store, ruhig: () => calm, rennen: () => !!race }); Scheunen.init(scene, { S, ruhig: () => calm, faehrt: () => state === 'free', fund: gefunden }); if (MI) Object.assign(spotAt, Miami.START); else { const R = World.road('ring'), i = R.b0 - 24; Object.assign(spotAt, { x: R.x[i] - R.tz[i] * 3.2, z: R.z[i] + R.tx[i] * 3.2, yaw: Math.atan2(R.tx[i], R.tz[i]) }); } for (const s of S[STERNE]) if (Props.stars[s]) Props.stars[s].got = true; Hud.init(); newMe(); toSpot(); refresh(); zeigZeit(); Wetter.init(scene); Wetter.setze(S.wetter, true); Wetter.melden = an => { if (driving() && !race) Hud.points(an ? 'Es regnet' : 'Der Regen hört auf', an ? 'Die Straße wird rutschig' : 'Die Straße trocknet langsam', 2600); }; applyGrafik(); menuCam(); menus(); }],
       ['Los geht’s', () => { body.dataset.state = 'menu'; state = 'menu'; resize(); cut(); advance(.016); ren.compile(scene, cam); draw(); }]
     );
-    for (let i = 0; i < L.length; i++) { $('loadText').textContent = L[i][0]; $('loadBar').style.width = Math.round((i + .6) / L.length * 100) + '%'; $('loadBar').parentNode.setAttribute('aria-valuenow', Math.round(i / L.length * 100)); await nap(); if (i === L.length - 1) body.dataset.state = 'load'; L[i][1](); }
+    for (let i = 0; i < L.length; i++) { $('loadText').textContent = L[i][0]; ladeStand(3 + (i + .6) / L.length * 97); await nap(); if (i === L.length - 1) body.dataset.state = 'load'; L[i][1](); }
     addEventListener('resize', resize); setState('menu'); requestAnimationFrame(frame); const f = fahrtLesen(KARTE.mit || data && data.f); if (f) try { weiter(f); } catch (e) { console.error(e); try { localStorage.removeItem(FKEY); } catch (q) { } toMenu(); }
     Neues.nachUpdate();
   }

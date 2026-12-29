@@ -46,18 +46,31 @@ small { display: block; }
 .seg { display: flex; background: #e9dfc9; border-radius: 10px; padding: 3px; }
 .seg button { flex: 1 0 auto; min-height: 44px; padding: 4px 13px; border-radius: 8px; font-weight: 600; white-space: nowrap; }
 .seg button:hover { background: #fff8; }
+#wetter button, #zeit button { padding-inline: 5px; }
 .seg button[aria-checked=true] { background: var(--schwarz); color: #fff; }
 .zeile { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .zeile > span { font-weight: 600; font-size: 19px; }
 
 /* Laden */
-#load { position: fixed; inset: 0; background: linear-gradient(var(--weiss), #fbf4e400 40%) bottom/100% 27vh no-repeat, var(--wellen) center bottom/72px 36px repeat-x, var(--weiss); background-size: 100% 27vh, 72px 36px; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 20px; text-align: center; z-index: 9; }
+/* Ladebild: links Costa Brisa, rechts Kazejima, dazwischen die Meeresbrücke. Beide Luftbilder haben die Brücke auf halber Höhe, darum passt die Naht bei jeder Fenstergröße */
+#load { position: fixed; inset: 0; background: #2f7dae; flex-direction: column; align-items: center; justify-content: space-between; padding: clamp(12px, 2.6vh, 28px) 16px; text-align: center; z-index: 9; overflow: hidden; }
+#load .logo, .tafel { position: relative; } #load .logo { padding: 8px 18px 8px 10px; } #load .logo .sonne { width: clamp(46px, 8.5vh, 76px); font-size: clamp(12px, 2.2vh, 20px); } #load .logo strong { font: 400 clamp(22px, 4vh, 34px)/1 var(--plakat); }
+.welt, .welt > *, #load .ziel { position: absolute; } .wolke { overflow: visible; }
+.welt { inset: 0; transform-origin: 74% 50%; animation: anflug 16s cubic-bezier(.2, .6, .3, 1) both; } [data-karte=miami] .welt { transform-origin: 26% 50%; }
+.welt img { top: 0; width: 57%; height: 100%; object-fit: cover; } .welt .west { left: 0; } .welt .ost { right: 0; -webkit-mask-image: linear-gradient(90deg, #0000 4%, #000 14%); mask-image: linear-gradient(90deg, #0000 4%, #000 14%); }
+.wolke { width: clamp(90px, 13vw, 210px); fill: #fff; opacity: .9; filter: drop-shadow(0 34px 5px #0a2a4a55); animation: wolke 60s linear infinite alternate; } .w1 { left: 43%; top: 15%; } .w2 { left: 1%; top: 7%; animation-duration: 80s; } .w3 { left: 82%; top: 74%; animation-duration: 70s; }
+@keyframes anflug { from { transform: scale(1); } to { transform: scale(1.07); } }
+@keyframes wolke { from { transform: translateX(-30%); } to { transform: translateX(90%); } }
+#load .ziel { top: 16%; translate: -50% 0; font: 400 clamp(17px, 2vw, 27px)/1 var(--plakat); padding: .5em .8em; border-radius: .45em; background: var(--weiss); color: var(--schwarz); white-space: nowrap; box-shadow: 0 4px 0 #0003; } #load .ziel.west { left: 25%; } #load .ziel.ost { left: 75%; }
+[data-karte=insel] .ziel.ost, [data-karte=miami] .ziel.west { background: var(--rot) !important; color: #fff !important; outline: 3px solid var(--weiss); outline-offset: -1px; }
+.tafel { display: grid; justify-items: center; gap: 12px; width: min(560px, 100%); background: var(--weiss); border-radius: 14px; padding: 14px 22px 18px; box-shadow: inset 0 0 0 3px var(--weiss), inset 0 0 0 6px var(--schwarz), 0 6px 0 #0003; }
+@media (max-aspect-ratio: 11/10) { .welt img { width: 100%; height: 57%; } .welt .west { top: auto; bottom: 0; height: 64%; } .welt .ost { -webkit-mask-image: linear-gradient(0deg, #0000 2%, #000 24%); mask-image: linear-gradient(0deg, #0000 2%, #000 24%); z-index: 1; } .wolke { z-index: 2; } .welt { transform-origin: 50% 25%; } [data-karte=miami] .welt { transform-origin: 50% 70%; } #load .ziel.ost { left: 50%; top: 12%; } #load .ziel.west { left: 50%; top: 49%; } #load .logo .sonne { width: 44px; font-size: 12px; } #load .logo strong { font-size: 22px; } }
 #loadText { font-size: 20px; font-weight: 600; max-width: 30em; }
 [hidden] { display: none !important; }
-.titel { display: grid; justify-items: center; gap: 22px; } .titel .sonne { width: min(42vmin, 300px); font-size: min(11.4vmin, 80px); } .titel strong { font: 400 clamp(30px, 6.4vw, 58px)/1 var(--plakat); }
-.strasse { width: min(420px, 86vw); height: 30px; background: #54575c; border-radius: 6px; position: relative; overflow: hidden; border-block: 3px solid #fff; }
+.strasse { width: 100%; height: 30px; background: #54575c; border-radius: 6px; position: relative; overflow: hidden; border-block: 3px solid #fff; }
 .strasse::before { content: ""; position: absolute; inset: 10px 0; background: repeating-linear-gradient(90deg, #fff 0 26px, #0000 26px 48px); opacity: .55; }
-.strasse i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--rot); transition: width .15s; }
+.strasse i { position: absolute; inset: 0; background: var(--gold); transform: scaleX(.03); transform-origin: 0 50%; transition: transform .4s; }
+#loadAuto { position: absolute; inset: 0 58px 0 0; transition: transform .4s; } #loadAuto svg { position: absolute; left: 0; bottom: 0; width: 56px; }
 
 /* Hauptmenü */
 #menu { position: fixed; inset: 0; flex-direction: column; justify-content: space-between; padding: clamp(16px, 3vw, 40px); gap: 18px; pointer-events: none; }
@@ -114,10 +127,11 @@ small { display: block; }
 #shopInhalt > * { flex: none; }
 #shop .zeile { flex-wrap: nowrap; } #shop .zeile > span { font-size: 18px; line-height: 1.15; } #shop .zeile small { font-size: 15px; font-weight: 500; }
 #shop .zeile .seg { flex: none; } #shop .zeile .seg button { min-width: 44px; padding: 4px 10px; }
-.waehl { display: flex; align-items: center; flex: none; width: 236px; background: #e9dfc9; border-radius: 10px; } .waehl b { flex: 1; text-align: center; font-weight: 600; }
+.waehl { display: flex; align-items: center; flex: none; width: 236px; background: #e9dfc9; border-radius: 10px; } .waehl b { flex: 1; text-align: center; font-weight: 600; } .waehl b i { display: inline-block; width: 16px; height: 16px; margin-right: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--schwarz); vertical-align: -2px; }
 .waehl button { width: 46px; height: 44px; border-radius: 10px; background: var(--blau); color: #fff; font-size: 26px; font-weight: 700; line-height: 1; } .waehl button:hover { background: #2b4488; }
 #shop .farben { padding: 4px 4px 8px; justify-items: center; }
 .autos { display: grid; gap: 7px; } .autos button { display: flex; align-items: center; gap: 13px; text-align: left; background: #f1e7d2; border-radius: 11px; padding: 7px 13px; min-height: 52px; } .autos button:hover { background: #e8d9ba; } .autos button[aria-checked=true] { background: var(--blau); color: #fff; }
+.autos .zu { display: flex; align-items: center; gap: 13px; border: 2px dashed #b9a67f; border-radius: 11px; padding: 6px 12px; min-height: 52px; color: #6d5c3e; } .autos .zu span { display: grid; } .autos .zu i { --c: #cdbb95; font-style: normal; font-weight: 700; display: grid; place-items: center; }
 .autos i { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px #fff, 0 0 0 3px #0005; } .autos b { font-size: 20px; line-height: 1.1; } .autos small { font-size: 15px; line-height: 1.15; }
 @media (orientation: portrait) { #shop { align-items: flex-end; justify-content: center; } #shop .panel { height: 56%; width: min(560px, 100%); } }
 
@@ -136,7 +150,7 @@ small { display: block; }
 #platz { position: absolute; top: 14px; left: 14px; background: var(--rot); color: #fff; border-radius: 13px; padding: 5px 17px 8px; box-shadow: inset 0 0 0 2px var(--rot), inset 0 0 0 4px #fff; display: flex; align-items: baseline; gap: 8px; }
 #platz b { font: 400 48px/1 var(--plakat); } #platz span { font-size: 21px; font-weight: 600; }
 #runde { position: absolute; top: 92px; left: 14px; background: var(--weiss); border-radius: 10px; box-shadow: inset 0 0 0 2px var(--schwarz); padding: 7px 14px; font-size: 17px; }
-#runde div { display: flex; justify-content: space-between; gap: 18px; } #runde b { font-weight: 700; font-size: 19px; }
+#runde div { display: flex; justify-content: space-between; gap: 18px; } #runde b { font-weight: 700; font-size: 19px; } #runde div[hidden] { display: none; } #geist { font-variant-numeric: tabular-nums; } #geist.gut { color: #14713a; } #geist.schlecht { color: #b3200f; } #geistInfo { display: block; font-size: 15px; font-weight: 500; }
 #stand { position: absolute; top: 214px; left: 14px; list-style: none; padding: 0; display: grid; gap: 3px; font-size: 16px; font-weight: 600; }
 #stand li { display: flex; gap: 9px; align-items: center; background: #fbf4e4e6; border-radius: 6px; padding: 1px 10px 2px 4px; min-width: 148px; }
 #stand li::before { content: ""; width: 7px; height: 17px; border-radius: 3px; background: var(--c); } #stand li.ich { background: var(--rot); color: #fff; } #stand li span { margin-left: auto; font-weight: 500; }
@@ -204,12 +218,13 @@ body:not(.touch) #hilfe.an ~ #punkte { bottom: 142px; }
 @media (max-height: 640px) and (min-width: 761px) { .logo { padding: 9px 18px 9px 12px; } .logo .sonne { width: 80px; font-size: 21px; } .logo strong { font-size: 31px; } .schild { padding: 9px 18px; } .schild b { font-size: 21px; } .mast { gap: 8px; } #menu { padding: 14px 22px; } .garage { padding: 10px 18px; } #setup { padding-block: 12px; } #pause { padding: 8px 16px; } #pause .panel { padding: 16px 20px; gap: 11px; } }
 /* Handy quer: alles flach nebeneinander */
 @media (max-height: 480px) and (min-width: 561px) {
+  #wetter { display: none; }
   .paused #ecke { display: none; } .chip, .seg button { min-height: 40px; } .haupt, .blau2, .weiss { min-height: 42px; font-size: 18px; padding: 6px 14px; } .seg button { padding: 2px 10px; font-size: 16px; }
   #menu { padding: 10px 14px; gap: 8px; } .mast { width: 264px; gap: 6px; } .mast::before { display: none; } .logo { padding: 7px 14px 7px 9px; gap: 11px; border-radius: 12px; } .logo .sonne { width: 58px; font-size: 15px; } .logo strong { font-size: 23px; } .logo small { display: none; }
   .schild { padding: 7px 14px; gap: 12px; border-radius: 11px; } .schild b { font-size: 17px; } .schild small { font-size: 14px; } .schild svg { width: 27px; height: 27px; } .schild .ja { font-size: 11px; }
   .garage { grid-template-columns: minmax(150px, .9fr) minmax(0, 1.25fr) minmax(200px, 1fr); gap: 6px 14px; padding: 9px 13px; } .werte, .auto small { display: none; } .auto b { font-size: 17px; } .stempel { min-width: 23px; height: 23px; font-size: 13px; margin-left: 6px; } .chips { gap: 6px; } .wahl { gap: 4px; } .pfeil { width: 44px; height: 48px; } .lack { gap: 10px; } .farben { grid-template-columns: repeat(6, 1fr); gap: 7px; } .farben button { max-width: 32px; } .extra { gap: 6px; } .kennzeichen { height: 40px; grid-template: minmax(0, 1fr) / 22px minmax(0, 1fr); padding: 0 6px; } .kennzeichen span { display: none; } .kennzeichen input { font-size: 21px; } .lack .chip { padding: 4px 9px; }
   [data-state=setup] #ecke { flex-direction: column; } #setup { padding: 8px 14px; } #setup .panel { width: min(600px, 100% - 60px); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; padding: 12px 16px 14px; } #setup .panel > :is(header, #strecken, #startRace) { grid-column: 1 / -1; } .panel h2, #resTitle, #resJa { font-size: 22px; } .ja { font-size: 17px; }
-  #strecken { grid-template-columns: repeat(3, minmax(0, 1fr)); } #strecken button { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 0; padding: 7px 6px; } #strecken svg { width: 60px; height: 34px; } #strecken span small { display: none; } #strecken b { font-size: 18px; } #strecken em { text-align: center; font-size: 13px; } #strecken em strong { display: inline; font-size: 14px; } #strecken em strong::after { content: ",\00a0"; }
+  #strecken { grid-template-columns: repeat(4, minmax(0, 1fr)); } #strecken button { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 0; padding: 7px 6px; } #strecken svg { width: 60px; height: 34px; } #strecken span small { display: none; } #strecken b { font-size: 18px; } #strecken em { text-align: center; font-size: 13px; } #strecken em strong { display: inline; font-size: 14px; } #strecken em strong::after { content: ",\00a0"; }
   .zeile { gap: 8px; } .zeile > span { font-size: 16px; } .zahl button { width: 44px; height: 42px; } .zahl output { width: 38px; font-size: 23px; } #startRace { font-size: 18px; min-height: 46px; }
   #pause, #result { padding: 8px 14px; } #pause .panel { width: min(760px, 100%); padding: 13px; } #pause header, #rekorde { display: none; } .zwei { grid-template-columns: auto minmax(0, 1fr); gap: 14px; } .karte { width: min(100dvh - 44px, 44vw); margin: 0; } .karte button { font-size: 13px; padding: 1px 6px 3px; min-height: 27px; }
   .menue { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: center; } .menue > * { grid-column: 1 / -1; } [data-state=race] :is(#pRestart, #pReset) { grid-column: auto; font-size: 16px; padding: 4px 6px; }
@@ -219,7 +234,7 @@ body:not(.touch) #hilfe.an ~ #punkte { bottom: 142px; }
   #touch .l, #touch .r { bottom: 12px; } #touch .s { height: 50px; }
 }
 @media (max-height: 480px) and (min-width: 561px) and (max-width: 780px) { .garage { grid-template-columns: 138px minmax(0, 1fr) 184px; gap: 6px 10px; padding: 9px 11px; } .wahl { display: grid; grid-template-columns: 1fr 1fr; } .auto { grid-column: 1 / -1; order: -1; line-height: 1; } .pfeil { width: 100%; height: 44px; } .farben { gap: 6px; } .lack { gap: 8px; } .lack .chip { padding: 4px 7px; font-size: 15px; } .seg button { padding: 2px 8px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } .welt, .wolke { animation: none !important; } }
 
 /* Drei Schilder im Menü: auf niedrigen Bildschirmen knapper */
 .logo small { white-space: nowrap; }
@@ -275,3 +290,22 @@ body:not(.touch) #hilfe.an ~ #punkte { bottom: 142px; }
 .touch #kreis { bottom: 24px; z-index: 4; font-size: 18px; padding: 8px 20px; } .touch #kreis kbd { display: none; } @media (max-width: 760px) { .touch #kreis { bottom: 178px; } }
 /* Miami: mehr Orte auf der Karte, darum kleinere Schilder */
 .miami .karte button { font-size: 13px; padding: 1px 6px 3px; min-height: 26px; border-radius: 6px; }
+/* Rennen einstellen: auf niedrigen Fenstern enger, damit der Startknopf ohne Scrollen zu sehen ist */
+@media (max-height: 800px) and (min-height: 481px) and (min-width: 561px) { #setup .panel { gap: 10px; padding: 16px 24px; } #setup #strecken { gap: 6px; } #setup #strecken button { min-height: 0; padding-block: 5px; } #setup #strecken svg { height: 42px; } #setup #strecken small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #setup #strecken button > span { min-width: 0; } #setup .zeile :is(button, output) { min-height: 0; height: 40px; padding-block: 2px; } #setup .zeile output { line-height: 36px; } #setup #startRace { min-height: 50px; } #setup :is(#lblLevel, #lblLaps, #lblGeist) { line-height: 1.1; } }
+#shopFuss { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; flex: none; } #shopBurn { background: var(--schwarz); color: #fff; border-radius: 12px; padding: 5px 8px; line-height: 1.15; touch-action: none; user-select: none; -webkit-user-select: none; } #shopBurn:hover { background: #3a3230; } #shopBurn.an { background: var(--blau); } #shopBurn b { display: block; font-size: 18px; } #shopBurn small { font-size: 14px; font-weight: 500; } #shopFuss #shopEnd { width: 100%; min-width: 0; } .touch #shopBurn small { font-size: 0; } .touch #shopBurn small::before { content: 'Gedrückt halten'; font-size: 14px; } @media (max-height: 480px) { #shopBurn small { display: none; } }
+/* Fotomodus */
+.fotomodus :is(#pause, #hud, #ecke, #touch) { display: none !important; } .fotomodus #view { cursor: grab; touch-action: none; } .fotomodus #view:active { cursor: grabbing; }
+#fotomodus { position: fixed; inset: 0; z-index: 6; pointer-events: none; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 10px; padding: 14px; } #fotomodus[hidden] { display: none; }
+#fLeiste { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; padding: 11px 14px; border-radius: 16px; background: var(--weiss); box-shadow: inset 0 0 0 3px var(--schwarz); max-width: 100%; }
+#fLeiste label { display: flex; align-items: center; gap: 9px; font-weight: 600; } #fLeiste input { width: 120px; height: 34px; accent-color: var(--rot); } #fLeiste .seg button { min-height: 42px; }
+#fHilfe, #fFinger { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 16px; padding: 7px 14px; border-radius: 11px; background: #161616c4; color: #fff; font-weight: 600; font-size: 16px; } #fHilfe kbd { margin-right: 5px; } #fFinger, .touch #fHilfe { display: none; } .touch #fFinger { display: block; }
+#fBlitz { position: absolute; inset: 0; background: #fff; opacity: 0; } #fBlitz.an { animation: fblitz .38s ease-out; } @keyframes fblitz { from { opacity: .85; } to { opacity: 0; } } @media (prefers-reduced-motion: reduce) { #fBlitz.an { animation: none; } }
+#fFertig { position: absolute; top: 16px; right: 16px; margin: 0; width: 256px; background: #fff; color: var(--schwarz); padding: 8px 8px 10px; border-radius: 6px; box-shadow: 0 9px 26px #0006; opacity: 0; transform: translateY(-14px); transition: opacity .2s, transform .2s; } #fFertig.an { opacity: 1; transform: none; } #fFertig img { display: block; width: 100%; max-height: 220px; object-fit: contain; } #fFertig img[hidden] { display: none; } #fFertig figcaption { padding: 7px 3px 0; line-height: 1.25; } #fFertig b, #fFertig span { display: block; } #fFertig b { font-size: 19px; }
+@media (max-width: 760px) { #fotomodus { padding: 8px; } #fLeiste { gap: 8px 10px; padding: 10px; } #fLeiste input { width: 84px; } #fLeiste .seg button { padding: 2px 9px; font-size: 15px; } }
+@media (max-height: 480px) { #fHilfe, .touch #fFinger { display: none; } #fLeiste { gap: 6px 10px; padding: 8px; } }
+.paar { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px; } .paar button { padding-inline: 6px; width: 100%; }
+/* Aufkleber in der Werkstatt */
+#reiter button { padding-inline: 6px; } .tippfeld { width: 236px; height: 44px; border: 2px solid var(--schwarz); border-radius: 10px; background: #fff; color: var(--schwarz); font: inherit; font-weight: 600; text-align: center; padding: 0 10px; user-select: text; -webkit-user-select: text; } .tippfeld:focus { outline: 3px solid var(--gold); outline-offset: 0; } .tippfeld::placeholder { color: #6f665a; font-weight: 500; }
+.malen { display: grid; gap: 10px; padding: 10px; border-radius: 12px; background: #e9dfc9; } .malfeld { width: 100%; display: block; cursor: crosshair; border-radius: 6px; }
+.stifte { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 5px; } .stifte button { aspect-ratio: 1; min-width: 0; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px #0005; } .stifte button[aria-checked=true] { box-shadow: 0 0 0 2px #e9dfc9, 0 0 0 5px var(--schwarz); } .stifte .radierer { background: linear-gradient(135deg, #fff 44%, var(--rot) 44% 56%, #fff 56%); }
+@media (max-width: 560px) { .tippfeld { width: 212px; } #reiter button { font-size: 15px; padding-inline: 3px; } }

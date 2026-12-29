@@ -4,7 +4,10 @@
 
 const GRAV = 16, HAFT = 1.75; // Haftung der Reifen in normaler Fahrt; im Drift rutscht das Auto weiter wie gewohnt
 /* engste mögliche Kurve (1/Radius) bei Tempo v: je schneller, desto stärker drückt der Fahrtwind das Auto auf die Straße */
-const abtrieb = v => 1 + Math.min(v * v, 5600) * .00011, kurve = (P, grip, v) => Math.min(1 / P.turnR, grip * HAFT * abtrieb(v) * 1.05 / (v * v + 1));
+const abtrieb = v => 1 + Math.min(v * v, 5600) * .00011;
+// Kurvenlage: von Hand gefahren klebt das Auto auf trockener Straße bei hohem Tempo noch viel fester; Nässe nimmt das wieder weg
+const lage = (v, hand, off = 0) => abtrieb(v) * (hand ? 1 + .62 * smooth(8, 36, v) * (1 - Wetter.nass) * (1 - off * .6) : 1);
+const kurve = (P, grip, v, hand, off) => Math.min(1 / P.turnR, grip * Wetter.grip * HAFT * lage(v, hand, off) * 1.05 / (v * v + 1));
 
 class Car {
   constructor(id, color, opt = {}) {
@@ -15,7 +18,7 @@ class Car {
   }
   place(x, z, yaw, y) {
     this.x = x; this.z = z; this.yaw = yaw; this.y = this.yv = y === undefined ? World.ground(x, z).y : y; this.vx = this.vy = this.vz = this.w = 0; this.steer = 0; this.pitch = this.roll = 0; this.gr = true; this.air = 0; this.jump0 = null; this.e = 0; this.hub = 0;
-    this.auf = World.ground(x, z).st; if (this.auf && this.y < World.ground(x, z).y - .9) this.auf = null; this.gA = this.y; this.gB = 0; this.eck = this.eck || [0, 0, 0, 0]; this.dr = 0; this.beta = 0; this.off = 0; this.sand = 0; this.ax = 0; this.ay = 0; this.br = 0; this.bp = 0; this.bh = 0; this.bvr = this.bvp = this.bvh = 0; this.vf = this.vl = 0; this.gear = 1; this.rpm = .2; this.shift = 0; this.nOn = false; this.hitT = 0; this.wet = false; this.spin = 0; this.bo = 0;
+    this.auf = World.ground(x, z).st; if (this.auf && this.y < World.ground(x, z).y - .9) this.auf = null; this.gA = this.y; this.gB = 0; this.eck = this.eck || [0, 0, 0, 0]; this.dr = 0; this.beta = 0; this.off = 0; this.sand = 0; this.ax = 0; this.ay = 0; this.br = 0; this.bp = 0; this.bh = 0; this.bvr = this.bvp = this.bvh = 0; this.vf = this.vl = 0; this.gear = 1; this.rpm = .2; this.shift = 0; this.nOn = false; this.hitT = 0; this.wet = false; this.spin = 0; this.bo = 0; this.ueb = 0;
   }
   get speed() { return Math.hypot(this.vx, this.vz); }
 
@@ -66,11 +69,11 @@ class Car {
       vf += (Math.abs(st) * 1.1 - vf) * (1 - Math.exp(-6 * dt)); vl += (-this.w * this.S.zf * .85 - vl) * (1 - Math.exp(-9 * dt)); this.ay = this.w * 5; ax = 5 + Math.sin(this.spin * 1.7) * 3;
       this.rpm = damp(this.rpm, .9 + Math.random() * .12, 9, dt);
     } else if (this.gr) {
-      const grip = P.grip * (1 - off * (1 - (this.hand ? Math.max(.84, P.offGrip) : P.offGrip))) * (1 - sand * .12), idle = !I.thr && !I.brk;
-      if (I.thr > 0) { if (vf < -1) ax += P.brake; else { const k = vf / top; if (k < 1) ax += P.acc * I.thr * (this.shift > 0 ? .3 : 1) * (1 - Math.pow(Math.max(0, k), 2.4)) * (1 - off * .25); if (this.nOn) ax += (P.nKraft || 9) * clamp(1.6 - k * 1.5, 0, 1); } }
-      if (this.player && I.thr > 0 && this.dr < .3) ax -= 9 * smooth(.6, 1, Math.abs(this.steer)) * smooth(18, 34, vf); // Kurvenhilfe: voll eingeschlagen nimmt das Auto von selbst etwas Gas weg
+      const grip = P.grip * (1 - off * (1 - (this.hand ? Math.max(.84, P.offGrip) : P.offGrip))) * (1 - sand * .12) * (1 - off * Wetter.nass * (1.45 - P.offGrip) * .42), idle = !I.thr && !I.brk;
+      if (I.thr > 0) { if (vf < -1) ax += P.brake; else { const k = vf / top; if (k < 1) ax += P.acc * I.thr * (1 - .35 * Wetter.nass * smooth(16, 5, vf) * (1 - off)) * (this.shift > 0 ? .3 : 1) * (1 - Math.pow(Math.max(0, k), 2.4)) * (1 - off * (.25 + .16 * Wetter.nass * (1.45 - P.offGrip))); if (this.nOn) ax += (P.nKraft || 9) * clamp(1.6 - k * 1.5, 0, 1); } }
+      if (this.player && I.thr > 0 && this.dr < .3) ax -= lerp(8, 9, Wetter.nass) * smooth(.6, 1, Math.abs(this.steer)) * smooth(18, 34, vf); // Kurvenhilfe: voll eingeschlagen nimmt das Auto von selbst etwas Gas weg
       if (vf > top) ax -= (vf - top) * .8;
-      if (I.brk > 0) { if (vf > 1) ax -= P.brake * I.brk * (1 - off * .3); else ax -= P.acc * .6 * I.brk * clamp(1 + vf / 13, 0, 1); }
+      if (I.brk > 0) { if (vf > 1) ax -= P.brake * I.brk * (1 - off * (.3 + .2 * Wetter.nass)) * (1 - .4 * Wetter.nass); else ax -= P.acc * .6 * I.brk * clamp(1 + vf / 13, 0, 1); }
       if (I.hb && av > .3) ax -= Math.sign(vf) * 6.5;
       ax -= vf * (.012 + .1 * off * (1 - P.offTop) * 1.6) + (idle ? Math.sign(vf) * Math.min(1, av) * 1.6 : 0);
       if (idle && av < .8) vf *= Math.exp(-7 * dt); else ax -= GRAV * .6 * Math.sin(tp);
@@ -79,13 +82,22 @@ class Car {
       // seitlich: Grip und Drift
       const beta = Math.atan2(vl, Math.max(av, 2.5)); this.beta = beta;
       // Drift: Handbremse löst ihn aus, Lenken und Gas halten ihn, Gegenlenken wechselt die Seite
-      const hold = I.thr > .25 && Math.abs(this.steer) > .3 && sp > 9; if (I.hb && av > 6) this.dr = Math.min(1, this.dr + dt * 6); else this.dr = Math.max(0, this.dr - dt * (hold ? .16 / P.drift : 2.6));
-      const D = smooth(.12, .5, this.dr), gl = grip * lerp(HAFT * abtrieb(av), I.hb ? .56 : .88, D), fl = clamp(-vl * lerp(17, 11, D), -gl, gl), k = kurve(P, grip, vf) * (this.player ? 1 + .14 * I.brk : 1), al = smooth(3, 12, sp) * (vf >= 0 ? 1 : -1);
+      const hold = I.thr > .25 && Math.abs(this.steer) > .3 && sp > 9; if (I.hb && av > 6) this.dr = Math.min(1, this.dr + dt * 6);
+      else if (this.hand && Wetter.nass > .4 && this.dr < .32 + off * .16 && vf > 12 - off * 5 && Math.abs(this.steer) > .7 - off * .25 && (I.thr > .8 || I.brk > .6)) this.dr = Math.min(.32 + off * .16, this.dr + dt * (.75 + off * .9) * Wetter.nass); // nass: mit Vollgas oder Bremse in der Kurve bricht das Heck aus, auf der Wiese noch eher
+      else if (this.hand && this.ueb >= 1 && this.dr < lerp(.5, .38, Wetter.nass)) this.dr = Math.min(lerp(.5, .38, Wetter.nass), Math.max(.12, this.dr) + dt * 2.6); // zu lange zu stark eingelenkt: das Heck bricht aus
+      else if (this.hand && P.quer && I.thr > .5 && I.brk < .5 && vf > 8 && this.dr < .72 && Math.abs(this.steer) > (this.dr > .1 ? .4 : .58) && !(this.not > 0 && Math.abs(this.steer) - this.not < .45)) this.dr = Math.min(.72, this.dr + dt * 1.7); // Drift-Auto: Lenken und Gas reichen, das Heck kommt sanft von selbst
+      else this.dr = Math.max(0, this.dr - dt * (hold ? .16 / P.drift : this.ueb > 0 ? 4.5 : 2.6) * (1 - .4 * Wetter.nass));
+      if (this.hand) {
+        // ueb: wie sehr die Reifen in der Kurve überlastet sind. Normale Kurven bleiben fest, erst nach gut einer Sekunde am Anschlag bricht das Heck aus; Bremsen beschleunigt das
+        const voll = Math.abs(this.steer) > .82 && vf > 15 && !(this.not > 0 && Math.abs(this.steer) - this.not < .45);
+        this.ueb = voll ? Math.min(1, this.ueb + dt * (I.brk > .5 ? 1.5 : .85)) : Math.max(0, this.ueb - dt * 3.5);
+      }
+      const D = smooth(.12, .5, this.dr), gl = grip * Wetter.grip * lerp(HAFT * lage(av, this.hand, off), I.hb ? .56 : this.hand ? lerp(1.55 * lage(av, true, off), 1.75, Wetter.nass) : .88, D), fl = clamp(-vl * lerp(lerp(this.hand ? 21 : 17, 5.5, Wetter.nass), 11, D), -gl, gl), k = kurve(P, grip, vf, this.hand, off) * (this.player ? 1 + (this.hand ? .28 : .14) * I.brk + (this.hand && !I.thr ? .08 : 0) : 1), al = smooth(3, 12, sp) * (vf >= 0 ? 1 : -1);
       // von Hand gelenkt: kurzes Antippen lenkt fein, und das Auto dreht nie hektisch
       const st = this.hand ? Math.sign(this.steer) * Math.pow(Math.abs(this.steer), 1.2) : this.steer, kk = this.hand ? Math.min(k, 2.5 / Math.max(1, av)) : k;
       let wt = st * vf * kk + beta * al * 1.5 + (Math.abs(beta) > .7 ? (beta - Math.sign(beta) * .7) * 5 * al : 0);
       if (D > 0) wt = lerp(wt, fl * Math.cos(beta) / Math.max(6, sp) + (beta + this.steer * (.5 + .13 * P.drift) * (I.hb ? 1.15 : 1) * smooth(5, 16, sp)) * 3.4, D);
-      this.w += (wt - this.w) * (1 - Math.exp(-(D > .3 ? 8 : 16) * dt)); const s0 = Math.hypot(vf, vl); vl += fl * dt; if (D > 0 && !I.hb) { const q = lerp(1, s0 / Math.max(.1, Math.hypot(vf, vl)), D * .55); if (q > 1 && q < 1.05) { vf *= q; vl *= q; } } this.ay = this.w * vf;
+      this.w += (wt - this.w) * (1 - Math.exp(-(D > .3 ? 8 : this.hand ? lerp(22, 16, Wetter.nass) : 16) * dt)); const s0 = Math.hypot(vf, vl); vl += fl * dt; if (D > 0 && !I.hb) { const q = lerp(1, s0 / Math.max(.1, Math.hypot(vf, vl)), D * .55); if (q > 1 && q < 1.05) { vf *= q; vl *= q; } } this.ay = this.w * vf;
     } else { this.w = this.w * Math.exp(-.35 * dt) + this.steer * 1.1 * dt; this.ay = 0; }
     if (this.wet) { const q = Math.exp(-3.2 * dt); vf *= q; vl *= q; } // Wasser bremst
     this.ax = damp(this.ax, ax, 9, dt); this.vf = vf; this.vl = vl;
@@ -108,7 +120,7 @@ class Car {
     // Federweg begrenzen, damit kein Kotflügel in den Reifen eintaucht; die Karosserie kippt um ihre Mitte statt um den Boden
     const frei = s.arch - s.rw + .05 - m.tief, bh = Math.max(this.bh, -frei * .6), neig = Math.abs(this.br) * s.tr / 2 + Math.abs(this.bp) * s.zf, q = Math.min(1, Math.max(0, frei + bh) / Math.max(.001, neig)), br = this.br * q, bp = this.bp * q;
     m.body.rotation.set(bp, 0, br); m.body.position.set(br * .6, bh - m.tief, -bp * .6); this.spin = (this.spin + (this.bo > .05 ? 26 * this.bo : this.in.hb && this.gr ? 0 : this.vf + (this.dr > .4 ? this.in.thr * 14 : 0)) / s.rw * dt) % TAU;
-    const st = this.steer * lerp(.44, .16, clamp(Math.abs(this.vf) / 40, 0, 1)) + (Math.abs(this.beta) > .15 && this.vf > 5 ? clamp(this.beta * .55, -.3, .3) : 0);
+    const st = this.steer * lerp(s.einschlag || .44, .16, clamp(Math.abs(this.vf) / 40, 0, 1)) * (s.quer ? 1 - .9 * smooth(.12, .4, Math.abs(this.beta)) : 1) + (Math.abs(this.beta) > .15 && this.vf > 5 ? clamp(this.beta * (s.quer ? .8 : .55), s.quer ? -.52 : -.3, s.quer ? .52 : .3) : 0);
     m.wheels.forEach((w, i) => { if (i < 2) { w.st.rotation.y = st; w.w.rotation.x = (w.w.rotation.x + this.vf / s.rw * dt) % TAU; } else w.w.rotation.x = this.spin; w.st.position.y = damp(w.st.position.y, s.rw + (this.gr ? clamp(rad[i] - this.hub, -.08, .03) : -.06), 24, dt); });
     const brake = this.in.brk > 0 && this.vf > .5 || this.in.hb; m.tail.emissiveIntensity = damp(m.tail.emissiveIntensity, brake ? 2.4 : .3 + Env.night * .7, 18, dt);
   }

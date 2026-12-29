@@ -2,7 +2,7 @@
 /* Alles, was auf der Insel herumsteht: Bäume, Brücke, Rennstrecke, Stuntpark, Leuchtturm ... */
 
 const Props = (() => {
-  const r = rng(555), T = { kirsche: [], laub: [], tanne: [], bambus: [], palme: [], busch: [], fels: [], zypresse: [], schilf: [], bluete: [], mango: [] }, anim = [], glow = [], blitzer = [], stars = [];
+  const r = rng(555), T = { kirsche: [], laub: [], ahorn: [], tanne: [], bambus: [], palme: [], busch: [], fels: [], zypresse: [], schilf: [], bluete: [], mango: [] }, anim = [], glow = [], blitzer = [], stars = [];
   const ball = { x: World.area('field').x, z: World.area('field').z, r: 1.7 };
   let ms, two, em, scene;
 
@@ -23,13 +23,13 @@ const Props = (() => {
   const NIEDRIG = { busch: 1, schilf: 1, bluete: 1 };
   const menuNah = (x, z) => { if (KARTE.miami) return Math.hypot(x - Miami.START.x, z - Miami.START.z) < 9; const R = World.road('ring'), i = R.b0 - 24; return Math.hypot(x - R.x[i], z - R.z[i]) < 25; };
   function tree(k, x, z, s = 1) {
-    const y = gy(x, z), a = r() * TAU, b = r(); if (!NIEDRIG[k] && menuNah(x, z)) return; T[k].push([x, y - .12, z, s, a, b]);
+    const y = gy(x, z), a = r() * TAU, b = r(); if (!NIEDRIG[k] && menuNah(x, z) || Scheunen.nah(x, z, 15, 3.4)) return; T[k].push([x, y - .12, z, s, a, b]);
     if (k === 'kirsche') Japan.baum(x, z); if (!NIEDRIG[k]) Col.circle(x, z, (k === 'fels' ? 1.25 : k === 'bambus' ? .8 : k === 'zypresse' ? .6 : .4) * s, y + (k === 'fels' ? 1.3 : 6) * s);
   }
   function treeGeo(k) {
-    const m = new Mesher(), br = col('#7a573a'), g0 = k === 'tanne' ? col('#2f5f3a') : k === 'kirsche' ? col('#e0628f') : col('#4b7d2f'), g1 = k === 'tanne' ? col('#4c8a4f') : k === 'kirsche' ? col('#ffc4d9') : col('#8fc04f');
+    const m = new Mesher(), br = col('#7a573a'), g0 = k === 'tanne' ? col('#2f5f3a') : k === 'kirsche' ? col('#e0628f') : k === 'ahorn' ? col('#a3160f') : col('#4b7d2f'), g1 = k === 'tanne' ? col('#4c8a4f') : k === 'kirsche' ? col('#ffc4d9') : k === 'ahorn' ? col('#ff5f24') : col('#8fc04f');
     const blob = (x, y, z, s, sy, lo, hi, det = 1) => { const g = new THREE.IcosahedronGeometry(1, det), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const q = 1 + .16 * noise2(p.getX(i) * 2.1 + x * 3 + 7, p.getZ(i) * 2.1 + p.getY(i) * 1.7 + z * 3); p.setXYZ(i, p.getX(i) * q, p.getY(i) * q, p.getZ(i) * q); } m.add(g, Mesher.mat(x, y, z, s, s * sy, s), (a, b) => mixCol(g0, g1, clamp((b - lo) / (hi - lo), 0, 1))); };
-    if (k === 'laub') { m.cyl(.2, .34, 3, 0, 0, 0, br, 6); m.rod([0, 2.2, 0], [1.1, 3.8, .3], .11, br, 4); blob(0, 4.9, 0, 2.15, .92, 3, 7.4); blob(1.35, 4.1, .5, 1.45, .9, 3, 7.4); blob(-1.25, 4.3, -.55, 1.5, .9, 3, 7.4); blob(.1, 6.1, -.3, 1.4, .85, 3, 7.4); }
+    if (k === 'laub' || k === 'ahorn') { m.cyl(.2, .34, 3, 0, 0, 0, br, 6); m.rod([0, 2.2, 0], [1.1, 3.8, .3], .11, br, 4); blob(0, 4.9, 0, 2.15, .92, 3, 7.4); blob(1.35, 4.1, .5, 1.45, .9, 3, 7.4); blob(-1.25, 4.3, -.55, 1.5, .9, 3, 7.4); blob(.1, 6.1, -.3, 1.4, .85, 3, 7.4); }
     if (k === 'kirsche') { // kurzer krummer Stamm, breite rosa Krone
       const b2 = col('#4d3931'); m.cyl(.2, .33, 1.9, 0, 0, 0, b2, 7); m.rod([0, 1.7, 0], [1.5, 3.7, .4], .13, b2, 5); m.rod([0, 1.6, 0], [-1.3, 3.8, .7], .13, b2, 5); m.rod([0, 1.7, 0], [.1, 4, -1.4], .13, b2, 5);
       for (const [x, y, z, q, sy] of [[0, 5.3, 0, 2, .72], [1.85, 4.35, .55, 1.55, .72], [-1.7, 4.5, .95, 1.5, .74], [.15, 4.4, -1.85, 1.55, .72], [.35, 4.2, 1.95, 1.2, .7], [-1.75, 4.1, -1, 1.1, .72]]) blob(x, y, z, q, sy, 3, 6.6);
@@ -101,7 +101,7 @@ const Props = (() => {
       for (const b in B) {
         const L = B[b], [i, j] = b.split('|').map(Number), h = new THREE.BufferGeometry(); for (const a in g.attributes) h.setAttribute(a, g.attributes[a]); h.setIndex(g.index);
         h.boundingSphere = new THREE.Sphere(new THREE.Vector3((i + .5) * C - HA, 20, (j + .5) * C - HA), C * .75 + 14);
-        const im = new THREE.InstancedMesh(h, mat, L.length); im.frustumCulled = true; im.castShadow = true; im.receiveShadow = k !== 'laub' && k !== 'kirsche';
+        const im = new THREE.InstancedMesh(h, mat, L.length); im.frustumCulled = true; im.castShadow = true; im.receiveShadow = k !== 'laub' && k !== 'ahorn' && k !== 'kirsche';
         L.forEach((t, q) => { d.position.set(t[0], t[1], t[2]); d.rotation.set((t[5] - .5) * .1, t[4], (t[5] * 7 % 1 - .5) * .1); d.scale.set(t[3], t[3] * (.9 + t[5] * .25), t[3]); d.updateMatrix(); im.setMatrixAt(q, d.matrix); if (k === 'fels') c.setRGB(.9 + t[5] * .2, .9 + t[5] * .2, .92 + t[5] * .16); else if (k === 'kirsche') c.setRGB(1 + t[5] * .1, .82 + (t[5] * 13 % 1) * .34, .9 + (t[5] * 29 % 1) * .2); else c.setRGB(.82 + t[5] * .42, .88 + (t[5] * 13 % 1) * .2, .75 + (t[5] * 29 % 1) * .3); im.setColorAt(q, c); });
         scene.add(im); if (KARTE.miami) Fern.dazu(im, (i + .5) * C - HA, (j + .5) * C - HA, (WEIT[k] || 800) + 150);
       }
@@ -149,7 +149,7 @@ const Props = (() => {
       if (!aus) for (const x of [52, 368]) { g.fillStyle = '#ff9dbf'; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU - Math.PI / 2; g.beginPath(); g.arc(x + Math.cos(a) * 12, 66 + Math.sin(a) * 12, 10, 0, TAU); g.fill(); } g.fillStyle = WS; g.beginPath(); g.arc(x, 66, 6, 0, TAU); g.fill(); } else { g.strokeStyle = '#e8301a'; g.lineWidth = 14; g.beginPath(); g.moveTo(24, 250); g.lineTo(396, 30); g.stroke(); }
     }); ort('ort', 0); ort('ortAus', 1);
     const arrow = (key, t, j, dir) => draw(key, 460, 120, g => { const L = dir === 'L', X = v => L ? 460 - v : v, shp = o => { g.beginPath(); g.moveTo(X(4 + o), 4 + o); g.lineTo(X(394 - o * .4), 4 + o); g.lineTo(X(456 - o * 1.4), 60); g.lineTo(X(394 - o * .4), 116 - o); g.lineTo(X(4 + o), 116 - o); g.closePath(); g.fill(); }; g.fillStyle = WS; shp(0); g.fillStyle = BLAU; shp(6); g.fillStyle = WS; g.textAlign = 'center'; jp(g, j, L ? 250 : 210, 48, 36, 340); fit(g, t, L ? 250 : 210, 100, 350, 54); });
-    for (const [k, t, j] of [['renn', 'Rennstrecke', 'サーキット'], ['berg', 'Kaze-Berg', '風山'], ['flug', 'Flugplatz', '空港'], ['stadt', 'Stadtmitte', '市街地'], ['rummel', 'Rummel', 'お祭り'], ['kueste', 'Küstenring', '海岸線'], ['miami', 'Costa Brisa', '大橋']]) { arrow(k + 'L', t, j, 'L'); arrow(k + 'R', t, j, 'R'); }
+    for (const [k, t, j] of [['renn', 'Rennstrecke', 'サーキット'], ['berg', 'Kaze-Berg', '風山'], ['flug', 'Flugplatz', '空港'], ['stadt', 'Stadtmitte', '市街地'], ['rummel', 'Rummel', 'お祭り'], ['kueste', 'Küstenring', '海岸線'], ['miami', 'Costa Brisa', '大橋'], ['pass', 'Momiji-Pass', '紅葉峠']]) { arrow(k + 'L', t, j, 'L'); arrow(k + 'R', t, j, 'R'); }
     for (const v of [50, 80, 100]) draw('v' + v, 128, 128, g => { g.fillStyle = '#d3221c'; g.beginPath(); g.arc(64, 64, 63, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(64, 64, 47, 0, TAU); g.fill(); g.fillStyle = '#12479c'; g.textAlign = 'center'; fit(g, String(v), 64, 87, 78, 68); });
     draw('toge', 128, 128, g => { g.fillStyle = BLK; g.save(); g.translate(64, 64); g.rotate(Math.PI / 4); rr(g, -44, -44, 88, 88, 10); g.fill(); g.fillStyle = '#ffd21a'; rr(g, -40, -40, 80, 80, 8); g.fill(); g.restore(); g.strokeStyle = BLK; g.lineWidth = 9; g.lineJoin = 'round'; g.beginPath(); g.moveTo(52, 96); g.bezierCurveTo(52, 78, 82, 78, 74, 62); g.bezierCurveTo(68, 50, 48, 54, 58, 38); g.stroke(); g.fillStyle = BLK; g.beginPath(); g.moveTo(66, 22); g.lineTo(74, 44); g.lineTo(48, 40); g.fill(); });
     for (const d of ['L', 'R']) draw('kurve' + d, 256, 100, g => { g.fillStyle = '#d4302a'; g.fillRect(0, 0, 256, 100); g.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { const x = 20 + i * 80, f = d === 'R' ? 1 : -1, c = x + 28; g.beginPath(); g.moveTo(c - 24 * f, 8); g.lineTo(c + 6 * f, 8); g.lineTo(c + 34 * f, 50); g.lineTo(c + 6 * f, 92); g.lineTo(c - 24 * f, 92); g.lineTo(c + 4 * f, 50); g.fill(); } });
@@ -244,7 +244,7 @@ const Props = (() => {
   }
   function stunts() {
     const gy0 = 6, S = Math.PI; ramp({ x: -431, z: -10, yaw: 0, w: 8, l: 13, y0: gy0, y1: gy0 + 2.1, p: 1.3 }); ramp({ x: -409, z: 55, yaw: 0, w: 9, l: 20, y0: gy0, y1: gy0 + 4, p: 1.35 });
-    ramp({ x: -420, z: 205, yaw: 0, w: 14, l: 42, y0: gy0, y1: gy0 + 10.5, p: 1.45 }); ramp({ x: -360, z: 98, yaw: 0, w: 11, l: 34, y0: gy0, y1: gy0 + 2.6, top: .34 }); ramp({ x: -342, z: 170, yaw: S / 2, w: 8, l: 12, y0: gy0, y1: gy0 + 2.4, p: 1.3 });
+    ramp({ x: -420, z: 205, yaw: 0, w: 14, l: 42, y0: gy0, y1: gy0 + 10.5, p: 1.45 }); ramp({ x: -360, z: 138, yaw: 0, w: 11, l: 34, y0: gy0, y1: gy0 + 2.6, top: .34 }); ramp({ x: -342, z: 170, yaw: S / 2, w: 8, l: 12, y0: gy0, y1: gy0 + 2.4, p: 1.3 });
     const M = World.MTN; ramp({ x: M.x + 15, z: M.z + 4, yaw: 1.27, w: 9, l: 13, y0: 110.03, y1: 113, p: 1.3, wood: 1 });
     for (const r of World.HOLZ) ramp({ x: r.x, z: r.z, yaw: r.yaw, w: r.w, l: r.l, y0: r.y + .03, y1: r.y + r.h, p: 1.25, wood: 1 });
     // Seebrücke
@@ -425,7 +425,7 @@ leuchtfeuer(x, y + 27.2, z); glow.push([x, y + 27.2, z, 0]);
     anim.push(t => { for (let i = 0; i < stars.length; i++) { const s = stars[i]; d.position.set(s.x, s.y + Math.sin(t * 2 + i) * .18, s.z); d.rotation.y = t * 1.8 + i; d.scale.setScalar(s.got ? .0001 : 1.05); d.updateMatrix(); im.setMatrixAt(i, d.matrix); } im.instanceMatrix.needsUpdate = true; });
   }
 
-  const intern = { get ms() { return ms; }, get two() { return two; }, get scene() { return scene; }, r, T, glow, anim, rail, ramp, roadSign, addBlitzer, stelle, frei, allee, gy, flugzeug, split, leuchtfeuer, publikum, bolzplatz, startLine, gridBoxes };
+  const intern = { get ms() { return ms; }, get two() { return two; }, get scene() { return scene; }, r, T, glow, anim, tor, tree, rail, ramp, roadSign, addBlitzer, stelle, frei, allee, gy, flugzeug, split, leuchtfeuer, publikum, bolzplatz, startLine, gridBoxes };
   function begin(sc) { scene = sc; ms = new Mesher(); two = new Mesher(); Japan.init(scene); dynTypes(); signTexts(); City.drawSigns(); Japan.schilder(); Japan.dynTypes(); }
   function finish(tracks) { raceOnly(tracks); buildTrees(); Japan.teppich(T.kirsche.filter(t => World.roadDist(t[0], t[2]) < 24)); Dyn.build(scene, Mat.plain); glowBuild(); Signs.finish(scene); Neon.finish(scene); split(ms, Mat.plain); split(two, Mat.two); split(Japan.gl, Japan.material, 3000); }
   /* große Sammelgeometrie in Kacheln teilen, damit nur Sichtbares gezeichnet wird */

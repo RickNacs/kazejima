@@ -16,7 +16,7 @@ const Cars = (() => {
       felge: { n: 5, c: [.5, .52, .55], lippe: [.66, .68, .7], o: [-.17, .17], b: .075 }
     },
     kitsune: {
-      name: 'Kitsune', kanji: '狐', info: 'Leichtes 80er-Coupé, der König im Driften', stats: [73, 76, 84, 46],
+      name: 'Kitsune', kanji: '狐', info: 'Leichtes 80er-Coupé, flink und wendig', stats: [73, 76, 84, 46],
       acc: 12.5, top: 65, grip: 17.4, brake: 22, turnR: 4.8, offGrip: .62, offTop: .5, mass: 980, drift: 1.5, cyl: 4, idle: 980, tone: 1.24,
       L: 4.24, rw: .318, tw: .24, zf: 1.27, zr: -1.18, tr: 1.53, arch: .365, panda: .47, hood: [[.984, .5], [.95, .84], [.87, .955], [.62, .99]],
       topL: [[-2.12, .86], [-2.05, .955], [-1.74, 1.0], [-1.2, 1.17], [-.8, 1.285], [-.42, 1.33], [.02, 1.325], [.26, 1.27], [.86, .935], [1.3, .895], [1.86, .84], [2.05, .79], [2.12, .72]],
@@ -77,6 +77,62 @@ const Cars = (() => {
       bot: [[-2.2, .5], [-1.9, .44], [2, .44], [2.26, .54]], roofW: [[-2.2, .77], [-1, .79], [.4, .79], [1, .84]],
       ws: [.95, .46], rwz: [0, 0], side: [.84, -2.02], pillar: [[-.1, -.2], [-1.16, -1.27]], head: [], wing: '', grille: 'gross', rack: 1, clad: 1, spiegel: [.1, .115, .13, 4.5]
     },
+    oni: {
+      name: 'Oni', kanji: '鬼', info: 'Drift-Auto: geht mit Lenken und Gas von selbst quer', stats: [80, 86, 82, 36],
+      acc: 13.6, top: 66, grip: 18, brake: 22.5, turnR: 4.8, offGrip: .62, offTop: .5, mass: 1240, drift: 1.9, quer: 1, cyl: 6, idle: 980, tone: 1.12,
+      L: 4.4, rw: .335, tw: .3, zf: 1.32, zr: -1.22, tr: 1.74, arch: .385, breit: 1, sturz: .075, einschlag: .6, hood: [[.98, .42], [.94, .76], [.85, .92], [.61, .975]],
+      topL: [[-2.2, .84], [-2.12, .95], [-1.75, .985], [-1.38, 1.04], [-.82, 1.235], [-.42, 1.285], [.05, 1.275], [.34, 1.19], [.94, .925], [1.4, .87], [1.85, .775], [2.08, .69], [2.2, .6]],
+      belt: [[-2.2, .8], [-1.95, .9], [-1.2, .905], [-.4, .86], [.7, .845], [1.35, .83], [1.85, .735], [2.1, .65], [2.2, .57]],
+      half: [[-2.2, .82], [-2.08, .88], [-1.4, .9], [-.6, .868], [.4, .868], [1.3, .895], [1.85, .885], [2.06, .84], [2.2, .74]],
+      bot: [[-2.2, .36], [-2.05, .2], [2.05, .17], [2.2, .22]], roofW: [[-2.2, .6], [-1.4, .58], [-.5, .575], [.3, .62], [.94, .74]],
+      ws: [.9, .2], rwz: [-.8, -1.42], side: [.72, -1.2], pillar: [[-.3, -.4]], head: [], wing: 'oni', grille: 'oni',
+      felge: { n: 6, c: [.84, .84, .82], lippe: [.74, .76, .78], o: [-.1, .1], b: .08 }
+    },
+    /* Versteckte Klassiker: stehen in alten Scheunen und Garagen (fund = auf welcher Karte) */
+    hako: {
+      name: 'Hako', kanji: '箱', info: 'Kantiges 70er-Coupé, liebt Landstraßen', stats: [84, 85, 83, 42], fund: 'insel',
+      acc: 13.3, top: 67.5, grip: 18.2, brake: 22, turnR: 5, offGrip: .66, offTop: .54, mass: 1100, drift: 1.3, cyl: 6, idle: 900, tone: 1.02,
+      L: 4.33, rw: .325, tw: .24, zf: 1.3, zr: -1.2, tr: 1.56, arch: .375, flare: [.05, .13], hood: [[.99, .5], [.965, .9], [.88, .975], [.62, .99]],
+      topL: [[-2.16, .84], [-2.12, .93], [-1.6, .965], [-1.28, 1.0], [-.86, 1.27], [-.46, 1.335], [.08, 1.33], [.3, 1.27], [.74, .965], [1.2, .945], [1.9, .91], [2.1, .885], [2.16, .84]],
+      belt: [[-2.16, .82], [-1.9, .9], [-1.1, .905], [-.4, .885], [.7, .89], [1.4, .885], [1.95, .865], [2.16, .82]],
+      half: [[-2.16, .79], [-2.05, .82], [-1.5, .835], [-.6, .825], [.4, .825], [1.3, .83], [1.95, .82], [2.16, .8]],
+      bot: [[-2.16, .4], [-2, .26], [2, .24], [2.16, .36]], roofW: [[-2.1, .6], [-1.4, .59], [-.6, .59], [-.1, .6], [.3, .62], [.74, .7]],
+      ws: [.74, .24], rwz: [-.88, -1.27], side: [.58, -1.16], pillar: [[-.36, -.44]], head: [], wing: 'hako', grille: 'hako', chrom: 1,
+      felge: { n: 8, c: [.05, .052, .056], lippe: [.78, .8, .82], o: [0], b: .13 }
+    },
+    kabuto: {
+      name: 'Kabuto', kanji: '兜', info: 'Kleiner runder Oldtimer, fährt auch über Wiesen', stats: [58, 68, 72, 78], fund: 'insel',
+      acc: 11.2, top: 56, grip: 17.4, brake: 21, turnR: 4.4, offGrip: .86, offTop: .8, mass: 820, drift: 1.1, cyl: 4, idle: 820, tone: .88,
+      L: 3.95, rw: .34, tw: .2, zf: 1.2, zr: -1.18, tr: 1.52, arch: .385, flare: [.15, .16], hood: [[.93, .5], [.8, .8], [.66, .92], [.46, .98]],
+      topL: [[-1.97, .5], [-1.9, .72], [-1.7, .93], [-1.35, 1.15], [-.9, 1.38], [-.4, 1.49], [.05, 1.47], [.36, 1.34], [.66, 1.04], [1.1, .97], [1.5, .86], [1.78, .7], [1.92, .55], [1.97, .45]],
+      belt: [[-1.97, .45], [-1.85, .62], [-1.5, .8], [-.9, .9], [0, .92], [.7, .9], [1.2, .82], [1.65, .68], [1.9, .5], [1.97, .4]],
+      half: [[-1.97, .4], [-1.85, .56], [-1.55, .66], [-1, .7], [0, .72], [.8, .7], [1.4, .64], [1.75, .56], [1.92, .46], [1.97, .36]],
+      bot: [[-1.97, .36], [-1.7, .26], [1.7, .26], [1.97, .34]], roofW: [[-1.9, .3], [-1.5, .44], [-.9, .53], [-.2, .555], [.4, .56], [.7, .58]],
+      ws: [.64, .3], rwz: [-.92, -1.3], side: [.5, -1.0], pillar: [[-.3, -.38]], head: [], wing: '', grille: 'kabuto', chrom: 1, spiegel: [.075, .06, .06, 2.2],
+      felge: { n: 5, c: [.86, .82, .7], lippe: [.8, .82, .84], o: [0], b: .5 }, weisswand: 1
+    },
+    flamingo: {
+      name: 'Flamingo', kanji: '紅鶴', info: '50er-Straßenkreuzer mit Heckflossen und viel Chrom', stats: [76, 88, 64, 44], fund: 'miami',
+      acc: 13, top: 64, grip: 16.6, brake: 20, turnR: 6.1, offGrip: .66, offTop: .55, mass: 1900, drift: 1.35, cyl: 8, idle: 640, tone: .74,
+      L: 5.3, rw: .355, tw: .23, zf: 1.62, zr: -1.52, tr: 1.68, arch: .4, panda: .5, streif: '#f7f3e8', flare: [.012, .16], hood: [[.99, .5], [.96, .86], [.84, .92], [.58, .96]],
+      topL: [[-2.65, .8], [-2.58, .9], [-2.2, .93], [-1.4, .97], [-1.05, 1.1], [-.66, 1.33], [-.2, 1.39], [.2, 1.385], [.44, 1.31], [.78, 1.01], [1.3, .985], [2.1, .95], [2.5, .9], [2.65, .8]],
+      belt: [[-2.65, .78], [-2.2, .9], [-1.2, .915], [0, .905], [1.2, .905], [2.1, .885], [2.5, .85], [2.65, .77]],
+      half: [[-2.65, .86], [-2.4, .92], [-1.5, .945], [-.4, .93], [.8, .935], [1.7, .945], [2.4, .92], [2.65, .86]],
+      bot: [[-2.65, .42], [-2.4, .28], [2.4, .26], [2.65, .38]], roofW: [[-2.6, .6], [-1.4, .6], [-.6, .62], [.2, .66], [.8, .76]],
+      ws: [.78, .38], rwz: [-.68, -1.12], side: [.66, -.98], pillar: [[-.26, -.31]], head: [], wing: 'flossen', grille: 'flamingo', chrom: 1,
+      felge: { n: 12, c: [.72, .74, .76], lippe: [.82, .84, .86], o: [0], b: .1 }, weisswand: 1
+    },
+    corsario: {
+      name: 'Corsario', kanji: '海賊', info: 'Flacher 70er-Keil, sehr schnell und klebt am Boden', stats: [95, 91, 90, 22], fund: 'miami',
+      acc: 13.9, top: 72, grip: 19.4, brake: 23.5, turnR: 5.7, offGrip: .52, offTop: .43, mass: 1350, drift: 1, cyl: 12, idle: 980, tone: 1.18,
+      L: 4.3, rw: .335, tw: .3, zf: 1.3, zr: -1.2, tr: 1.74, arch: .38, flare: [.06, .1], hood: [[.985, .5], [.95, .86], [.86, .96], [.6, .985]],
+      topL: [[-2.15, .84], [-2.1, .93], [-1.7, .97], [-1.0, 1.04], [-.5, 1.085], [-.1, 1.095], [.12, 1.07], [1.05, .74], [1.6, .64], [2.05, .52], [2.15, .46]],
+      belt: [[-2.15, .8], [-1.8, .86], [-1.1, .84], [-.3, .79], [.6, .74], [1.3, .7], [1.8, .58], [2.15, .44]],
+      half: [[-2.15, .9], [-1.9, .945], [-1.2, .95], [-.4, .92], [.5, .895], [1.3, .89], [1.9, .85], [2.15, .8]],
+      bot: [[-2.15, .4], [-1.95, .22], [2, .19], [2.15, .27]], roofW: [[-2.1, .74], [-1.2, .6], [-.3, .55], [.2, .57], [1.05, .72]],
+      ws: [1.03, .16], rwz: [-.56, -.58], side: [.86, -.7], pillar: [[-.34, -.4]], head: [], wing: '', grille: 'keil',
+      felge: { n: 5, c: [.72, .6, .3], lippe: [.78, .66, .36], o: [0], b: .3 }
+    },
     kei: {
       name: 'Kei', info: '', stats: [30, 30, 30, 30], traffic: 1, van: 1,
       acc: 7, top: 36, grip: 13, brake: 15, turnR: 4.6, offGrip: .6, offTop: .5, mass: 850, drift: 1, cyl: 3, idle: 950, tone: 1.35,
@@ -99,7 +155,8 @@ const Cars = (() => {
       ws: [2.0, 1.4], rwz: [0, 0], side: [1.72, -2.05], pillar: [[.86, .76], [-.4, -.5], [-1.3, -1.38]], head: [[2.02, 2.2, 2.2, 3.6]], wing: '', grille: 'klein', twoTone: 1
     }
   };
-  const ORDER = ['skyline', 'kitsune', 'tengu', 'blitz', 'donner', 'flitzer', 'brocken'], PARK = ['kei', 'flitzer', 'kitsune', 'brocken', 'kei', 'tengu', 'donner', 'kei', 'blitz'];
+  const ORDER = ['skyline', 'kitsune', 'tengu', 'blitz', 'donner', 'flitzer', 'brocken', 'oni', 'hako', 'kabuto', 'flamingo', 'corsario'], PARK = ['kei', 'flitzer', 'kitsune', 'brocken', 'kei', 'tengu', 'donner', 'kei', 'blitz'];
+  const RAUCH = [['Weiß', '', '#f4f5f8', null], ['Pink', 'pink', '#ff4fa3', [1, .2, .52]], ['Blau', 'blau', '#3b8dff', [.1, .4, 1]], ['Grün', 'gruen', '#3fdc62', [.12, .85, .25]]]; // Reifenrauch: Name, Kürzel, Farbe im Menü, Farbe der Wolken
   const NEON = [['Aus', ''], ['Pink', '#ff2f8e'], ['Türkis', '#10d8ff'], ['Lila', '#9a40ff'], ['Grün', '#35ff58'], ['Orange', '#ff6a10']]; // Licht unter dem Auto
   const PAINT = [['Feuerrot', '#d11f1a'], ['Sonnengelb', '#ffbe00'], ['Ozeanblau', '#0b5fc4'], ['Giftgrün', '#4fae1c'], ['Orange', '#f05a0c'], ['Türkis', '#0f9f9a'], ['Weiß', '#eef0ee'], ['Silber', '#9aa5ae'], ['Schwarz', '#15171b'], ['Himbeer', '#c2185b'], ['Kirschblüte', '#f59dbd']];
 
@@ -115,7 +172,7 @@ const Cars = (() => {
 
   const cache = {};
   function shellFn(S, kit = 0) {
-    const fw = kit > 1 ? .095 : .028, fb = kit > 1 ? .22 : .16;
+    const fw = S.flare ? S.flare[0] + (kit > 1 ? .06 : 0) : S.breit ? kit > 1 ? .115 : .085 : kit > 1 ? .095 : .028, fb = S.flare ? S.flare[1] : S.breit ? .25 : kit > 1 ? .22 : .16;
     const top = curve(S.topL), belt = curve(S.belt), half = curve(S.half), bot = curve(S.bot), rw = curve(S.roofW), lift = S.lift || 0;
     const HOOD = S.hood || [[.95, .34], [.87, .62], [.74, .82], [.56, .93]];
     return (z) => {
@@ -140,6 +197,9 @@ const Cars = (() => {
     const Z = [...zs].sort((a, b) => a - b).filter((v, i, a) => !i || v - a[i - 1] > .004), R = Z.map(f), inr = (v, a, b) => v > Math.min(a, b) && v < Math.max(a, b);
     // Flächen nach Material sortieren, Normalen je Streifen geglättet
     const nrm = (i, j, s) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], dz = Z[Math.min(R.length - 1, i + 1)] - Z[Math.max(0, i - 1)]; return [a, b, dz]; };
+    // Folie für Aufkleber: dieselben Flächen wie der Lack, mit eigenen Bildkoordinaten (Seiten von der Seite, der Rest von oben gesehen)
+    const kl = new Mesher(), wM = Math.max(...R.map(r => r[2][0])), kF = { z0, z1, y0: Math.min(...R.map(r => r[0][1])), y1: Math.max(...R.map(r => r[3][1])), W: 2 * wM + .02, zf: S.zf, zr: S.zr, arch: S.arch, tuer: (S.side[0] + S.side[1]) / 2, haube: [z1, Math.max(...S.ws)], dach: [Math.min(...S.ws), S.rwz[0] || S.rwz[1] ? Math.max(...S.rwz) : z0] }; { const r = f(kF.tuer); kF.unten = r[0][1]; kF.oben = r[3][1]; kF.umriss = R.map((r, i) => [Z[i], r[0][1], r[3][1]]); }
+    const kH = kF.y1 - kF.y0, kG = 2 * kH + kF.W, kuv = (x, y, z, j, s) => j < 3 ? [s > 0 ? (z1 - z) / (z1 - z0) : (z - z0) / (z1 - z0), 1 - ((s > 0 ? 0 : kH) + kF.y1 - y) / kG] : [(z1 - z) / (z1 - z0), 1 - (2 * kH + kF.W / 2 + x) / kG];
     const strips = [[0, 3], [3, 9]];
     for (const [j0, j1] of strips) {
       const N = R.map((r, i) => { const o = []; for (let j = j0; j <= j1; j++) { const ja = Math.max(j0, j - 1), jb = Math.min(j1, j + 1), ia = Math.max(0, i - 1), ib = Math.min(R.length - 1, i + 1); const du = [r[jb][0] - r[ja][0], r[jb][1] - r[ja][1], 0], dv = [R[ib][j][0] - R[ia][j][0], R[ib][j][1] - R[ia][j][1], Z[ib] - Z[ia]]; let n = [du[1] * dv[2] - du[2] * dv[1], du[2] * dv[0] - du[0] * dv[2], du[0] * dv[1] - du[1] * dv[0]]; const l = Math.hypot(...n) || 1; n = n.map(v => v / l); if (j === 9) n = [0, n[1] < 0 ? -n[1] : n[1], n[2]]; o[j] = n; } return o; });
@@ -155,6 +215,7 @@ const Cars = (() => {
           else if (j === 8 && !S.panda) m = alt;
           for (const s of [1, -1]) {
             const q = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]], b = m.p.length / 3;
+            if (m !== part && (j < 3 || cab < .13 || j > 6)) { const b = kl.p.length / 3; for (const [a, k] of q) { const n = N[a][k]; kl.p.push(R[a][k][0] * s, R[a][k][1], Z[a]); kl.n.push(n[0] * s, n[1], n[2]); kl.c.push(1, 1, 1); kl.u.push(...kuv(R[a][k][0] * s, R[a][k][1], Z[a], j, s)); } s > 0 ? kl.ix.push(b, b + 1, b + 2, b, b + 2, b + 3) : kl.ix.push(b, b + 2, b + 1, b, b + 3, b + 2); }
             for (const [a, k] of q) { m.p.push(R[a][k][0] * s, R[a][k][1], Z[a]); const n = N[a][k]; m.n.push(-n[0] * -s, n[1], n[2]); m.c.push(...c); m.u.push(0, 0); }
             s > 0 ? m.ix.push(b, b + 1, b + 2, b, b + 2, b + 3) : m.ix.push(b, b + 2, b + 1, b, b + 3, b + 2);
           }
@@ -208,6 +269,44 @@ const Cars = (() => {
         patch(part, z1 - .3, z1 - .02, 2.02, 2.95, BLK, 4, 2, .004); patch(hl, z1 - .27, z1 - .02, 2.2, 2.85, [.5, .53, .57], 4, 2, .008); part.box(.2, .012, .3, s * .36, f(1.3)[8][1] - .002, 1.3, BLK, s * .12, .055);
       }
     }
+    if (S.grille === 'oni') { // Dämonengesicht: weites Maul mit Ladeluftkühler und zwei Fangzähnen, schräge böse Augen
+      part.box(wF * 1.5, H * .56, .085, 0, yb + H * .1, zF - .03, BLK); part.box(wF * 1.08, H * .4, .02, 0, yb + H * .12, zF + .014, [.42, .43, .45]); for (let k = 0; k < 5; k++) part.box(wF * 1.1, .009, .028, 0, yb + H * (-.03 + k * .075), zF + .016, BLK); for (const s of [1, -1]) part.box(.05, H * .42, .03, s * wF * .56, yb + H * .12, zF + .014, [.5, .51, .53]);
+      part.box(wF * 1.1, H * .1, .05, 0, yb + H * .74, zF - .02, BLK); part.box(wF * 2.5, .03, .4, 0, yb - .055, z1 - .14, BLK); part.box(.045, .1, .06, wF * .36, yb - .01, zF + .03, [.85, .03, .02]);
+      const auge = (m, za, zb, a0, a1, b0, b1, c, lift, n = 8, k = 4) => { for (const s of [1, -1]) for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const p = (a, b) => { const t = a / n, q = at(f, lerp(za, zb, t), lerp(lerp(a0, b0, t), lerp(a1, b1, t), b / k)); return [(q[0] + lift * .5) * s, q[1] + lift, q[2] + lift * .5]; }, v = [p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j)]; m.quad(...(s > 0 ? v : v.reverse()), c); } };
+      auge(part, z1 - .56, z1 - .06, 2.75, 4.1, 4.3, 6.7, BLK, .005); auge(hl, z1 - .5, z1 - .09, 3.0, 3.75, 4.9, 6.35, [1, 1, 1], .011);
+      for (const s of [1, -1]) { for (const [t0, t1, q] of [[0, .4, .036], [.4, .72, .025], [.72, 1, .013]]) { const p = t => [s * wF * (.6 - .07 * t), yb + H * (.4 - .5 * t), zF + .02 + .012 * t]; part.rod(p(t0), p(t1), q, [.86, .86, .82], 10); } part.box(.16, H * .3, .07, s * wF * .9, yb + H * .12, zF - .05, BLK); for (const [y, l] of [[.3, .3], [.52, .24]]) part.box(.15, .012, l, s * (f(z1 - .3)[2][0] + .005), yb + H * y, z1 - .3, BLK, 0, .2, s * .12); part.rod([s * wF * .6, yb - .05, z1 + .03], [s * wF * .6, yb + H * .2, zF - .01], .008, CHR, 6); }
+      patch(part, 1.02, 1.42, 6.15, 7.3, BLK, 5, 2, .004); for (let k = 0; k < 3; k++) patch(paint, 1.09 + k * .12, 1.13 + k * .12, 6.15, 7.3, [1, 1, 1], 1, 2, .012);
+      for (const s of [1, -1]) { part.box(.028, .012, .028, s * .52, f(1.62)[7][1] + .008, 1.62, CHR); } // Haubenhalter
+    }
+    const leiste = (y, za, zb, c, d = .011, n = 26) => { for (const s of [1, -1]) { let o = null; for (let i = 0; i <= n; i++) { const z = lerp(za, zb, i / n), q = f(z); let k = 0; while (k < 3 && q[k + 1][1] < y) k++; const p = [(lerp(q[k][0], q[k + 1][0], clamp((y - q[k][1]) / Math.max(.001, q[k + 1][1] - q[k][1]), 0, 1)) + .004) * s, y, z]; if (o) part.rod(o, p, d, c, 6); o = p; } } }; // gerade Zierleiste auf fester Höhe
+    const rund = (x, y, r, s, z = zF, k = 1) => { hl.cyl(r, r, .05, s * x, y, z - .005, [1, 1, 1], 20, 0, Math.PI / 2); part.cyl(r + .018 * k, r + .018 * k, .04, s * x, y, z - .012, CHR, 20, 0, Math.PI / 2); };
+    if (S.grille === 'hako') { // schwarzer Kasten mit vier runden Lampen, schmale Chromstoßstange
+      part.box(wF * 1.94, H * .46, .06, 0, yb + H * .47, zF - .025, BLK); for (let k = 0; k < 4; k++) part.box(wF * 1.0, .01, .07, 0, yb + H * (.54 + k * .095), zF - .025, TRIM); part.box(.16, .05, .02, 0, yb + H * .66, zF + .012, [.7, .03, .02]);
+      for (const s of [1, -1]) { rund(wF * .84, yb + H * .7, .078, s, zF + .012); rund(wF * .6, yb + H * .7, .078, s, zF + .012); part.box(.17, .05, .05, s * wF * .78, yb + H * .12, zF - .015, [1, .4, .03]); }
+      part.box(wF * 2.08, .085, .1, 0, yb + H * .24, zF + .01, CHR); part.box(wF * 1.8, .1, .16, 0, yb - .06, z1 - .06, BLK);
+      leiste(.74, 2.1, -2.1, CHR, .009);
+    }
+    if (S.grille === 'kabuto') { // große runde Lampen auf den Kotflügeln, Chrombügel
+      for (const s of [1, -1]) { const z = z1 - .2, q = f(z); const X = .56, Y = .66; hl.cyl(.112, .112, .05, s * X, Y, z + .11, [1, 1, 1], 24, 0, Math.PI / 2 - .12); part.cyl(.132, .132, .05, s * X, Y, z + .1, CHR, 24, 0, Math.PI / 2 - .12); paint.cyl(.13, .1, .34, s * X, Y - .005, z - .22, [1, 1, 1], 24, 0, Math.PI / 2 - .12); part.rod([s * .42, .3, z1 + .02], [s * .42, .5, z1 + .06], .02, CHR, 8); part.rod([s * .42, .3, z0 - .02], [s * .42, .5, z0 - .06], .02, CHR, 8); }
+      for (const [z, d] of [[z1 + .06, -1], [z0 - .06, 1]]) { const P = [-.78, -.6, -.3, 0, .3, .6, .78].map(x => [x, .37, z + d * Math.pow(Math.abs(x) / .78, 3) * .2]); for (let i = 0; i < 6; i++) part.rod(P[i], P[i + 1], .042, CHR, 10); }
+      part.rod([0, .72, 1.75], [0, .98, 1.05], .009, CHR, 6); for (const s of [1, -1]) { const y = .3; part.box(.2, .035, S.zf - S.zr - 2 * S.arch - .05, s * (f(0)[1][0] + .07), y, 0, BLK); part.box(.014, .02, S.zf - S.zr - 2 * S.arch - .05, s * (f(0)[1][0] + .17), y + .012, 0, CHR); }
+      patch(part, .5, -1.0, 2.62, 2.72, CHR, 10, 1, .004); for (let k = 0; k < 6; k++) part.box(.4, .008, .02, 0, f(-1.42 - k * .035)[9][1] + .004, -1.42 - k * .035, BLK, 0, -.6);
+    }
+    if (S.grille === 'flamingo') { // Chromgrill mit Zähnen, Doppellampen, Stoßstange mit Hörnern
+      part.box(wF * 1.86, H * .5, .06, 0, yb + H * .28, zF - .025, BLK); part.box(wF * 1.9, .03, .08, 0, yb + H * .78, zF - .01, CHR); part.box(wF * 1.2, .022, .08, 0, yb + H * .5, zF - .01, CHR); for (let k = -6; k <= 6; k++) part.box(.024, H * .42, .07, k * .085, yb + H * .33, zF - .006, CHR);
+      for (const s of [1, -1]) { rund(wF * .88, yb + H * .6, .082, s, zF + .012); rund(wF * .67, yb + H * .6, .082, s, zF + .012); part.cyl(.055, .075, .14, s * .42, yb + H * .12, zF + .03, CHR, 14, 0, Math.PI / 2); }
+      part.box(wF * 2.16, .13, .13, 0, yb + .0, zF + .02, CHR); part.box(wF * 1.6, .05, .06, 0, yb + .05, zF + .085, [.4, .42, .44]); leiste(.79, 2.5, -2.45, CHR, .013, 34); leiste(.5, .98, -.9, CHR, .01, 8); part.rod([0, .955, 1.75], [0, .945, 2.35], .016, CHR, 8);
+    }
+    if (S.grille === 'keil') { // flache Keilnase, Klappscheinwerfer zu, Lufteinlässe hinter den Türen
+      part.box(wF * 1.8, .09, .07, 0, yb + .03, zF - .025, BLK); part.box(wF * 2.14, .03, .34, 0, yb - .04, z1 - .15, BLK); for (const s of [1, -1]) { hl.box(.3, .045, .03, s * wF * .7, yb + .055, zF + .006, [1, 1, 1]); part.box(.1, .045, .03, s * wF * .93, yb + .055, zF - .0, [1, .4, .03]); }
+      const kl = (m, a, b, c, d, w, l) => patch(m, a, b, c, d, w, 3, 3, l); kl(part, 1.5, 1.84, 4.9, 7.1, BLK, .003); kl(paint, 1.515, 1.825, 5.0, 7.0, [1, 1, 1], .008); patch(part, 1.1, 1.36, 7.4, 8.6, BLK, 2, 2, .004);
+      patch(part, -.62, -.98, 1.5, 3.3, BLK, 4, 4, .005); patch(part, -.74, -1.0, 3.95, 4.9, BLK, 3, 2, .005); for (let k = 0; k < 6; k++) { const z = -.68 - k * .2, y = f(z)[9][1]; part.box(.98 - k * .02, .022, .15, 0, y + .004, z, BLK, 0, .02); }
+      leiste(.5, .86, -.78, BLK, .009, 12);
+    }
+    if (S.breit) for (const a of [S.zf, S.zr]) for (const s of [1, -1]) { // angeschraubte Verbreiterungen: dunkle Fuge mit Schrauben
+      const g = S.arch + .075, P = t => { const z = a + Math.cos(t) * g, y = S.rw + Math.sin(t) * g, q = f(z); let k = 0; while (k < 2 && q[k + 1][1] < y) k++; return [(lerp(q[k][0], q[k + 1][0], clamp((y - q[k][1]) / Math.max(.001, q[k + 1][1] - q[k][1]), 0, 1)) + .002) * s, y, z]; };
+      for (let i = 0; i < 18; i++) part.rod(P(lerp(.32, Math.PI - .32, i / 18)), P(lerp(.32, Math.PI - .32, (i + 1) / 18)), .006, BLK, 5); for (let i = 0; i < 7; i++) { const q = P(lerp(.42, Math.PI - .42, i / 6)); part.cyl(.015, .015, .018, q[0] + s * .004, q[1] - .03, q[2], CHR, 8, 0, 0, Math.PI / 2); }
+    }
     if (S.grille === 'maul') { // großer Lufteinlass, eckige Scheinwerfer
       part.box(wF * 1.2, H * .46, .085, 0, yb + .015, zF - .03, BLK); for (let k = 0; k < 3; k++) part.box(wF * 1.1, .012, .095, 0, yb + H * (.12 + k * .13), zF - .03, [.16, .165, .17]); part.box(wF * .7, H * .15, .06, 0, yb + H * .72, zF - .03, BLK); part.box(wF * 2.3, .04, .34, 0, yb - .07, z1 - .17, TRIM);
       for (const s of [1, -1]) { part.box(.19, H * .36, .085, s * wF * .86, yb + .03, zF - .035, BLK); part.box(.46, H * .33, .06, s * wF * .7, yb + H * .6, zF - .03, BLK); hl.box(.24, H * .23, .06, s * wF * .8, yb + H * .65, zF - .025, [1, 1, 1]); hl.cyl(.055, .055, .05, s * wF * .5, yb + H * .765, zF - .02, [1, 1, 1], 14, 0, Math.PI / 2); part.box(.1, .05, .05, s * wF * .99, yb + H * .52, zF - .09, [1, .3, .02]); part.box(.26, .012, .3, s * .4, f(1.2)[8][1] - .004, 1.2, BLK, 0, .06); }
@@ -220,10 +319,17 @@ const Cars = (() => {
     else if (S.grille === 'sky') { // vier runde Rückleuchten direkt im Blech
       for (const s of [1, -1]) for (const [x, r] of [[.2, .1], [.445, .1]]) { const X = s * (wR - x), Y = y0 + hR * .69; part.cyl(r + .018, r + .018, .03, X, Y, zR + .012, BLK, 24, 0, -Math.PI / 2); tl.cyl(r, r, .045, X, Y, zR + .012, [1, 1, 1], 24, 0, -Math.PI / 2); part.cyl(r * .55, r * .55, .05, X, Y, zR + .012, [.16, .01, .01], 18, 0, -Math.PI / 2); tl.cyl(r * .36, r * .36, .055, X, Y, zR + .012, [1, 1, 1], 14, 0, -Math.PI / 2); } part.box(wR * 1.9, .014, .02, 0, y0 + hR * .4, zR - .002, BLK); part.box(wR * 1.7, hR * .2, .05, 0, y0 + .005, zR + .005, BLK); tl.box(.3, .022, .02, 0, y0 + hR * .86, zR - .004, [1, 1, 1]);
     }
+    else if (S.grille === 'hako') { part.box(wR * 1.92, hR * .4, .03, 0, y0 + hR * .47, zR - .008, BLK); for (const s of [1, -1]) { for (const x of [.17, .37]) { part.cyl(.088, .088, .04, s * (wR - x), y0 + hR * .68, zR + .015, CHR, 20, 0, -Math.PI / 2); tl.cyl(.074, .074, .05, s * (wR - x), y0 + hR * .68, zR + .015, [1, 1, 1], 20, 0, -Math.PI / 2); } } part.box(wR * 2.06, .085, .1, 0, y0 + hR * .16, zR - .01, CHR); }
+    else if (S.grille === 'kabuto') { for (const s of [1, -1]) { const z = z0 + .25; part.cyl(.075, .085, .1, s * .6, .64, z - .0, CHR, 16, 0, -Math.PI / 2 + .3); tl.cyl(.066, .07, .11, s * .6, .64, z - .006, [1, 1, 1], 16, 0, -Math.PI / 2 + .3); } }
+    else if (S.grille === 'flamingo') { part.box(wR * 1.8, hR * .3, .03, 0, y0 + hR * .5, zR - .006, BLK); for (let k = -5; k <= 5; k++) part.box(.02, hR * .26, .04, k * .11, y0 + hR * .52, zR - .01, CHR); part.box(wR * 2.14, .14, .13, 0, y0 + .0, zR - .02, CHR); for (const s of [1, -1]) part.cyl(.1, .1, .1, s * wR * .8, y0 + .07, zR - .05, CHR, 18, 0, -Math.PI / 2); }
+    else if (S.grille === 'keil') { part.box(wR * 1.94, hR * .56, .03, 0, y0 + hR * .4, zR - .008, BLK); for (const s of [1, -1]) for (let k = 0; k < 3; k++) { tl.box(.115, hR * .2, .04, s * (wR - .13 - k * .14), y0 + hR * .62, zR - .014, k === 2 ? [1, .5, .2] : [1, 1, 1]); } for (let k = 0; k < 4; k++) part.box(wR * .7, .012, .045, 0, y0 + hR * (.6 + k * .08), zR - .012, TRIM); }
+    else if (S.grille === 'oni') { // schmales Lichtband, darunter schräge Krallen
+      part.box(wR * 1.92, hR * .42, .03, 0, y0 + hR * .6, zR - .008, BLK); tl.box(wR * 1.8, .022, .04, 0, y0 + hR * .76, zR - .014, [1, 1, 1]); for (const s of [1, -1]) for (let k = 0; k < 3; k++) tl.box(.045, hR * .27, .04, s * (wR - .16 - k * .1), y0 + hR * .57, zR - .014, [1, 1, 1], 0, 0, s * .45); part.box(wR * 1.75, hR * .26, .06, 0, y0 + .01, zR + .008, BLK); part.box(.045, .09, .06, -wR * .3, y0 - .01, zR - .03, [.85, .03, .02]);
+    }
     else if (S.grille === 'maul') { part.box(wR * 1.92, hR * .5, .03, 0, y0 + hR * .46, zR - .008, BLK); for (const s of [1, -1]) for (const [x, r] of [[.17, .094], [.4, .08]]) { const X = s * (wR - x), Y = y0 + hR * .71; part.cyl(r + .02, r + .02, .04, X, Y, zR + .02, TRIM, 20, 0, -Math.PI / 2); tl.cyl(r, r, .05, X, Y, zR + .02, [1, 1, 1], 20, 0, -Math.PI / 2); part.cyl(r * .4, r * .4, .055, X, Y, zR + .02, BLK, 14, 0, -Math.PI / 2); } }
     else for (const s of [1, -1]) { const X = s * (wR - .17); part.box(.21, hR * .42, .03, X, y0 + hR * .47, zR - .006, BLK); tl.box(.18, hR * .2, .04, X, y0 + hR * .665, zR - .012, [1, 1, 1]); part.box(.18, hR * .07, .04, X, y0 + hR * .58, zR - .012, [1, .3, .02]); part.box(.18, hR * .07, .04, X, y0 + hR * .495, zR - .012, [.75, .75, .73]); }
-    if (id !== 'brocken' && id !== 'bulli') { part.box(wR * 1.6, .13, .12, 0, y0 - .065, z0 + .042, TRIM); for (let k = -2; k <= 2; k++) part.box(.02, .12, .16, k * .17, y0 - .1, z0 + .02, BLK); }
-    const py = y0 + (id === 'brocken' ? -.1 : /kante|maul|sky/.test(S.grille) ? .01 : -.03), pr = (/maul|sky/.test(S.grille) ? 1.5 : 1) * [1, 1.25, 1.55][Q.auspuff]; for (const s of /klein|kante|maul|sky/.test(S.grille) && Q.auspuff < 2 ? [1] : [1, -1]) { part.cyl(.055 * pr, .055 * pr, .16, s * wR * .62, py, z0 + .06, CHR, 12, 0, -Math.PI / 2); part.cyl(.043 * pr, .043 * pr, .165, s * wR * .62, py, z0 + .058, BLK, 12, 0, -Math.PI / 2); }
+    if (id !== 'brocken' && id !== 'bulli' && !S.chrom) { part.box(wR * 1.6, .13, .12, 0, y0 - .065, z0 + .042, TRIM); for (let k = -2; k <= 2; k++) part.box(.02, .12, .16, k * .17, y0 - .1, z0 + .02, BLK); }
+    const py = y0 + (id === 'brocken' ? -.1 : /kante|maul|sky|oni/.test(S.grille) ? .01 : -.03), pr = (S.grille === 'oni' ? 1.75 : /maul|sky/.test(S.grille) ? 1.5 : 1) * [1, 1.25, 1.55][Q.auspuff]; for (const s of /klein|kante|maul|sky|oni|hako/.test(S.grille) && Q.auspuff < 2 ? [1] : [1, -1]) { part.cyl(.055 * pr, .055 * pr, .16, s * wR * .62, py, z0 + .06, CHR, 12, 0, -Math.PI / 2); part.cyl(.043 * pr, .043 * pr, .165, s * wR * .62, py, z0 + .058, BLK, 12, 0, -Math.PI / 2); }
     // Bodykit: Frontlippe, Schweller und breiter Heckabschluss
     if (Q.kit) { const b = Q.kit > 1 ? .05 : 0; part.box(wF * 2.16 + b * 2, .03, .42, 0, yb - .09, z1 - .13, BLK); for (const s of [1, -1]) { part.box(.03, .12, .3, s * (wF + .1 + b), yb - .08, z1 - .24, BLK); const W = f((S.zf + S.zr) / 2)[1][0], l = S.zf - S.zr - 2 * S.arch - .02, y = f(0)[0][1]; paint.box(.09, .11, l, s * (W + .015 + b * .6), y - .03, (S.zf + S.zr) / 2, [1, 1, 1]); part.box(.13, .022, l + .06, s * (W + .035 + b * .6), y - .055, (S.zf + S.zr) / 2, BLK); part.box(.14, .012, .1, s * (wF + .02), yb + H * .34, z1 - .2, BLK, 0, .3); } part.box(wR * 1.9 + b * 2, .03, .3, 0, y0 - .08, z0 + .1, BLK); for (let k = -3; k <= 3; k++) part.box(.018, .13, .28, k * .19, y0 - .13, z0 + .06, BLK); }
     // Anbauteile
@@ -238,17 +344,28 @@ const Cars = (() => {
     if (S.wing === 'dach') paint.box(1.12, .04, .3, 0, 1.425, z0 + .2, [1, 1, 1], 0, .1);
     if (S.wing === 'ente') part.box(wR * 1.76, .05, .2, 0, .965, z0 + .12, BLK, 0, .26);
     if (S.wing === 'theke') { paint.box(1.7, .035, .32, 0, 1.33, z0 + .2, [1, 1, 1], 0, .1); paint.box(1.56, .025, .14, 0, 1.2, z0 + .24, [1, 1, 1], 0, .06); for (const s of [1, -1]) { paint.box(.035, .36, .22, s * .7, .99, z0 + .26, [1, 1, 1]); part.box(.02, .2, .38, s * .86, 1.21, z0 + .2, TRIM); } }
+    if (WG === 'hako') part.box(wR * 1.7, .04, .16, 0, dy + .0, z0 + .1, BLK, 0, .3);
+    if (S.wing === 'flossen') for (const s of [1, -1]) { // Heckflossen mit Raketenleuchten
+      const L = [[-1.25, .0], [-1.7, .06], [-2.1, .14], [-2.45, .24], [-2.72, .3]], P = L.map(([z, h], i) => { const q = f(Math.max(z, z0 + .02)); return { z, x: q[4][0] - .02, y: q[3][1] - .02, h: h + .03, w: .075 }; });
+      for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], A = (p, dx, t) => [s * (p.x + dx * (t ? .35 : 1) + (t ? .03 : 0)), t ? p.y + p.h : p.y, p.z], F = (...v) => paint.quad(...(s > 0 ? v : v.reverse()), [1, 1, 1]); F(A(b, a.w, 0), A(a, a.w, 0), A(a, a.w, 1), A(b, a.w, 1)); F(A(a, -a.w, 0), A(b, -a.w, 0), A(b, -a.w, 1), A(a, -a.w, 1)); F(A(b, a.w, 1), A(a, a.w, 1), A(a, -a.w, 1), A(b, -a.w, 1)); part.rod(A(a, 0, 1), A(b, 0, 1), .014, CHR, 6); }
+      const e = P[P.length - 1]; paint.quad(...(s > 0 ? [[s * (e.x + .075), e.y, e.z], [s * (e.x - .075), e.y, e.z], [s * (e.x + .004), e.y + e.h, e.z], [s * (e.x + .056), e.y + e.h, e.z]] : [[s * (e.x - .075), e.y, e.z], [s * (e.x + .075), e.y, e.z], [s * (e.x + .056), e.y + e.h, e.z], [s * (e.x + .004), e.y + e.h, e.z]]), [1, 1, 1]);
+      for (const h of [.07, .17]) { part.cyl(.052, .052, .06, s * (e.x + .01), e.y + h, e.z + .02, CHR, 16, 0, -Math.PI / 2); tl.cyl(.0, .042, .13, s * (e.x + .01), e.y + h, e.z + .01, [1, 1, 1], 16, 0, -Math.PI / 2); }
+    }
+    if (WG === 'oni') { // Entenbürzel und hoher Carbonflügel
+      paint.box(dw * 1.78, .07, .26, 0, dy - .01, z0 + .15, [1, 1, 1], 0, .24); part.box(1.72, .03, .34, 0, dy + .4, z0 + .14, TRIM, 0, .13); part.box(1.7, .035, .03, 0, dy + .44, z0 - .02, BLK); for (const s of [1, -1]) { part.box(.022, .46, .15, s * .42, dy + .0, z0 + .28, BLK, 0, -.22); paint.box(.022, .24, .44, s * .87, dy + .36, z0 + .14, [1, 1, 1]); }
+    }
     if (S.scoop) { paint.box(.52, .085, .62, 0, .955, 1.32, [1, 1, 1], 0, .05); part.box(.44, .055, .02, 0, .972, 1.632, BLK); }
     if (S.rack) { for (const s of [1, -1]) part.box(.05, .05, 1.9, s * .66, 1.95, -.72, TRIM); for (let k = 0; k < 5; k++) part.box(1.36, .035, .05, 0, 1.97, -1.6 + k * .44, TRIM); part.box(1.06, .1, .08, 0, 1.94, .3, TRIM); for (let k = 0; k < 4; k++) hl.cyl(.055, .055, .02, -.39 + k * .26, 1.99, .345, [1, 1, 1], 12, 0, Math.PI / 2); for (const a of [S.zf, S.zr]) for (const s of [1, -1]) for (let i = 0; i < 12; i++) { const u = i / 12 * Math.PI, v = (i + 1) / 12 * Math.PI, g = S.arch + .02, W = f(a)[1][0] - .01; part.rod([s * W, S.rw + Math.sin(u) * g, a + Math.cos(u) * g], [s * W, S.rw + Math.sin(v) * g, a + Math.cos(v) * g], .045, TRIM, 6); } }
     // Kennzeichenplätze (Mitte, Neigung)
-    const plate = { f: [0, S.grille === 'breit' ? yb + H * .26 : S.grille === 'gross' ? yb + .1 : S.grille === 'kante' ? yb + H * .3 : yb + H * .4, z1 + (S.grille === 'gross' ? .14 : /kante|maul|sky/.test(S.grille) ? .052 : .036)], r: [0, id === 'brocken' ? y0 + .1 : S.van ? y0 + .34 : y0 + hR * .3, z0 - (id === 'brocken' ? .075 : .036)], rx: id === 'brocken' ? .52 : 0 };
-    return cache[key] = { S, paint: paint.build(), alt: alt.build(), part: part.build(), hl: hl.build(), tl: tl.build(), plate, rad };
+    const plate = { f: [0, S.grille === 'breit' ? yb + H * .26 : S.grille === 'gross' ? yb + .1 : S.grille === 'kante' ? yb + H * .3 : S.grille === 'hako' ? yb + H * .02 : S.grille === 'flamingo' ? yb + .06 : S.grille === 'kabuto' ? .46 : S.grille === 'keil' ? yb + .06 : yb + H * .4, z1 + (S.grille === 'gross' ? .14 : /hako|flamingo/.test(S.grille) ? .1 : S.grille === 'kabuto' ? .13 : /kante|maul|sky|oni/.test(S.grille) ? .052 : .036)], r: [0, id === 'brocken' ? y0 + .1 : S.van ? y0 + .34 : S.grille === 'kabuto' ? .62 : S.grille === 'flamingo' ? y0 + .07 : S.grille === 'hako' ? y0 + hR * .38 : y0 + hR * .3, z0 - (id === 'brocken' ? .075 : S.grille === 'flamingo' ? .1 : S.grille === 'kabuto' ? .01 : .036)], rx: id === 'brocken' ? .52 : 0 };
+    return cache[key] = { S, paint: paint.build(), alt: alt.build(), part: part.build(), hl: hl.build(), tl: tl.build(), plate, rad, kleb: kl.build(), kF };
   }
   const radCache = {};
   function wheelGeo(id, felge = 0, farbe = 0) {
     const key = [id, felge, farbe].join('|'); if (radCache[key]) return radCache[key]; const S = SPECS[id], m = new Mesher(), r = S.rw, w = S.tw, TY = [.017, .017, .019], F0 = S.felge || (S.clad ? { n: 6, c: [.09, .095, .1], o: [0], b: .2 } : { n: 5, c: [.5, .52, .55], o: [-.13, .13], b: .085 }), FG = RAD[felge] || F0, RM = RADF[farbe] || F0.c, LP = farbe || felge ? (farbe === 2 ? RM : [.62, .64, .67]) : F0.lippe || RM, seg = 28;
     const lathe = (p, c) => { const g = new THREE.LatheGeometry(p.map(q => new THREE.Vector2(q[0], q[1])), seg); g.rotateZ(-Math.PI / 2); m.add(g, new THREE.Matrix4(), c); };
     lathe([[r * .66, -w * .47], [r * .8, -w / 2], [r * .93, -w * .49], [r, -w * .38], [r, w * .38], [r * .93, w * .49], [r * .8, w / 2], [r * .66, w * .47]], TY);
+    if (S.weisswand) for (const s of [1, -1]) lathe([[r * .77, s * w * .492], [r * .77, s * w * .506], [r * .89, s * w * .5], [r * .89, s * w * .486]], [.86, .85, .8]);
     for (const s of [1, -1]) { // Felge: Horn liegt auf dem Reifen auf, dahinter geht das Bett lückenlos bis zur Scheibe
       const X = s * w * .4, k = v => s * w * v; lathe([[r * .755, k(.49)], [r * .75, k(.53)], [r * .72, k(.535)], [r * .7, k(.5)]], LP.map(v => v * 1.2)); lathe([[r * .7, k(.5)], [r * .665, k(.44)], [r * .655, k(.18)]], LP);
       const disc = new THREE.CircleGeometry(r * .66, seg); disc.rotateY(s * Math.PI / 2); m.add(disc, Mesher.mat(s * w * .2, 0, 0, 1, 1, 1), [.02, .021, .023]); const br = new THREE.CircleGeometry(r * .46, 20); br.rotateY(s * Math.PI / 2); m.add(br, Mesher.mat(s * w * .22, 0, 0, 1, 1, 1), [.2, .2, .21]);
@@ -293,11 +410,14 @@ const Cars = (() => {
   function build(id, color, opt = {}) {
     const Q = teil(opt.tune), G = geometry(id, opt.tune), S = G.S, root = new THREE.Group(), body = new THREE.Group(), pm = paintMat(color, Q.lack), am = opt.stripe ? paintMat(opt.stripe, Q.lack) : pm, tm = new THREE.MeshStandardMaterial({ color: '#8d0f0c', emissive: '#ff1a10', emissiveIntensity: .35, roughness: .3 });
     const add = (g, m, p = body) => { const o = new THREE.Mesh(g, m); o.castShadow = true; p.add(o); return o; };
-    add(G.paint, pm).receiveShadow = true; const alt = add(G.alt, am), prt = add(G.part, partMat); add(G.hl, hlMat).castShadow = false; add(G.tl, tm).castShadow = false; prt.receiveShadow = true; root.add(body); const sh = shade(S, shMat.clone()); root.add(sh);
+    add(G.paint, pm).receiveShadow = true; const alt = add(G.alt, am), prt = add(G.part, partMat); add(G.hl, hlMat).castShadow = false; add(G.tl, tm).castShadow = false; prt.receiveShadow = alt.receiveShadow = true; root.add(body); const sh = shade(S, shMat.clone()); root.add(sh);
     // Neonlicht: Schein auf dem Boden und zwei Röhren am Schweller
     const nm = neonMat(opt.neon), nt = new THREE.MeshBasicMaterial({ color: opt.neon || '#000000', toneMapped: false }), ng = new THREE.Mesh(shGeo, nm), tubes = [1, -1].map(q => { const o = new THREE.Mesh(TUBE, nt), z = (S.zf + S.zr) / 2; o.scale.set(.03, .03, S.zf - S.zr - 2 * S.arch - .1); o.position.set(q * (curve(S.half)(z) - .05), curve(S.bot)(z) - .055, z); body.add(o); return o; });
     ng.scale.set(S.tr + 2.5, 1, S.L + 2.1); ng.position.y = .07; ng.renderOrder = 2; root.add(ng); const setNeon = c => { ng.visible = !!c; for (const o of tubes) o.visible = !!c; if (c) { nm.color.set(c); nt.color.set(c); } }; setNeon(opt.neon);
-    const wheels = [[1, S.zf], [-1, S.zf], [1, S.zr], [-1, S.zr]].map(([s, z]) => { const st = new THREE.Group(), w = add(wheelGeo(id, Q.felge, Q.felgf), wheelMat, st); st.position.set(s * G.rad[z === S.zf ? 0 : 1], S.rw, z); root.add(st); return { st, w }; });
+    const wheels = [[1, S.zf], [-1, S.zf], [1, S.zr], [-1, S.zr]].map(([s, z]) => { const st = new THREE.Group(), w = add(wheelGeo(id, Q.felge, Q.felgf), wheelMat, st); st.position.set(s * G.rad[z === S.zf ? 0 : 1], S.rw, z); st.rotation.z = s * (S.sturz || 0) * (z === S.zf ? 1 : .6); root.add(st); return { st, w }; });
+    let folie = null, klebTeil = null; const setKleb = k => { // Aufkleber: die Folie entsteht erst, wenn das Auto welche hat
+      if (typeof Kleber === 'undefined') return; const an = !Kleber.leer(k); if (an && !folie) { folie = Kleber.folie(); klebTeil = new THREE.Mesh(G.kleb, folie.m); klebTeil.receiveShadow = true; body.add(klebTeil); } if (klebTeil) klebTeil.visible = an; if (an) folie.zeichne(k, G.kF);
+    }; if (opt.kleb) setKleb(opt.kleb);
     let pt = null, plates = []; if (opt.plate) { pt = new THREE.MeshLambertMaterial({ map: plateTex(opt.plate) }); for (const [p, ry] of [[G.plate.f, 0], [G.plate.r, Math.PI]]) { const o = new THREE.Mesh(plateGeo, pt); o.position.set(p[0] + (ry && G.plate.rx ? G.plate.rx : 0), p[1], p[2]); o.rotation.y = ry; body.add(o); plates.push(o); } }
     return {
       id, S, root, body, wheels, tail: tm, tief: Q.tief * .027, ton: [1, .88, .76][Q.auspuff], knall: Q.auspuff,
@@ -306,9 +426,9 @@ const Cars = (() => {
         SQ.copy(root.quaternion).invert(); sh.position.set(0, .08 - h, 0).applyQuaternion(SQ); sh.quaternion.copy(SQ).multiply(SY.setFromAxisAngle(UP, root.rotation.y)); ng.position.copy(sh.position); ng.quaternion.copy(sh.quaternion);
       },
       paint(c) { tint(pm, c, Q.lack); }, stripe(c) { alt.material = c ? (alt.material === pm ? paintMat(c, Q.lack) : alt.material) : pm; if (c) tint(alt.material, c, Q.lack); },
-      neon: setNeon,
+      neon: setNeon, kleb: setKleb,
       plate(t) { if (!pt) return; pt.map.dispose(); pt.map = plateTex(t); pt.needsUpdate = true; },
-      dispose() { root.removeFromParent(); sh.material.dispose(); nm.dispose(); nt.dispose(); pm.dispose(); tm.dispose(); if (pt) { pt.map.dispose(); pt.dispose(); } }
+      dispose() { root.removeFromParent(); if (folie) folie.weg(); sh.material.dispose(); nm.dispose(); nt.dispose(); pm.dispose(); tm.dispose(); if (pt) { pt.map.dispose(); pt.dispose(); } }
     };
   }
   /* Parkende Autos: alle gleichen Modelle zusammen zeichnen */
@@ -323,5 +443,5 @@ const Cars = (() => {
     }
   }
   const hood = {}; for (const id in SPECS) { const z = SPECS[id].ws[0]; hood[id] = { z: z - .06, y: curve(SPECS[id].topL)(z) + .47, back: SPECS[id].L / 2 + .1, up: curve(SPECS[id].topL)(-1.2) + .1 }; } // Blick über die Motorhaube: knapp vor der Frontscheibe, beim Umsehen hinter dem Heck
-  return { SPECS, ORDER, LEISTUNG, OPTIK, teil, tuned, werte, PAINT, NEON, GOLD, ROSE, hood, shade(v) { dark = v; if (shMat) shMat.opacity = v; }, init, build, parked, geometry };
+  return { SPECS, ORDER, LEISTUNG, OPTIK, teil, tuned, werte, PAINT, NEON, RAUCH, GOLD, ROSE, hood, shade(v) { dark = v; if (shMat) shMat.opacity = v; }, init, build, parked, geometry };
 })();

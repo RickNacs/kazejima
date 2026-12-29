@@ -102,18 +102,18 @@ const Mat = {
     this.plain = new THREE.MeshLambertMaterial({ vertexColors: true });
     this.two = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     this.white = new THREE.MeshLambertMaterial({ color: '#f1f0ea', polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-    this.glow = new THREE.MeshBasicMaterial({ vertexColors: true });
+    Wetter.nasse(this.white); this.glow = new THREE.MeshBasicMaterial({ vertexColors: true });
     this.asphalt = new THREE.MeshLambertMaterial({ map: canvasTex(512, 512, (g, w, h) => {
       g.fillStyle = '#606266'; g.fillRect(0, 0, w, h); const r = rng(8);
       for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${r() < .5 ? '20,20,22' : '150,150,150'},.05)`; g.fillRect(r() * w, r() * h, 40 + r() * 120, 30 + r() * 80); }
       for (let i = 0; i < 6; i++) { g.strokeStyle = 'rgba(28,28,30,.4)'; g.lineWidth = 1.4; g.beginPath(); let x = r() * w, y = r() * h; g.moveTo(x, y); for (let k = 0; k < 8; k++) g.lineTo(x += (r() - .5) * 60, y += (r() - .3) * 40); g.stroke(); }
       grain(g, w, h, 20);
     }, true) });
-    this.paving = new THREE.MeshLambertMaterial({ vertexColors: true, map: canvasTex(256, 256, (g, w, h) => {
+    Wetter.nasse(this.asphalt); this.paving = new THREE.MeshLambertMaterial({ vertexColors: true, map: canvasTex(256, 256, (g, w, h) => {
       g.fillStyle = '#d6d2c8'; g.fillRect(0, 0, w, h); const r = rng(4);
       for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const v = 205 + r() * 26 | 0; g.fillStyle = `rgb(${v},${v - 3},${v - 11})`; g.fillRect(x * 64 + 2 + (y % 2) * 0, y * 64 + 2, 60, 60); }
       grain(g, w, h, 14);
-    }, true) });
+    }, true) }); Wetter.nasse(this.paving);
   }
 };
 
