@@ -5,7 +5,7 @@ const Cars = (() => {
   /* top = Mittellinie von oben, belt = Gürtellinie, half = halbe Breite, bot = Unterkante; jeweils [z, Wert], z = Fahrtrichtung */
   const SPECS = {
     skyline: {
-      name: 'Nissan Skyline', kanji: '空', info: 'Japan-Legende mit Allrad und Biturbo', stats: [90, 93, 93, 44],
+      name: 'Sora', kanji: '空', info: 'Japan-Legende mit Allrad und Biturbo', stats: [90, 93, 93, 44],
       acc: 14.4, top: 70, grip: 19.8, brake: 24, turnR: 5.2, offGrip: .7, offTop: .56, mass: 1540, drift: 1.05, cyl: 6, idle: 900, tone: 1.06,
       L: 4.6, rw: .35, tw: .28, zf: 1.42, zr: -1.25, tr: 1.66, arch: .4, hood: [[.985, .45], [.955, .8], [.87, .94], [.63, .985]],
       topL: [[-2.3, .92], [-2.24, 1.01], [-1.75, 1.045], [-1.46, 1.065], [-.86, 1.33], [-.4, 1.385], [.1, 1.372], [.4, 1.29], [.98, 1.0], [1.5, .965], [2, .905], [2.2, .855], [2.3, .76]],
@@ -180,7 +180,7 @@ const Cars = (() => {
       const yt = top(z), yb = Math.max(belt(z), y0 + .05), c = smooth(.07, .26, yt - yb), wr = Math.min(rw(z), w - .1), q = [[w - .045, y0], [w - .008, S.panda ? Math.max(y0 + .012, Math.min(S.panda, lerp(y0, yb, .6))) : lerp(y0, yb, .32)], [w, lerp(y0, yb, .68)], [w - .024, yb]];
       const cab = [[w - .07, yb + .022], [lerp(w - .07, wr, .84), lerp(yb, yt, .8)], [wr + .005, lerp(yb, yt, .925)], [wr * .86, yt - .014]];
       for (let i = 0; i < 4; i++) q.push([lerp(w * HOOD[i][0], cab[i][0], c), lerp(lerp(yb, yt, HOOD[i][1]), cab[i][1], c)]);
-      q.push([.27, yt - .003], [0, yt]); return q;
+      q.push([Math.min(.27, q[7][0] * .8), yt - .003], [0, yt]); return q;
     };
   }
   /* Punkt auf der Karosserie: z längs, u um den Querschnitt (0 Schweller ... 9 Dachmitte) */
@@ -357,7 +357,7 @@ const Cars = (() => {
     if (S.scoop) { paint.box(.52, .085, .62, 0, .955, 1.32, [1, 1, 1], 0, .05); part.box(.44, .055, .02, 0, .972, 1.632, BLK); }
     if (S.rack) { for (const s of [1, -1]) part.box(.05, .05, 1.9, s * .66, 1.95, -.72, TRIM); for (let k = 0; k < 5; k++) part.box(1.36, .035, .05, 0, 1.97, -1.6 + k * .44, TRIM); part.box(1.06, .1, .08, 0, 1.94, .3, TRIM); for (let k = 0; k < 4; k++) hl.cyl(.055, .055, .02, -.39 + k * .26, 1.99, .345, [1, 1, 1], 12, 0, Math.PI / 2); for (const a of [S.zf, S.zr]) for (const s of [1, -1]) for (let i = 0; i < 12; i++) { const u = i / 12 * Math.PI, v = (i + 1) / 12 * Math.PI, g = S.arch + .02, W = f(a)[1][0] - .01; part.rod([s * W, S.rw + Math.sin(u) * g, a + Math.cos(u) * g], [s * W, S.rw + Math.sin(v) * g, a + Math.cos(v) * g], .045, TRIM, 6); } }
     // Kennzeichenplätze (Mitte, Neigung)
-    const plate = { f: [0, S.grille === 'breit' ? yb + H * .26 : S.grille === 'gross' ? yb + .1 : S.grille === 'kante' ? yb + H * .3 : S.grille === 'hako' ? yb + H * .02 : S.grille === 'flamingo' ? yb + .06 : S.grille === 'kabuto' ? .46 : S.grille === 'keil' ? yb + .06 : yb + H * .4, z1 + (S.grille === 'gross' ? .14 : /hako|flamingo/.test(S.grille) ? .1 : S.grille === 'kabuto' ? .13 : /kante|maul|sky|oni/.test(S.grille) ? .052 : .036)], r: [0, id === 'brocken' ? y0 + .1 : S.van ? y0 + .34 : S.grille === 'kabuto' ? .62 : S.grille === 'flamingo' ? y0 + .07 : S.grille === 'hako' ? y0 + hR * .38 : y0 + hR * .3, z0 - (id === 'brocken' ? .075 : S.grille === 'flamingo' ? .1 : S.grille === 'kabuto' ? .01 : .036)], rx: id === 'brocken' ? .52 : 0 };
+    const plate = { f: [0, S.grille === 'breit' ? yb + H * .26 : S.grille === 'gross' ? yb + .1 : S.grille === 'kante' ? yb + H * .3 : S.grille === 'hako' ? yb + H * .02 : S.grille === 'flamingo' ? yb + .06 : S.grille === 'kabuto' ? .46 : S.grille === 'keil' ? yb + .06 : yb + H * .4, z1 + (S.grille === 'gross' ? .14 : S.grille === 'flamingo' ? .13 : S.grille === 'hako' ? .1 : S.grille === 'kabuto' ? .13 : /kante|maul|sky|oni/.test(S.grille) ? .052 : .036)], r: [0, id === 'brocken' ? y0 + .1 : S.van ? y0 + .34 : S.grille === 'kabuto' ? .62 : S.grille === 'flamingo' ? y0 + .07 : S.grille === 'hako' ? y0 + hR * .16 + .172 : y0 + hR * .3, z0 - (id === 'brocken' ? .075 : S.grille === 'flamingo' ? .1 : S.grille === 'kabuto' ? .01 : S.grille === 'hako' ? .05 : .036)], rx: id === 'brocken' ? .52 : 0 };
     return cache[key] = { S, paint: paint.build(), alt: alt.build(), part: part.build(), hl: hl.build(), tl: tl.build(), plate, rad, kleb: kl.build(), kF };
   }
   const radCache = {};

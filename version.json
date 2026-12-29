@@ -1,6 +1,6 @@
 {
-  "version": 22,
-  "neu": "1.5.0: Regen, Tag und Nacht, neue Autos, Geister, Aufkleber und Fotomodus",
+  "version": 23,
+  "neu": "1.5.1: Sora und reparierte Kennzeichen",
   "dateien": [
     "index.html",
     "css/style.css",
@@ -40,7 +40,7 @@
     "bilder/kazejima.jpg": "d14a01f1901c78180256e2651039a75d96d5d3e9053804e4273265fbd7fa62f5",
     "bilder/costa-brisa.jpg": "40a48ff45377e14b1acc094f69ee11cf20cac362aee8468deebfc669b3d2af8c",
     "js/util.js": "eab011720bbbd14ef7b52682b9e91c687846012d716fe8c21e4f06270932daec",
-    "js/neues.js": "d70cb41930c9e408b9cb69339d6b3d03b9b3e0fe1f2d9e52ac1a32471295a19d",
+    "js/neues.js": "be6e3c9546592af8f34e632ba113ff6b994257271162bce488a55d8b028e32a7",
     "js/karten.js": "c0ce1e83f0ec7bb8bf86168bf1c9003bf2997c4c6f056deb0592f696c3e4d2aa",
     "js/world.js": "78824dd62750c198c3e3388844a8148688f685e0b2acc823ce077438e03385fd",
     "js/env.js": "2ab4be3563370112a9931383605932d4df8e561f74f1877b2af1a9b32f7eb010",
@@ -58,13 +58,13 @@
     "js/drift.js": "fc3e12825e60a07f5fe19640aa30161c82ed3f490d05c802144958edc68d739f",
     "js/tracks.js": "44edfa71b2c281f14850a0e61e27061d954195df2c943384cca3e2e2c602f64f",
     "js/kleber.js": "d0f7cc7582373f2de5fa4c760f0feea6523d028ae4e0b7694089b9fa95dcbdb4",
-    "js/cars.js": "053fc60ed1d7e39ed0e26ff1ce6267d96a96972b8aac76aca1e14dd082039088",
+    "js/cars.js": "aa6e6143de2a9deb307a99f133014fba08b5d86f51de023eab3cd19c244aa5c2",
     "js/physics.js": "829d1a1c164eddeaeca93c85bcc198903d8a7bcb364ea2b2c55f304002493a33",
     "js/ai.js": "2c7e3079cde90dd783b6b7fa92522269d70ad9e61a12405cbf455d7033b3a60a",
     "js/npc.js": "beddbb8550c9ba1cbecc729af99e23daad7cc6f13111732552508feab6ec4cdd",
     "js/auftrag.js": "fdb0d7344d6b5801e536f293e868067ff609a24d7ad63cf672f3e40ca593859a",
     "js/fx.js": "f123b05dd966beb3854345f37c8e8fa2c2bf22e8237c2f38456f43f166420f3a",
     "js/hud.js": "42b77af2ca592b967fe7d8ade254ccd2a2427a803535f8a1770115332e4115d3",
-    "js/game.js": "959751a9a30be575767d26d6516cef6a0db86f5d3b754a4c4b2d75cb7d71585c"
+    "js/game.js": "0f6bb0b159652340096221c80acebe417207085cebb3fe3a691bdf1682873dc2"
   }
 }

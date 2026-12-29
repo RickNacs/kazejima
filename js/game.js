@@ -170,7 +170,7 @@
   }
 
   /* ---------- eigenes Auto ---------- */
-  const schild = () => S.plate || Cars.SPECS[S.car].name.replace('Nissan ', ''); // Kennzeichen: eigener Text, sonst der Name vom Auto
+  const schild = () => S.plate || Cars.SPECS[S.car].name; // Kennzeichen: eigener Text, sonst der Name vom Auto
   const streif = (id, c) => Cars.SPECS[id].streif || stripeFor(c);
   const stripeFor = c => { const q = new THREE.Color(c); return q.r * .3 + q.g * .6 + q.b * .1 > .3 ? '#15171b' : '#f4f2ec'; };
   function newMe() {
