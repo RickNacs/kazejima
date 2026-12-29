@@ -395,7 +395,7 @@ leuchtfeuer(x, y + 27.2, z); glow.push([x, y + 27.2, z, 0]);
   /* ---------- Absperrungen, die nur im Rennen stehen ---------- */
   function raceOnly(tracks) {
     for (const t of tracks) {
-      const g = new THREE.Group(), m = new Mesher(), R = t.path; g.visible = false; t.group = g; scene.add(g); if (t.id === 'track') continue;
+      const g = new THREE.Group(), m = new Mesher(), R = t.path; g.visible = false; t.group = g; scene.add(g); if (t.id === 'track' || t.drift) continue;
       const [a, b] = gantry(R, t.start, t.w / 2 + 1.6, m, false); for (const q of [a, b]) Col.seg(q[0], q[2], q[0], q[2] + .1, .75, q[1] + 6, t.id); startLine(R, t.start, t.w - .4, m); gridBoxes(R, t.start, m);
       const yaw = Math.atan2(R.tx[t.start], R.tz[t.start]), sg = new Mesher(), sign = (key, x, y, z, yw, w, h) => { const u = Signs.draw(key), rx = Math.cos(yw) * w / 2, rz = -Math.sin(yw) * w / 2; sg.quad([x - rx, y, z - rz], [x + rx, y, z + rz], [x + rx, y + h, z + rz], [x - rx, y + h, z - rz], [1, 1, 1], u); };
       for (const s of [0, Math.PI]) sign('ziel', R.x[t.start] + Math.sin(yaw + s) * .65, R.y[t.start] + GATE * .745, R.z[t.start] + Math.cos(yaw + s) * .65, yaw + s, 12.6, 1.66);

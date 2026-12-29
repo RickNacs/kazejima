@@ -8,12 +8,12 @@
 
   /* ---------- Spielstand (bleibt im Browser gespeichert) ---------- */
   const KEY = 'vollgas-insel-v1', MI = KARTE.miami, STERNE = MI ? 'starsM' : 'stars', VOR = MI ? 'm' : '', STR = MI ? 'trackM' : 'track'; // jede Karte hat eigene Sterne und Rekordblitze
-  const S = { stand: 3, car: 'skyline', tune: {}, paint: { skyline: '#0b5fc4', kitsune: '#eef0ee', tengu: '#15171b', blitz: '#d11f1a', donner: '#f05a0c', flitzer: '#ffbe00', brocken: '#4fae1c' }, stripe: { skyline: false, kitsune: true, tengu: false, blitz: false, donner: true, flitzer: false, brocken: false }, neon: { skyline: '#10d8ff', kitsune: '#ff2f8e', tengu: '#10d8ff', blitz: '', donner: '', flitzer: '', brocken: '' }, plate: '', zeit: 'tag', track: 'track', trackM: 'mtrack', level: 1, laps: { track: 3, ring: 1, city: 3, mtrack: 3, mring: 1, mcity: 3 }, sound: true, music: true, lautT: 70, lautM: 70, grafik: 'auto', hilfe: 'an', cam: 0, best: {}, lap: {}, stars: [], starsM: [], radar: {}, jump: 0, drift: 0, burnout: 0, auftr: 0, herz: 0 };
+  const S = { stand: 3, car: 'skyline', tune: {}, paint: { skyline: '#0b5fc4', kitsune: '#eef0ee', tengu: '#15171b', blitz: '#d11f1a', donner: '#f05a0c', flitzer: '#ffbe00', brocken: '#4fae1c' }, stripe: { skyline: false, kitsune: true, tengu: false, blitz: false, donner: true, flitzer: false, brocken: false }, neon: { skyline: '#10d8ff', kitsune: '#ff2f8e', tengu: '#10d8ff', blitz: '', donner: '', flitzer: '', brocken: '' }, plate: '', zeit: 'tag', track: 'track', trackM: 'mtrack', level: 1, laps: { track: 3, ring: 1, city: 3, mtrack: 3, mring: 1, mcity: 3, mdrift: 1 }, sound: true, music: true, lautT: 70, lautM: 70, grafik: 'auto', hilfe: 'an', cam: 0, best: {}, lap: {}, stars: [], starsM: [], radar: {}, jump: 0, drift: 0, driftM: 0, burnout: 0, auftr: 0, herz: 0 };
   function take(o) { // gespeicherten Stand übernehmen, Unpassendes auslassen
     if (o) for (const k in S) { const a = S[k], b = o[k]; if (b == null || typeof a !== typeof b || Array.isArray(a) !== Array.isArray(b)) continue; S[k] = typeof a === 'object' && !Array.isArray(a) ? Object.assign(a, b) : b; }
     if (o && !(o.stand >= 2)) { S.car = 'skyline'; S.plate = ''; } // nach der Tuning-Erweiterung einmal das neue Auto zeigen
     if (o && !(o.stand >= 3) && S.plate === 'RickNacs') S.plate = ''; S.stand = 3; // das alte Standard-Kennzeichen wird einmal zum Autonamen
-    if (!Cars.ORDER.includes(S.car)) S.car = 'skyline'; if (!Env.TIMES[S.zeit]) S.zeit = 'tag'; S.stars = S.stars.filter(i => i >= 0); S.starsM = S.starsM.filter(i => i >= 0); if (!['mtrack', 'mring', 'mcity'].includes(S.trackM)) S.trackM = 'mtrack'; if (!['track', 'ring', 'city'].includes(S.track)) S.track = 'track'; for (const k of ['lautT', 'lautM']) S[k] = S[k] >= 5 && S[k] <= 100 ? S[k] : 70;
+    if (!Cars.ORDER.includes(S.car)) S.car = 'skyline'; if (!Env.TIMES[S.zeit]) S.zeit = 'tag'; S.stars = S.stars.filter(i => i >= 0); S.starsM = S.starsM.filter(i => i >= 0); if (!['mtrack', 'mring', 'mcity', 'mdrift'].includes(S.trackM)) S.trackM = 'mtrack'; if (!['track', 'ring', 'city'].includes(S.track)) S.track = 'track'; for (const k of ['lautT', 'lautM']) S[k] = S[k] >= 5 && S[k] <= 100 ? S[k] : 70;
   }
   try { take(JSON.parse(localStorage.getItem(KEY))); } catch (e) { /* ohne Speicher geht es auch */ }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
@@ -22,15 +22,15 @@
   const fkey = m => 'kazejima-fahrt' + (m ? '-miami' : ''), FKEY = fkey(MI), FALT = 'chronon-fahrt', rund = v => Math.round(v * 1000) / 1000, ort = c => ({ x: rund(c.x), z: rund(c.z), yaw: rund(c.yaw), vx: rund(c.vx), vz: rund(c.vz), nitro: rund(c.nitro) });
   function fahrtJetzt() {
     if (state === 'free') return { art: 'frei', ich: ort(me) }; if (state !== 'race' || !race || race.over) return null; const R = race;
-    return { art: 'rennen', strecke: R.t.id, runden: R.laps, stufe: R.level, zeit: R.time, autos: R.list.map(e => ({ ...ort(e.c), id: e.c.id, name: e.c.name, farbe: e.c.farbe, i: e.i, last: e.last, cnt: e.cnt, pr: e.pr, done: e.done, t0: e.t0, best: e.best, fin: e.fin, wait: e.wait, spread: e.spread, good: e.good, ai: e.a ? e.a.i : 0, bias: e.a ? e.a.bias : 0 })) };
+    return { art: 'rennen', strecke: R.t.id, runden: R.laps, stufe: R.level, zeit: R.time, punkte: R.punkte.map(rund), autos: R.list.map(e => ({ ...ort(e.c), id: e.c.id, name: e.c.name, farbe: e.c.farbe, i: e.i, last: e.last, cnt: e.cnt, pr: e.pr, done: e.done, t0: e.t0, best: e.best, fin: e.fin, wait: e.wait, spread: e.spread, good: e.good, ai: e.a ? e.a.i : 0, bias: e.a ? e.a.bias : 0 })) };
   }
   try { const alt = localStorage.getItem(FALT); if (alt) { if (!localStorage.getItem(FKEY)) localStorage.setItem(FKEY, alt); localStorage.removeItem(FALT); } } catch (e) { } // Fahrt aus der Zeit vor dem neuen Namen
   let merkZeit = 0; function merken() { if (!me || state === 'load' || state === 'shop' || fading) return; const f = fahrtJetzt(); try { if (f) localStorage.setItem(FKEY, JSON.stringify(f)); else localStorage.removeItem(FKEY); } catch (e) { } }
   function fahrtLesen(o) {
     const zahl = (q, ...k) => k.every(n => Number.isFinite(q[n])), da = q => q && zahl(q, 'x', 'z', 'yaw', 'vx', 'vz', 'nitro') && Math.max(Math.abs(q.x), Math.abs(q.z)) < World.HALF + 200 || zahl(q, 'x', 'z') && Math.abs(q.z - MEER.tor[1]) < 200 && q.x * MEER.raus > 0 && q.x * MEER.raus < MEER.tor[0] * MEER.raus;
     try { if (!o) o = JSON.parse(localStorage.getItem(FKEY)); } catch (e) { return null; } if (!o) return null; if (o.art === 'frei') return da(o.ich) ? o : null;
-    if (o.art !== 'rennen' || !Tracks.list.some(t => t.id === o.strecke) || !zahl(o, 'runden', 'stufe', 'zeit') || !(o.stufe in [0, 1, 2]) || !Array.isArray(o.autos) || o.autos.length !== 6) return null; const n = Tracks.get(o.strecke).path.n;
-    return o.autos.every((a, k) => da(a) && zahl(a, 'i', 'last', 'cnt', 'pr', 'done', 't0', 'best', 'fin', 'wait', 'spread', 'good', 'ai', 'bias') && [a.i, a.last, a.good, a.ai].every(i => Number.isInteger(i) && i >= 0 && i < n) && Cars.ORDER.includes(a.id) && (k === 5 || typeof a.name === 'string' && a.name.includes('-') && typeof a.farbe === 'string')) ? o : null;
+    if (o.art !== 'rennen' || !Tracks.list.some(t => t.id === o.strecke) || !zahl(o, 'runden', 'stufe', 'zeit') || !(o.stufe in [0, 1, 2]) || !Array.isArray(o.autos) || o.autos.length !== (Tracks.get(o.strecke).drift ? 1 : 6)) return null; const n = Tracks.get(o.strecke).path.n;
+    return o.autos.every((a, k) => da(a) && zahl(a, 'i', 'last', 'cnt', 'pr', 'done', 't0', 'best', 'fin', 'wait', 'spread', 'good', 'ai', 'bias') && [a.i, a.last, a.good, a.ai].every(i => Number.isInteger(i) && i >= 0 && i < n) && Cars.ORDER.includes(a.id) && (k === o.autos.length - 1 || typeof a.name === 'string' && a.name.includes('-') && typeof a.farbe === 'string')) ? o : null;
   }
   const hin = (c, q) => { c.place(q.x, q.z, q.yaw); c.vx = q.vx; c.vz = q.vz; c.nitro = clamp(q.nitro, 0, 1); };
   function weiter(o) {
@@ -232,15 +232,15 @@
   function gegnerBasis() { const a = Cars.SPECS[S.car], b = Cars.tuned(S.car, S.tune[S.car]), o = {}; for (const k of ['top', 'acc', 'grip', 'brake', 'turnR']) o[k] = (a[k] + b[k]) / 2; return o; }
   function startRace(alt) {
     clearAll(); newMe(); const t = Tracks.get(S[STR]), laps = alt ? alt.runden : S.laps[t.id], lv = alt ? alt.stufe : S.level, sk = [.12, .5, .95][lv], names = mix(NAMES), basis = gegnerBasis(), ids = mix([...Cars.ORDER, 'kitsune', 'tengu']), cols = mix(Cars.PAINT.map(p => p[1]).filter(c => c !== me.farbe)); t.group.visible = true; Col.group = t.id;
-    if (alt) alt.autos.forEach((a, k) => { if (k < 5) { names[k] = a.name; ids[k] = a.id; cols[k] = a.farbe; } });
-    race = { t, laps, level: lv, list: [], time: -4.4, over: 0, wrong: 0, order: [], tick: 0, me: null };
-    for (let k = 0; k < 6; k++) {
-      const mine = k === 5, c = mine ? me : new Car(ids[k], cols[k], { name: names[k], plate: names[k].split('-')[1], stripe: k % 2 || ids[k] === 'kitsune' ? stripeFor(cols[k]) : null, neon: k % 2 ? Cars.NEON[1 + k % 5][1] : '' }), i = grid(c, t, k); if (!mine) { c.farbe = cols[k]; scene.add(c.model.root); c.on = { hit(q, v, x, y, z) { if (Math.hypot(x - me.x, z - me.z) < 60 && v > 5) Fx.spark(x, y, z, 8); } }; }
+    if (alt) alt.autos.forEach((a, k) => { if (k < alt.autos.length - 1) { names[k] = a.name; ids[k] = a.id; cols[k] = a.farbe; } });
+    const N = t.drift ? 1 : 6; race = { t, laps, level: lv, list: [], punkte: alt && Array.isArray(alt.punkte) && alt.punkte.length === 4 && alt.punkte.every(Number.isFinite) ? alt.punkte : [0, 0, 0, 0], teil: -1, time: -4.4, over: 0, wrong: 0, order: [], tick: 0, me: null };
+    for (let k = 0; k < N; k++) {
+      const mine = k === N - 1, c = mine ? me : new Car(ids[k], cols[k], { name: names[k], plate: names[k].split('-')[1], stripe: k % 2 || ids[k] === 'kitsune' ? stripeFor(cols[k]) : null, neon: k % 2 ? Cars.NEON[1 + k % 5][1] : '' }), i = grid(c, t, k); if (!mine) { c.farbe = cols[k]; scene.add(c.model.root); c.on = { hit(q, v, x, y, z) { if (Math.hypot(x - me.x, z - me.z) < 60 && v > 5) Fx.spark(x, y, z, 8); } }; }
       const a = mine ? null : new Racer(c, t, { base: basis, skill: clamp(sk + (2 - k) * .06, 0, 1) }); if (a) a.i = i; let cnt = i - t.start; if (cnt > t.n / 2) cnt -= t.n;
       race.list.push({ c, a, i, last: i, cnt, pr: cnt, done: 0, t0: 0, best: 0, fin: 0, wait: Math.random() * [.9, .4, .15][lv], spread: (k - 2) * 9, good: i, lost: 0 });
     }
     if (alt) { race.time = alt.zeit; race.list.forEach((e, k) => { const a = alt.autos[k]; hin(e.c, a); for (const n of ['i', 'last', 'cnt', 'pr', 'done', 't0', 'best', 'fin', 'wait', 'spread', 'good']) e[n] = a[n]; if (e.a) { e.a.i = a.ai; e.a.bias = a.bias; } }); }
-    race.me = race.list[5]; race.order = race.list.slice(); refresh(); setState('race'); cut(); C.yaw = me.yaw; C.near = 1; C.lift = 0; help(); buildStand(); raceHud(); if (!alt) Hud.msg(t.name, `${laps} ${laps > 1 ? 'Runden' : 'Runde'}, ${LV[lv]}`, { t: 2300, blau: true });
+    race.me = race.list[N - 1]; race.order = race.list.slice(); refresh(); setState('race'); cut(); C.yaw = me.yaw; C.near = 1; C.lift = 0; help(); buildStand(); raceHud(); if (!alt) Hud.msg(t.name, t.drift ? 'Drifte so viel du kannst! Links und rechts im Wechsel gibt Kombos' : `${laps} ${laps > 1 ? 'Runden' : 'Runde'}, ${LV[lv]}`, { t: 2300, blau: true });
   }
   function countdown(dt) {
     const a = race.time; race.time += dt; const b = race.time, hit = v => a < v && b >= v; if (hit(-1.7)) { lamp(1); Snd.play.beep(); } if (hit(-.8)) { lamp(2); Snd.play.beep(); }
@@ -257,6 +257,7 @@
   function record(v) { const id = race.t.id, o = S.lap[id]; if (o && v >= o) return false; S.lap[id] = v; store(); return !!o; }
   const rank = () => { race.order.sort((a, b) => a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.pr - a.pr); return race.order.indexOf(race.me) + 1; };
   function finish(v) {
+    if (race.t.drift) return driftZiel(v);
     const R = race, r = rank(), id = R.t.id + R.laps, old = S.best[id]; R.over = R.time; $('time').textContent = Hud.zeit(R.time); R.rec = record(v); if (!old || R.time < old) { S.best[id] = R.time; R.recT = !!old; } store(); lamp(0); $('falsch').classList.remove('an');
     Hud.msg(r === 1 ? 'Gewonnen!' : r + '. Platz', 'Zeit ' + Hud.zeit(R.time), { t: 3300, ja: r === 1 ? '優勝' : '' }); if (r === 1) { Snd.play.win(); Fx.confetti(me.x, me.y, me.z); } else r <= 3 ? Snd.play.lap() : Snd.play.lose(); R.me.a = new Racer(me, R.t, { base: Cars.SPECS[me.id], skill: .3 }); R.me.a.i = R.me.i; R.me.a.f = .8; me.nitro = 0;
   }
@@ -270,11 +271,35 @@
     R.wrong = along < -4 ? R.wrong + dt : 0; $('falsch').classList.toggle('an', R.wrong > .9); if ((R.tick -= dt) <= 0) { R.tick = .2; raceHud(); } $('time').textContent = Hud.zeit(R.time || .001);
   }
   function buildStand() { const o = $('stand'); o.textContent = ''; for (const e of race.list) { const li = document.createElement('li'), s = document.createElement('span'); li.append('', s); li.style.setProperty('--c', e.c.farbe); if (e === race.me) li.className = 'ich'; e.li = li; o.append(li); } }
+  /* ---------- Drift-Runde: Punkte statt Plätze ---------- */
+  const summe = () => race.punkte.reduce((a, b) => a + b, 0), DK = { k: 1, t: 0, s: 0, q: 0 };
+  function driftLauf(dt) {
+    const R = race, m = R.me, p = R.t.path, b = me.beta, a = Math.abs(b), c = m.cnt, G = Drift.grenzen(); let j = G.findIndex(g => c < g); if (j < 0) j = 3;
+    if (j !== R.teil) { if (R.teil >= 0 && j > R.teil) { Hud.msg(Drift.TEILE[R.teil][0] + ' geschafft', Hud.num(R.punkte[R.teil]) + ' Punkte. Jetzt: ' + Drift.TEILE[j][0], { blau: true, t: 2400 }); Snd.play.lap(); } R.teil = j; }
+    const auf = me.gr && Math.hypot(me.x - p.x[m.i], me.z - p.z[m.i]) < R.t.w / 2 + .6 && me.vx * p.tx[m.i] + me.vz * p.tz[m.i] > 3;
+    if (auf && a > .2 && me.vf > 5 && me.speed > 9) {
+      const s = Math.sign(b); if (s !== DK.s) { if (DK.s && DK.q > .4) DK.k = Math.min(5, DK.k + 1); DK.s = s; DK.q = 0; } DK.q += dt; DK.t = 1.3; const v = me.speed * a * dt * 14; D.p += v * DK.k; R.punkte[j] += v * DK.k; me.nitro = Math.min(1, me.nitro + dt * a * .32);
+      if (D.p > 40) Hud.points('Drift ' + Hud.num(D.p), DK.k > 1 ? 'Kombo ×' + DK.k : '', 0, 'ドリフト');
+    } else if (DK.t > 0 && (DK.t -= dt) <= 0) { const v = D.p; dropDrift(); if (v > 40) Hud.points('+' + Hud.num(v), '', 1100, 'ドリフト'); }
+  }
+  function driftZiel(v) {
+    const R = race, P = Math.round(summe()), m = Drift.medaille(P), old = S.driftM; R.over = R.time; record(v); R.recT = P > old && old > 0; if (P > old) S.driftM = P; store(); lamp(0); $('falsch').classList.remove('an'); raceHud();
+    Hud.msg(m < 0 ? 'Im Ziel!' : 'Medaille in ' + Drift.MEDAILLEN[m][0] + '!', Hud.num(P) + ' Punkte', { t: 3300, ja: m === 2 ? '優勝' : '' }); if (m === 2) { Snd.play.win(); Fx.confetti(me.x, me.y, me.z); } else Snd.play.lap(); R.me.a = new Racer(me, R.t, { base: Cars.SPECS[me.id], skill: .3 }); R.me.a.i = R.me.i; R.me.a.f = .8; me.nitro = 0;
+  }
+  const kopf = L => [...$('resBody').parentElement.tHead.rows[0].cells].forEach((c, i) => { c.textContent = L[i]; });
+  function driftErgebnis() {
+    const R = race, P = Math.round(summe()), m = Drift.medaille(P), tb = $('resBody'); tb.textContent = ''; kopf(['', 'Abschnitt', 'Punkte', 'Medaille']); const zeile = (L, ich) => { const tr = document.createElement('tr'); if (ich) tr.className = 'ich'; for (const v of L) { const td = document.createElement('td'); td.textContent = v; tr.append(td); } tb.append(tr); };
+    Drift.TEILE.forEach(([n], i) => zeile([i + 1, n, Hud.num(R.punkte[i]), ''])); zeile(['', 'Zusammen', Hud.num(P), m < 0 ? '–' : Drift.MEDAILLEN[m][0]], true); const w = Drift.MEDAILLEN[m + 1];
+    $('resTitle').textContent = m < 0 ? 'Geschafft' : Drift.MEDAILLEN[m][0]; $('resJa').textContent = m === 2 ? '優勝' : '結果'; $('resSub').textContent = `${R.t.name}, Zeit ${Hud.zeit(R.over)}` + (R.recT ? '. Neuer Rekord!' : '') + (w ? `. ${w[0]} gibt es ab ${Hud.num(w[1])} Punkten.` : ''); C.orb = me.yaw + 2.6; Hud.hush(); setState('result'); cut(); $('rAgain').focus({ preventScroll: true });
+  }
+  function driftPlatz() { if (!MI || fading || Auftrag.lauf) return; const q = Drift.platz(); if (Math.hypot(me.x - q.x, me.z - q.z) > q.r) return; if (me.speed < 2.2 && me.bo < .1) angebot('Drift-Runde starten', () => { S[STR] = 'mdrift'; store(); fade(startRace); }); else if (me.speed < 14) Hud.points('Anhalten für die Drift-Runde', '', 500); }
   function raceHud() {
+    $('lapL').textContent = race.t.drift ? 'Abschnitt' : 'Runde'; $('bestL').textContent = race.t.drift ? 'Rekord' : 'Beste'; $('posOf').textContent = race.t.drift ? 'Punkte' : 'von 6'; if (race.t.drift) { $('pos').textContent = Hud.num(summe()); $('lap').textContent = Math.max(0, race.teil) + 1 + '/4'; $('best').textContent = S.driftM ? Hud.num(S.driftM) : '–'; return; }
     const R = race, r = rank(), ds = R.t.path.ds; $('pos').textContent = r; $('lap').textContent = Math.min(R.laps, R.me.done + 1) + '/' + R.laps; $('best').textContent = Hud.zeit(S.lap[R.t.id]); const o = $('stand');
     R.order.forEach((e, k) => { if (o.children[k] !== e.li) o.insertBefore(e.li, o.children[k] || null); e.li.firstChild.data = `${k + 1}  ${e.c.name}`; const g = Math.round((e.pr - R.me.pr) * ds); e.li.lastChild.textContent = e === R.me ? '' : e.fin ? 'Ziel' : (g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(g) + ' m'; });
   }
   function showResult() {
+    if (race.t.drift) return driftErgebnis(); kopf(['Platz', 'Name', 'Zeit', 'Beste Runde']);
     const R = race, n = R.t.n, ds = R.t.path.ds, L = R.list.map(e => ({ e, t: e.fin || R.time + Math.max(1, (R.laps * n - e.pr) * ds / Math.max(18, e.pr * ds / R.time)) })).sort((a, b) => a.t - b.t), r = L.findIndex(q => q.e === R.me) + 1, tb = $('resBody'); tb.textContent = '';
     L.forEach((q, i) => { const tr = document.createElement('tr'); if (q.e === R.me) tr.className = 'ich'; for (const v of [i + 1, q.e.c.name, Hud.zeit(q.t), Hud.zeit(q.e.best || q.t / R.laps)]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); } tb.append(tr); });
     $('resTitle').textContent = r === 1 ? 'Gewonnen!' : r + '. Platz'; $('resJa').textContent = r === 1 ? '優勝' : '結果'; $('resSub').textContent = `${R.t.name}, ${R.laps} ${R.laps > 1 ? 'Runden' : 'Runde'}, ${LV[R.level]}` + (R.recT ? '. Neue Bestzeit!' : R.rec ? '. Neue beste Runde!' : ''); C.orb = me.yaw + 2.6; Hud.hush(); setState('result'); cut(); $('rAgain').focus({ preventScroll: true });
@@ -287,7 +312,7 @@
     if (n === N) { Snd.play.win(); Fx.confetti(me.x, me.y, me.z); Hud.msg('Alle Sterne gefunden!', 'Der Goldlack in der Garage ist jetzt frei', { t: 6000 }); buildPaints(); } else Hud.msg(`Stern ${n} von ${N}`, 'Nitro ist wieder voll');
   }
   function jumped(d) { if (state !== 'free' || d < 14) return; const rec = d > S.jump + .5; Hud.msg(`${Math.round(d)} m weit gesprungen`, rec ? 'Neuer Rekord' : `Rekord: ${Math.round(S.jump)} m`); if (rec) { S.jump = d; store(); } }
-  const D = { p: 0, t: 0 }, Bo = { p: 0, t: 0 }; function dropDrift() { D.p = D.t = Bo.p = Bo.t = 0; $('punkte').classList.remove('an'); }
+  const D = { p: 0, t: 0 }, Bo = { p: 0, t: 0 }; function dropDrift() { D.p = D.t = Bo.p = Bo.t = DK.t = DK.s = DK.q = 0; DK.k = 1; $('punkte').classList.remove('an'); }
   function drift(dt) {
     const a = Math.abs(me.beta); if (me.gr && a > .2 && me.vf > 5 && me.speed > 9) { D.p += me.speed * a * dt * 14; D.t = .75; me.nitro = Math.min(1, me.nitro + dt * a * .32); if (D.p > 40 && state === 'free') Hud.points('Drift ' + Hud.num(D.p), '', 0, 'ドリフト'); }
     else if (D.t > 0 && (D.t -= dt) <= 0) { const v = D.p; D.p = 0; if (state !== 'free') return; if (v > 120 && v > S.drift) { S.drift = v; store(); Hud.points('Drift ' + Hud.num(v), 'Neuer Rekord', 1900, 'ドリフト'); } else if (v > 40) Hud.points('Drift ' + Hud.num(v), v > 120 ? 'Rekord ' + Hud.num(S.drift) : '', 1100, 'ドリフト'); }
@@ -331,7 +356,7 @@
   /* Fahrhilfe im Rennen: bremst rechtzeitig vor engen Kurven und lenkt sanft mit. Wer gegenlenkt oder driftet, behält das Steuer */
   const hilf = { need: 0, vmax: 999 };
   function fahrhilfe(c) {
-    hilf.need = 0; hilf.vmax = 999; if (!race || S.hilfe === 'aus' || !c.gr || c.vf < 4 || c.dr > .15 || inp.hb) return; const p = race.t.path, n = p.n, i = race.me.i, sp = c.vf, dx = c.x - p.x[i], dz = c.z - p.z[i], lat = dx * p.tz[i] - dz * p.tx[i], W2 = race.t.w / 2; if (Math.abs(lat) > W2 + 7) return;
+    hilf.need = 0; hilf.vmax = 999; if (!race || race.t.drift || S.hilfe === 'aus' || !c.gr || c.vf < 4 || c.dr > .15 || inp.hb) return; const p = race.t.path, n = p.n, i = race.me.i, sp = c.vf, dx = c.x - p.x[i], dz = c.z - p.z[i], lat = dx * p.tz[i] - dz * p.tx[i], W2 = race.t.w / 2; if (Math.abs(lat) > W2 + 7) return;
     const G = c.p.grip * HAFT * .74, far = Math.min(n >> 1, Math.round((6 + sp * 1.7) / p.ds)); for (let e = 0; e < far; e += 2) { const k = Math.abs(p.k[(i + e) % n]); if (k > .004) hilf.vmax = Math.min(hilf.vmax, Math.sqrt(G * abtrieb(sp) / k + 2 * c.p.brake * .6 * Math.max(0, e * p.ds - 3))); }
     const La = 6 + sp * .42, j = (i + Math.round(La / p.ds)) % n, l = clamp(lat, -(W2 - 2.4), W2 - 2.4), tx = p.x[j] + p.tz[j] * l, tz = p.z[j] - p.tx[j] * l, a = angDiff(Math.atan2(tx - c.x, tz - c.z), c.yaw); if (Math.abs(a) > 1.2) return;
     hilf.need = clamp(2 * Math.sin(a) / Math.max(5, Math.hypot(tx - c.x, tz - c.z)) / kurve(c.p, c.p.grip, sp), -1, 1);
@@ -349,7 +374,7 @@
     if (me.ghost > 0) { me.ghost -= dt; me.model.root.visible = me.ghost <= 0 || calm || Math.floor(me.ghost * 9) % 2 === 0; }
     if (helpT > 0 && (helpT -= dt * (me.speed > 3 ? 1.4 : .6)) <= 0) $('hilfe').classList.remove('an'); if (photoT > 0 && (photoT -= dt) <= 0) $('foto').classList.remove('an');
     if (me.wet && !me.sunk) { me.sunk = true; Fx.splash(me.x, me.z); Snd.play.splash(); if (state === 'free') Hud.points('Platsch!', '', 1300); setTimeout(() => { if (me.sunk) fade(resetMe); }, 350); }
-    if (race) { if (race.time >= 0) { raceFrame(dt); if (!race.over) drift(dt); } return; } drift(dt); Auftrag.burnout(burnout(dt)); radar(dt); ballFrame(dt); kreis = null; werkstattPlatz(); gipfelPlatz(); meeresTor(); Auftrag.update(dt, cam.position); zeigKreis();
+    if (race) { if (race.time >= 0) { raceFrame(dt); if (!race.over) (race.t.drift ? driftLauf : drift)(dt); } return; } drift(dt); Auftrag.burnout(burnout(dt)); radar(dt); ballFrame(dt); kreis = null; werkstattPlatz(); gipfelPlatz(); driftPlatz(); meeresTor(); Auftrag.update(dt, cam.position); zeigKreis();
     for (let i = 0; i < Props.stars.length; i++) { const s = Props.stars[i]; if (!s.got && Math.abs(s.x - me.x) < 2.9 && Math.abs(s.z - me.z) < 2.9 && Math.abs(s.y - me.y - .6) < 2.6) star(i); }
   }
   let hudT = 0; const ear = { x: 0, z: 0, rx: 1, rz: 0 };
@@ -384,7 +409,7 @@
     const schau = async () => { const r = await fetch('/stand.json'); if (!r.ok) throw 0; stand = await r.json(); zeig(); };
     b.addEventListener('click', async () => {
       if (laeuft) return; laeuft = true; zeig();
-      try { await schau(); if (stand.neueste <= stand.version) { sag(`Du hast schon die neueste Version (${Neues.name}).`); Neues.alle(); } else { store(); merken(); const r = await fetch('/aktualisieren', { method: 'POST' }); if (!r.ok) throw 0; location.reload(); return; } }
+      try { await schau(); if (stand.neueste <= stand.version) { sag(`Du hast schon die neueste Version (${Neues.name}).`); Neues.alle(); } else { store(); merken(); const r = await fetch('/aktualisieren', { method: 'POST' }); if (!r.ok) throw 0; const n = await r.json().catch(() => ({})); if (n.neustart) { t.textContent = 'Startet neu …'; sag('Das Spiel schließt sich gleich und öffnet sich neu.'); setTimeout(() => { laeuft = false; zeig(); }, 20000); await new Promise(() => { }); } location.reload(); return; } }
       catch (e) { sag('Das Aktualisieren hat nicht geklappt. Dein Spiel läuft unverändert weiter. Versuche es noch einmal.'); }
       laeuft = false; zeig();
     });
@@ -420,11 +445,11 @@
       b.innerHTML = `<svg viewBox="0 0 120 80" aria-hidden="true"><path d="${d}Z"/></svg><span><b></b><small></small></span><em><strong></strong><span></span></em>`; b.querySelector('b').textContent = t.name; b.querySelector('small').textContent = t.text; b.querySelector('strong').textContent = (p.len / 1000).toFixed(1).replace('.', ',') + ' km'; b.dataset.v = t.id; el.append(b);
     }
   }
-  function showSetup() { const t = Tracks.get(S[STR]); $('laps').textContent = S.laps[S[STR]]; for (const b of $('strecken').children) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', b.dataset.v === S[STR]); b.querySelector('em span').textContent = S.lap[b.dataset.v] ? 'Beste Runde ' + Hud.zeit(S.lap[b.dataset.v]) : 'noch keine Zeit'; } for (const q of Tracks.list) q.group.visible = q === t; }
+  function showSetup() { const t = Tracks.get(S[STR]); for (const k of ['level', 'laps']) $(k).closest('.zeile').style.display = t.drift ? 'none' : ''; $('laps').textContent = S.laps[S[STR]]; for (const b of $('strecken').children) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', b.dataset.v === S[STR]); b.querySelector('em span').textContent = b.dataset.v === 'mdrift' ? S.driftM ? 'Rekord ' + Hud.num(S.driftM) : 'noch kein Rekord' : S.lap[b.dataset.v] ? 'Beste Runde ' + Hud.zeit(S.lap[b.dataset.v]) : 'noch keine Zeit'; } for (const q of Tracks.list) q.group.visible = q === t; }
   /* Kartenwahl: die andere Karte wird frisch geladen, jede merkt sich ihre eigene Fahrt */
   function kartenwahl() {
     for (const id of ['karteWahl', 'pKarte']) radio(id, () => KARTE.id, v => { if (v === KARTE.id || fading) return; merken(); store(); fade(() => { state = 'load'; body.dataset.state = 'load'; $('loadText').textContent = v === 'miami' ? 'Auf nach Costa Brisa' : 'Zurück nach Kazejima'; $('loadBar').style.width = '4%'; setTimeout(() => KARTE.wechsel(v), 60); }); });
-    if (!MI) return; $('freiText').textContent = 'Einfach los und Costa Brisa erkunden'; document.querySelector('.logo small').textContent = 'Costa Brisa'; body.classList.add('miami');
+    if (!MI) return; document.querySelector('#goRace small').textContent = 'Drei Rennen und eine Drift-Runde'; $('freiText').textContent = 'Einfach los und Costa Brisa erkunden'; document.querySelector('.logo small').textContent = 'Costa Brisa'; body.classList.add('miami');
   }
   function menus() {
     radio('pHilfe', () => S.hilfe, v => { S.hilfe = v; store(); });

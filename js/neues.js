@@ -2,6 +2,7 @@
 /* Das ist neu: geht nach einem Update einmal auf. Bei jeder neuen Version oben einen Eintrag mit kurzen Sätzen ergänzen.
    n = Nummer, die man sieht (1.0.0, 1.1.0 …). v = laufende Zahl aus version.json, nur damit vergleicht die App, was neuer ist */
 const NEUES = [
+  { v: 18, n: '1.4.0', punkte: ['Rund um ganz Costa Brisa führt jetzt eine 13 Kilometer lange Driftstrecke.', 'Auf der Drift-Runde sammelst du Punkte für Bronze, Silber und Gold.', 'Drifte abwechselnd links und rechts, dann zählen die Punkte bis zu fünfmal so viel.', 'Du startest im Menü unter Rennen oder im pinken Kreis am Start mit E.', 'Beim Aktualisieren schließt sich das Spiel und öffnet sich mit der neuen EXE.'] },
   { v: 17, n: '1.3.1', punkte: ['Miami heißt jetzt Costa Brisa.', 'Am Strand stehen die riesigen Buchstaben mit dem neuen Namen.', 'Auch das Tor auf der Brücke, die Schilder und die Menüs zeigen den neuen Namen.', 'Deine Sterne und dein Spielstand bleiben erhalten.'] },
   { v: 16, n: '1.3.0', punkte: ['Eine über 4 Kilometer lange Brücke verbindet jetzt die Insel mit Miami.', 'Fahr durch das große Tor in der Mitte, dann geht es auf der anderen Karte weiter.', 'Auf der Insel sind die Türme rot, in Miami weiß mit pinkem Neon.', 'In der Pause gibt es die neuen Ziele Nach Miami und Zur Insel.', 'Auch auf der Brücke fahren andere Autos.', 'Unter niedrigen Brücken wächst kein Gras mehr durch die Straße.'] },
   { v: 15, n: '1.2.0', punkte: ['Es gibt eine zweite Karte: Miami. Sie ist dreimal so groß wie die Insel.', 'Im Hauptmenü und in der Pause wechselst du zwischen Insel und Miami.', 'Fahr am Ocean Drive entlang, durch Downtown, zum Hafen, zum Flughafen und in die Everglades.', 'Drei neue Rennstrecken: Palmenring, Miami-Runde und Ocean Drive.', 'In Miami sind 30 neue Sterne versteckt, und es gibt dort eigene Aufträge.', 'Jede Karte merkt sich, wo du zuletzt warst.'] },
@@ -27,7 +28,15 @@ const Neues = (() => {
     }
     const kopf = el('header'), h = el('h2', titel), ja = el('i', '新着', 'ja'), inhalt = el('div', '', 'liste'), ok = el('button', 'Alles klar', 'haupt'); h.id = 'neuesTitel'; ja.lang = 'ja'; ja.setAttribute('aria-hidden', 'true'); kopf.append(h, ja);
     for (const n of liste) { const u = el('ul'); for (const p of n.punkte) u.append(el('li', p)); inhalt.append(el('h3', 'Version ' + n.n), u); }
+    if (window.SpielApp && !window.SpielExe) inhalt.prepend(...alteExe());
     inhalt.tabIndex = 0; ok.addEventListener('click', zu); box.replaceChildren(kopf, inhalt, ok); if (!box.open) box.showModal(); ok.focus(); inhalt.scrollTop = 0;
+  }
+  /* Bis 1.3.1 konnte die EXE sich nicht selbst erneuern. Einmal die neue herunterladen und öffnen, sie ersetzt die alte dann von allein */
+  const LINK = 'https://github.com/RickNacs/kazejima/raw/main/Kazejima.exe';
+  function alteExe() {
+    const k = el('button', 'Link kopieren', 'chip'), t = el('p', 'Deine Kazejima.exe ist noch die alte. Kopiere den Link, füge ihn im Browser ein und öffne die geladene Datei. Lass das Spiel dabei offen: Die neue EXE ersetzt die alte von selbst.'), l = el('p', LINK); k.type = 'button'; l.style.cssText = 'user-select:text;-webkit-user-select:text;overflow-wrap:anywhere;font-weight:600';
+    k.addEventListener('click', async () => { try { await navigator.clipboard.writeText(LINK); k.textContent = 'Kopiert!'; } catch (e) { getSelection().selectAllChildren(l); let ok = false; try { ok = document.execCommand('copy'); } catch (f) { } k.textContent = ok ? 'Kopiert!' : 'Bitte abschreiben'; } setTimeout(() => { k.textContent = 'Link kopieren'; }, 3000); });
+    return [el('h3', 'Einmal neu herunterladen'), t, l, k];
   }
   function zu() { if (box && box.open) box.close(); }
   // Die App meldet nach dem Update die laufende Zahl, hier kommt die richtige Nummer hin

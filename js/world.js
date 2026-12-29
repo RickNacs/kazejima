@@ -79,26 +79,27 @@ const World = (() => {
   const roadDist = (x, z) => sample(RD, x, z);
 
   /* ---------- Straßen ---------- */
-  function roadAt(x, z, out) {
+  function roadAt(x, z, out, nur) {
     const ci = Math.floor((x + HALF) / 10), cj = Math.floor((z + HALF) / 10);
     const L = drin(ci, cj) ? SEG[cj * SN + ci] : FERNE.get(fern(ci, cj)); if (!L) return null;
     let best = 1e9; const o = out || RQ; o.r = null;
     for (let k = 0; k < L.length; k += 2) {
-      const r = roads[L[k]], i = L[k + 1], j = (i + 1) % r.n, ax = r.x[i], az = r.z[i], dx = r.x[j] - ax, dz = r.z[j] - az;
+      const r = roads[L[k]]; if (nur && r.name !== nur) continue; const i = L[k + 1], j = (i + 1) % r.n, ax = r.x[i], az = r.z[i], dx = r.x[j] - ax, dz = r.z[j] - az;
       const t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1), px = x - ax - dx * t, pz = z - az - dz * t, d = Math.hypot(px, pz), e = d - r.w / 2;
       const s = e < 0 ? -100 - r.prio * 10 + d * .01 : e;
       if (s < best) { best = s; o.r = r; o.i = i; o.t = t; o.e = e; o.y = r.y[i] + (r.y[j] - r.y[i]) * t; o.lat = (px * r.tz[i] - pz * r.tx[i]) >= 0 ? d : -d; }
     }
     return o.r ? o : null;
   }
-  const RQ = { r: null, i: 0, t: 0, e: 0, y: 0, lat: 0 };
+  const leer = () => ({ r: null, i: 0, t: 0, e: 0, y: 0, lat: 0 }), RQ = leer(), RO = leer(), RU = leer();
+  const kreuzt = (x, z) => KARTE.miami && x > 1230 && x < 1400 && z > -75 && z < 0; // hier führt die Meeresbrücke über die Drift-Runde
 
   function addRoad(o) {
     const r = Object.assign(resample(o.pts, o.closed, 3), { name: o.name, w: o.w, kind: o.kind, prio: o.prio || 0, b0: 0, b1: -1, br: [] });
     const n = r.n, base = new Float32Array(n), pin = new Uint8Array(n), at = i => o.closed ? (i + n) % n : clamp(i, 0, n - 1);
     for (let i = 0; i < n; i++) {
       const x = r.x[i], z = r.z[i], a = o.viadukt && z > o.viadukt[0] && z < o.viadukt[1] ? null : AREAS.find(A => areaDist(A, x, z) < 1), q = roadAt(x, z);
-      if (q && q.e < 1) { base[i] = q.y; pin[i] = 1; } else if (a) { base[i] = a.h; pin[i] = 1; } else base[i] = Math.max(3.6, terrainY(x, z));
+      if (q && q.e < 1 && !(o.name === 'drift' && q.r.name === 'meer')) { base[i] = q.y; pin[i] = 1; } else if (a) { base[i] = a.h; pin[i] = 1; } else base[i] = Math.max(o.tief || 3.6, terrainY(x, z));
     }
     if (o.meer) { // Meeresbrücke: hebt an der Küste ab und bleibt oben, in der Mitte leicht gewölbt
       const ab = Math.round(o.meer / r.ds), y0 = base[pin.lastIndexOf(1)]; for (let i = 0; i < n; i++) if (!pin[i]) { const s = (i - ab) * r.ds; base[i] = lerp(y0, 11, smooth(4, 170, s)) + 8 * smooth(350, 950, s) * (1 - smooth(1050, 1700, s)); } r.br.push([ab, n + 20]); r.b0 = ab; r.b1 = n + 20;
@@ -124,7 +125,7 @@ const World = (() => {
   function abschnitte(r, o, base, pin) {
     const n = r.n, at = i => r.closed ? (i + n) % n : clamp(i, 0, n - 1), R = o.rampe || 24, L = r.br; let a = -1;
     if (o.viadukt) { let i0 = -1, i1 = 0; for (let i = 0; i < n; i++) if (r.z[i] > o.viadukt[0] && r.z[i] < o.viadukt[1]) { if (i0 < 0) i0 = i; i1 = i; } L.push([i0, i1]); }
-    else for (let i = 0; i <= n; i++) { const w = i < n && terrainY(r.x[i], r.z[i]) < 1.2; if (w && a < 0) a = i; if (!w && a >= 0) { const l = L[L.length - 1]; if (l && a - 5 - l[1] < 12) l[1] = i + 4; else L.push([a - 5, i + 4]); a = -1; } }
+    else for (let i = 0; i <= n; i++) { const w = i < n && terrainY(r.x[i], r.z[i]) < (o.nass || 1.2); if (w && a < 0) a = i; if (!w && a >= 0) { const l = L[L.length - 1]; if (l && a - 5 - l[1] < 12) l[1] = i + 4; else L.push([a - 5, i + 4]); a = -1; } }
     for (const [p, q] of L) { const c = (p + q) / 2, h = (q - p) / 2; for (let i = p - R; i <= q + R; i++) { const k = at(i), t = smooth(0, 1, 1 - Math.max(0, Math.abs(i - c) - h) / R), y = o.deck + (o.buckel && h > 50 ? o.buckel * Math.pow(Math.cos(clamp((i - c) / h, -1, 1) * Math.PI / 2), 2) : 0); if (pin[k] && !(i > p && i < q)) continue; base[k] = Math.max(base[k], lerp(base[k], y, t)); } }
     if (L.length) [r.b0, r.b1] = L[0];
   }
@@ -280,8 +281,8 @@ const World = (() => {
       if (a.gitter) { const u = (x - STADT.X0 + 8) % 72, v = (z - STADT.Z0 + 8) % 72; if (u > 16 && v > 16) y += .14 * Math.min(1, Math.min(u - 16, 72 - u, v - 16, 72 - v) / .35); }
       break;
     }
-    const q = roadAt(x, z), br = q && q.e < .9 && aufBruecke(q.r, q.i, 3);
-    if (br) { Q.by = y; Q.bs = s; Q.st = q.r; Q.stufe = q.e < 0 && (q.i < br[0] + 7 || q.i > br[1] - 7) ? 2 : .3; y = q.y; s = ASPHALT; } // Brücke: bis zum Geländer eben, darunter liegt der Strand oder das Meer
+    let q = roadAt(x, z), unten = null; if (kreuzt(x, z)) { const a = roadAt(x, z, RO, 'meer'); if (a && a.e < .9) { const b = roadAt(x, z, RU, 'drift'); if (b && b.e < .9) unten = b.y; q = a; } } const br = q && q.e < .9 && aufBruecke(q.r, q.i, 3);
+    if (br) { Q.by = unten === null ? y : unten; Q.bs = unten === null ? s : ASPHALT; Q.st = q.r; Q.stufe = q.e < 0 && (q.i < br[0] + 7 || q.i > br[1] - 7) ? 2 : .3; y = q.y; s = ASPHALT; } // Brücke: bis zum Geländer eben, darunter liegt der Strand oder das Meer
     else if (q && q.e < .9) { y = q.e < 0 ? q.y : lerp(q.y, y, q.e / .9); if (q.e < .3) s = ASPHALT; }
     if (!Q.st && !(q && q.e < 0)) { const h = trichter(x, z, y); if (h !== null) { y = h; s = ASPHALT; } }
     for (let k = 0; k < ramps.length; k++) {
@@ -393,13 +394,13 @@ const World = (() => {
       g.setIndex([...g.index.array].filter((_, i) => Math.floor(i / 6) % 3 !== 1)); add(g, kies);
     }
     // rot-weiße Randsteine in den Kurven der Rennstrecke
-    const t = road('track'), red = col('#d4302a'), wht = col('#f2f0ea'), cm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), ms = new Mesher();
+    const red0 = col('#d4302a'), pink = col('#ff4fa8'), wht = col('#f2f0ea'), cm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), ms = new Mesher(); for (const t of roads) if (t.name === 'track' || t.name === 'drift') { const dr = t.name === 'drift', red = dr ? pink : red0, ka = dr ? 6.9 : 6.9, kb = dr ? 7.95 : 8.1;
     const pt = (i, lat, y) => { i = (i + t.n) % t.n; return [t.x[i] + t.tz[i] * lat, t.y[i] + y, t.z[i] - t.tx[i] * lat]; };
-    for (let i = 0; i < t.n; i++) if (Math.abs(t.k[i]) > .0062) for (const sd of [1, -1]) {
+    for (let i = 0; i < t.n; i++) if (Math.abs(t.k[i]) > (dr ? .009 : .0062)) for (const sd of [1, -1]) {
       if (muendungen.some(m => m.M === t && Math.hypot(t.x[i] + t.tz[i] * sd * 7.5 - m.x, t.z[i] - t.tx[i] * sd * 7.5 - m.z) < m.R)) continue;
-      const a = sd * 6.9, b = sd * 8.1, c = i % 2 ? red : wht, q = [pt(i, a, .07), pt(i + 1, a, .07), pt(i + 1, b, .12), pt(i, b, .12)];
+      const a = sd * ka, b = sd * kb, c = i % 2 ? red : wht, q = [pt(i, a, .07), pt(i + 1, a, .07), pt(i + 1, b, .12), pt(i, b, .12)];
       ms.quad(...(sd < 0 ? q.reverse() : q), c);
-    }
+    } }
     scene.add(ms.mesh(cm, false)); trichterMeshes(scene, k0, k1);
   }
   function trichterMeshes(scene, k0, k1) {

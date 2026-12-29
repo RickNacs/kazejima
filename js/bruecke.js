@@ -18,7 +18,8 @@ const Meer = (() => {
     R.bridgeRail = true; I.rail(R, a - 3, n - 1, e + .5); I.rail(R, a - 3, n - 1, -e - .5); R.bridgeRail = false;
     const H = 46, w = col('#fdfcf7'), red = col('#cf3a2b'), blk = col('#221f24'), abstand = 134, erster = a + 74, pyl = []; for (let i = erster; i < n - 40; i += abstand) if (Math.abs(i - T) > 36) pyl.push(i);
     for (let i = a + 6; i < n - 3; i += 15) { // Pfeiler im Wasser
-      if (pyl.some(q => Math.abs(q - i) < 8)) continue; const p = P(R, i, 0), g = World.terrainY(p[0], p[2]); if (p[1] - g < 3.6) continue; const yaw = Math.atan2(R.tx[i], R.tz[i]); ms.box(e * 2, 1.4, 2, p[0], p[1] - 2.8, p[2], con, yaw);
+      if (pyl.some(q => Math.abs(q - i) < 8)) continue; const p = P(R, i, 0), g = World.terrainY(p[0], p[2]); if (p[1] - g < 3.6) continue; const dq = MI && World.roadAt(p[0], p[2], { r: null }, 'drift'); if (dq && dq.e < 4) continue; // die Drift-Runde führt hier hindurch
+      const yaw = Math.atan2(R.tx[i], R.tz[i]); ms.box(e * 2, 1.4, 2, p[0], p[1] - 2.8, p[2], con, yaw);
       for (const l of [-e * .6, e * .6]) { const v = P(R, i, l), y0 = Math.min(g, -1) - 1.5; ms.cyl(.95, 1.05, p[1] - 2.6 - y0, v[0], y0, v[2], con, 12); Col.circle(v[0], v[2], 1.1, p[1] - 2.4); if (g < -.5) ms.cyl(1.9, 1.9, 1.7, v[0], -1, v[2], dk, 10); }
     }
     for (const m of pyl) { // Pylone mit Schrägseilen: auf der Insel rot wie ein Torii, in Miami weiß mit Neonkante

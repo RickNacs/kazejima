@@ -19,7 +19,7 @@ const Auftrag = (() => {
     for (const t of STADT.teile) for (let i = t.i0; i <= t.i1; i++) for (let j = t.j0; j <= t.j1; j++) { if (i < t.i1) strasse(ecke[i + '|' + j], ecke[i + 1 + '|' + j]); if (j < t.j1) strasse(ecke[i + '|' + j], ecke[i + '|' + (j + 1)]); }
     if (MI) for (const j of [18, 21, 26]) strasse(ecke['15|' + j], ecke['17|' + j]); // unter der Hochstraße hindurch
     stadt.push(0, K.length);
-    for (const R of World.roads) { const P = []; for (let i = 0; i < R.n; i += 3) P.push([R.x[i], R.z[i]]); if (!R.closed) P.push([R.x[R.n - 1], R.z[R.n - 1]]); const [a, b] = kette(P); if (R.closed) kante(b - 1, a); S.push([a, b, R]); }
+    for (const R of World.roads) { if (R.name.startsWith('drift')) continue; const P = []; for (let i = 0; i < R.n; i += 3) P.push([R.x[i], R.z[i]]); if (!R.closed) P.push([R.x[R.n - 1], R.z[R.n - 1]]); const [a, b] = kette(P); if (R.closed) kante(b - 1, a); S.push([a, b, R]); }
     if (MI) S.push(kette([[424, 250], [480, 252], [660, 262]]).concat(null), kette([[-612, -450], [-560, -478], [-460, -490]]).concat(null)); else S.push(kette([[-346, 236], [-372, 200], [-376, 118], [-400, 50], [-434, 40]]).concat(null), kette([[194, 133], [215, 126], [268, 128], [215, 118]]).concat(null));
     if (MI) { const [a, b] = S[1]; for (let k = a; k < b; k++) { const q = naechste(K[k].x, K[k].z, stadt[0], stadt[1]); if (q[1] < 7) kante(k, q[0]); } } // die Miami-Runde läuft auf den Stadtstraßen mit
     for (const [a, b, R] of S) if (!R || !R.closed) for (const k of [a, b - 1]) { let q = naechste(K[k].x, K[k].z, stadt[0], stadt[1]); if (q[1] < 16) kante(k, q[0]); for (const [c, d] of S) if (c !== a) { q = naechste(K[k].x, K[k].z, c, d); if (q[1] < 14) kante(k, q[0]); } }

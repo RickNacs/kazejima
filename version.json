@@ -1,6 +1,6 @@
 {
-  "version": 17,
-  "neu": "1.3.1: Miami heißt jetzt Costa Brisa",
+  "version": 18,
+  "neu": "1.4.0: Driftstrecke rund um Costa Brisa",
   "dateien": [
     "index.html",
     "css/style.css",
@@ -15,6 +15,7 @@
     "js/props.js",
     "js/miami.js",
     "js/bruecke.js",
+    "js/drift.js",
     "js/tracks.js",
     "js/cars.js",
     "js/physics.js",
@@ -26,27 +27,28 @@
     "js/game.js"
   ],
   "pruefsummen": {
-    "index.html": "a58f163dd9f8353788ee51733bbe7aa8b3c74f0774036fab6d7ec0c8b8eb8647",
+    "index.html": "3ffa9244f24d4e1f1e8ae7ce1807791ab264644cc70cfc3ceeacb3f17efb7a44",
     "css/style.css": "558805d153b8d3e2bd6813f736c97a0f9d28faee854cff024c1c51e65f60a5ad",
     "js/util.js": "eab011720bbbd14ef7b52682b9e91c687846012d716fe8c21e4f06270932daec",
-    "js/neues.js": "7adec0335acbfae05d0054ada7970a96bfcf3a004465bfca42aed76f432080ee",
-    "js/karten.js": "83f1cd1d3e76d6e18712b92053f9fd563301ca5e1eb7cec84f1df27d037d2d4c",
-    "js/world.js": "e61f3e493bbe1cbe24835edf0ec837adc85aea5308ade24fd361b2e7349e76e5",
+    "js/neues.js": "e0ee037b992ba3dba3e1d9c886566668fd1a40c63495b00dfa76953d56c6604f",
+    "js/karten.js": "c0ce1e83f0ec7bb8bf86168bf1c9003bf2997c4c6f056deb0592f696c3e4d2aa",
+    "js/world.js": "438e8106f3cdf0b4a5404e4679c061560667363155774a279a25d42b0a15bde4",
     "js/env.js": "035cc6b8ff8707c5ad1aa330bdbc75b46f90fb27494f25045928e3921229dec2",
     "js/city.js": "06779e0a44e3e2508dba27377388331c60481d4072b1ad4ca953cd0a3d62d164",
     "js/japan.js": "8ed4d7a94982ca8053054df8dc34929664ba3e440ecec4b5babb72152fe3aaae",
     "js/gipfel.js": "d1fd96fd2446fc2e4d6a16ad19b3ba80ca7388c28c69fabdbf84254610cef143",
-    "js/props.js": "823344c41fa68b8033020d921bc5e32fd42147117d6eef467f9fec2808327c5d",
-    "js/miami.js": "1cc4712218574abbfc9f3019bc4bbd874f51b5d04bf0c71099f64d27174b69f9",
-    "js/bruecke.js": "74fefeedfe8640d17b3f4da89d1a2a462256f809a0ab83652da64f56fbe43360",
-    "js/tracks.js": "3eb02df11f4fb3dd7d21e2776d8976180c1786250d29ccafd6e37b3826194028",
+    "js/props.js": "5a17f946bf6cd5e1d6276a88aae9f816a7aa5d3e3ffbf69a3c98cb5fcd9ba0b0",
+    "js/miami.js": "878cb1a6d61786ac72bc6a92bebb7c10a0ce1a77fa656b83f62ae2b7c4e1053a",
+    "js/bruecke.js": "0d01e2e6624a3f09ab3ea18a3357b1a2653bd2b5f0cb1c320a81d0841cc859b8",
+    "js/drift.js": "caf4b0929a6d112168554b7ea38c59e3b008b87c825f956ef43b42aca77cb87a",
+    "js/tracks.js": "05770f42d2df597bd4c60851bdcc8039d1bb86cde488df6f986071d184dd5969",
     "js/cars.js": "e9ed83892b236b174a11152d4d9bc3e073800fa1a5940a3c2176411ca91e5ab0",
     "js/physics.js": "5e70af6cf53a39328a6edaf8c9bfb0d5a961f1c709af14a081a50b86f669363e",
     "js/ai.js": "30c92e03915e33de72762dce808e900fd4acb91353c9f5eac4290fd7629b24b5",
     "js/npc.js": "d3236e61851abdb29cf5f16dbf2414a372152f37bdd3241310c0120ce7cdcf79",
-    "js/auftrag.js": "c6eb1200d411bd2f881e283363c0e09c2a518601fcab094bda126a45e9ddd94a",
+    "js/auftrag.js": "a329d72c855773f3d63b6a95289f212aafae2c06bf0af9bd80ee865d78b65b0b",
     "js/fx.js": "5ab8dec64c9715fd1068e97467eb51c04646c7346d4964623b2df06fb80f99e7",
     "js/hud.js": "e10ea1dea23e0a3d58e29b539ab738d1b79a18a7fef405f983d0389eaf0ae203",
-    "js/game.js": "32e4588bb253415f665fcc47641c1cc3a1d9ee8c8b0e9527cb8c1ce77b628571"
+    "js/game.js": "37838ebe9c95e69313a0058bc6c83fb5f51096a490cd7d2c7853421133c789ef"
   }
 }

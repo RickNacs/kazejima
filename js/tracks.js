@@ -27,6 +27,7 @@ const Tracks = (() => {
     make({ id: 'mtrack', name: 'Palmenring', text: 'Rennstrecke rund um das Stadion', path: R, w: 14, laps: 3, start: Props.near(R, -430, -1114) });
     make({ id: 'mring', name: 'Brisa-Runde', text: 'Einmal um ganz Costa Brisa, über alle großen Brücken', path: K, w: 13, laps: 1, start: Props.near(K, 900, -200) });
     make({ id: 'mcity', name: 'Ocean Drive', text: 'Am Strand entlang und durch South Beach', path: c, w: 15, laps: 3, margin: 2.6, start: Props.near(c, X(35), Z(21) + 30), nodes });
+    make({ id: 'mdrift', drift: true, name: 'Drift-Runde', text: '13 km rund um Costa Brisa. Du sammelst Driftpunkte, ohne Gegner', path: World.road('drift'), w: 16, laps: 1, start: Drift.start() });
     return list;
   }
   function build() {
