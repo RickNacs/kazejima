@@ -140,7 +140,8 @@ const Env = (() => {
 
   const ax = new THREE.Vector3(), ay = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   function update(dt, focus, cam) {
-    uT.value += dt; sky.position.copy(cam.position); clouds.rotation.y += dt * .0016;
+    uT.value += dt; sky.position.copy(cam.position); water.position.set(cam.position.x, 0, cam.position.z); water.updateMatrix(); water.updateMatrixWorld(true); // das Meer reicht immer bis zum Horizont
+    clouds.rotation.y += dt * .0016;
     if (!sun.castShadow) { sun.position.copy(focus).addScaledVector(dir, 200); sun.target.position.copy(focus); return; }
     // Schattenausschnitt auf Pixelraster einrasten, sonst flimmert es beim Fahren
     ax.crossVectors(up, dir).normalize(); ay.crossVectors(dir, ax); const px = 2 * S / sun.shadow.mapSize.x, a = focus.dot(ax), b = focus.dot(ay);

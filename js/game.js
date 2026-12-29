@@ -19,7 +19,7 @@
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
 
   /* Angefangene Fahrt: wo du bist und wie das Rennen steht. So geht es nach dem Schließen genau dort weiter */
-  const FKEY = 'kazejima-fahrt' + (MI ? '-miami' : ''), FALT = 'chronon-fahrt', rund = v => Math.round(v * 1000) / 1000, ort = c => ({ x: rund(c.x), z: rund(c.z), yaw: rund(c.yaw), vx: rund(c.vx), vz: rund(c.vz), nitro: rund(c.nitro) });
+  const fkey = m => 'kazejima-fahrt' + (m ? '-miami' : ''), FKEY = fkey(MI), FALT = 'chronon-fahrt', rund = v => Math.round(v * 1000) / 1000, ort = c => ({ x: rund(c.x), z: rund(c.z), yaw: rund(c.yaw), vx: rund(c.vx), vz: rund(c.vz), nitro: rund(c.nitro) });
   function fahrtJetzt() {
     if (state === 'free') return { art: 'frei', ich: ort(me) }; if (state !== 'race' || !race || race.over) return null; const R = race;
     return { art: 'rennen', strecke: R.t.id, runden: R.laps, stufe: R.level, zeit: R.time, autos: R.list.map(e => ({ ...ort(e.c), id: e.c.id, name: e.c.name, farbe: e.c.farbe, i: e.i, last: e.last, cnt: e.cnt, pr: e.pr, done: e.done, t0: e.t0, best: e.best, fin: e.fin, wait: e.wait, spread: e.spread, good: e.good, ai: e.a ? e.a.i : 0, bias: e.a ? e.a.bias : 0 })) };
@@ -27,7 +27,7 @@
   try { const alt = localStorage.getItem(FALT); if (alt) { if (!localStorage.getItem(FKEY)) localStorage.setItem(FKEY, alt); localStorage.removeItem(FALT); } } catch (e) { } // Fahrt aus der Zeit vor dem neuen Namen
   let merkZeit = 0; function merken() { if (!me || state === 'load' || state === 'shop' || fading) return; const f = fahrtJetzt(); try { if (f) localStorage.setItem(FKEY, JSON.stringify(f)); else localStorage.removeItem(FKEY); } catch (e) { } }
   function fahrtLesen(o) {
-    const zahl = (q, ...k) => k.every(n => Number.isFinite(q[n])), da = q => q && zahl(q, 'x', 'z', 'yaw', 'vx', 'vz', 'nitro') && Math.max(Math.abs(q.x), Math.abs(q.z)) < World.HALF + 200;
+    const zahl = (q, ...k) => k.every(n => Number.isFinite(q[n])), da = q => q && zahl(q, 'x', 'z', 'yaw', 'vx', 'vz', 'nitro') && Math.max(Math.abs(q.x), Math.abs(q.z)) < World.HALF + 200 || zahl(q, 'x', 'z') && Math.abs(q.z - MEER.tor[1]) < 200 && q.x * MEER.raus > 0 && q.x * MEER.raus < MEER.tor[0] * MEER.raus;
     try { if (!o) o = JSON.parse(localStorage.getItem(FKEY)); } catch (e) { return null; } if (!o) return null; if (o.art === 'frei') return da(o.ich) ? o : null;
     if (o.art !== 'rennen' || !Tracks.list.some(t => t.id === o.strecke) || !zahl(o, 'runden', 'stufe', 'zeit') || !(o.stufe in [0, 1, 2]) || !Array.isArray(o.autos) || o.autos.length !== 6) return null; const n = Tracks.get(o.strecke).path.n;
     return o.autos.every((a, k) => da(a) && zahl(a, 'i', 'last', 'cnt', 'pr', 'done', 't0', 'best', 'fin', 'wait', 'spread', 'good', 'ai', 'bias') && [a.i, a.last, a.good, a.ai].every(i => Number.isInteger(i) && i >= 0 && i < n) && Cars.ORDER.includes(a.id) && (k === 5 || typeof a.name === 'string' && a.name.includes('-') && typeof a.farbe === 'string')) ? o : null;
@@ -35,7 +35,7 @@
   const hin = (c, q) => { c.place(q.x, q.z, q.yaw); c.vx = q.vx; c.vz = q.vz; c.nitro = clamp(q.nitro, 0, 1); };
   function weiter(o) {
     if (o.art === 'frei') { me.place(o.ich.x, o.ich.z, o.ich.yaw); startFree(o); hin(me, o.ich); } else { S[STR] = o.strecke; startRace(o); }
-    cut(); C.yaw = me.yaw; C.near = 1; advance(.016); setPause(true); $('pauseTitle').textContent = 'Willkommen zurück';
+    cut(); C.yaw = me.yaw; C.near = 1; advance(.016); if (o.bruecke && !document.hidden) { view.focus({ preventScroll: true }); Hud.msg(MI ? 'Willkommen in Miami' : 'Willkommen auf Kazejima', 'Die Brücke führt dich bis an Land', { t: 3600, ja: MI ? '' : '風島' }); return; } setPause(true); $('pauseTitle').textContent = 'Willkommen zurück';
   }
 
   /* ---------- Grafikstufen: passt sich von selbst an den Rechner an ---------- */
@@ -203,6 +203,12 @@
   let kreis = null, kreisT = ''; const angebot = (t, f) => { kreis = { t, f }; };
   function zeigKreis() { const t = kreis ? kreis.t : ''; if (t === kreisT) return; kreisT = t; $('kreis').hidden = !t; if (t) { $('kreisText').textContent = t; $('punkte').classList.remove('an'); } }
   function gipfelPlatz() { if (MI) return; const q = Gipfel.platz, d = Math.hypot(me.x - q.x, me.z - q.z); if (d > q.r || fading || !Gipfel.frei) return; if (me.speed < 2.2 && me.bo < .1) angebot('Glocke läuten', () => { if (!Gipfel.laeuten()) return; Snd.play.glocke(); Hud.points('Der Wind trägt deinen Wunsch davon', '', 4200); }); else if (me.speed < 14) Hud.points('Anhalten für die Glocke', '', 500); }
+  /* Mitte der Meeresbrücke: hier geht es auf der anderen Karte mit gleichem Tempo weiter */
+  function meeresTor() {
+    const M = MEER, d = (me.x - M.tor[0]) * M.raus; if (d < 0 || d > 400 || fading || Math.abs(me.z - M.tor[1]) > 12) return; const Z = MEERE[MI ? 'insel' : 'miami'], a = ort(me), v = MI ? 'insel' : 'miami';
+    const f = { art: 'frei', bruecke: 1, ich: { ...a, x: rund(Z.tor[0] - Z.raus * 34), z: rund(Z.tor[1] + clamp(me.z - M.tor[1], -5, 5)) } }, hier = { art: 'frei', ich: { x: M.tor[0] - M.raus * 60, z: M.tor[1] - M.raus * 3.2, yaw: rund(Math.atan2(-M.raus, 0)), vx: 0, vz: 0, nitro: a.nitro } };
+    if (Auftrag.lauf) Auftrag.abbruch('Auftrag abgebrochen', 'Du hast die Karte verlassen'); dropDrift(); store(); fade(() => { state = 'load'; body.dataset.state = 'load'; $('loadText').textContent = MI ? 'Über das Meer nach Kazejima' : 'Über das Meer nach Miami'; $('loadBar').style.width = '4%'; try { localStorage.setItem(FKEY, JSON.stringify(hier)); localStorage.setItem(fkey(!MI), JSON.stringify(f)); } catch (e) { } setTimeout(() => KARTE.wechsel(v, f), 60); });
+  }
   function werkstattPlatz() { const q = City.WERK, d = Math.hypot(me.x - q.x, me.z - q.z); if (d > 4.2 || fading) return; if (me.speed < 2.2 && me.bo < .1) angebot('In die Werkstatt fahren', () => toShop('free')); else if (me.speed < 14) Hud.points('Anhalten für die Werkstatt', '', 500); }
   function toSetup() { fade(() => { clearAll(); setState('setup'); showSetup(); C.fl = Tracks.get(S[STR]).start; cut(); }); }
   function startFree(o) {
@@ -318,7 +324,7 @@
   }
 
   /* ---------- Orte zum Hinfahren ---------- */
-  const ORTE = MI ? Miami.ORTE : [['Stadt', .6, 300, 0, 50, 372], ['Werkstatt', City.WERK.x + 13.5, City.WERK.z - 40, 0, 125, 190], ['Rennstrecke', 0, 0, 0, 330, -30], ['Flugplatz', -420, -126, 0, -480, 60], ['Gipfel', -258, -333, 1.27, -250, -330], ['Strand', -13, 636, -.86, 60, 690], ['Bolzplatz', -262, 245, Math.PI / 2, -262, 262], ['Rummel', 8, 547, -Math.PI / 2, -130, 566], ['Brücke', 0, 0, 0, 640, 330]];
+  const ORTE = MI ? Miami.ORTE : [['Stadt', .6, 300, 0, 50, 372], ['Werkstatt', City.WERK.x + 13.5, City.WERK.z - 40, 0, 125, 190], ['Rennstrecke', 0, 0, 0, 330, -30], ['Flugplatz', -420, -126, 0, -480, 60], ['Gipfel', -258, -333, 1.27, -250, -330], ['Strand', -13, 636, -.86, 60, 690], ['Bolzplatz', -262, 245, Math.PI / 2, -262, 262], ['Rummel', 8, 547, -Math.PI / 2, -130, 566], ['Brücke', 0, 0, 0, 640, 330], ['Nach Miami', -684, 41.8, -Math.PI / 2, -690, -125]];
   function goTo(o) { fade(() => { setPause(false); let [, x, z, y] = o; if (o[0] === 'Rennstrecke') { const t = Tracks.list[0], i = t.start - 6, p = t.path; x = p.x[i]; z = p.z[i]; y = Math.atan2(p.tx[i], p.tz[i]); } if (o[0] === 'Brücke' && !MI) ({ x, z, yaw: y } = spotAt); me.place(x, z, y); me.nitro = 1; me.ghost = 1.5; Fx.clear(); dropDrift(); cut(); C.near = 1; Traffic.spawn(Traffic.list.length || 12, scene, x, z); refresh(); if (Auftrag.lauf) Auftrag.abbruch('Auftrag abgebrochen', 'Mit der Karte springen gilt nicht'); else Hud.msg(o[0], '', { t: 1700 }); }); }
 
   /* ---------- Bild für Bild ---------- */
@@ -343,7 +349,7 @@
     if (me.ghost > 0) { me.ghost -= dt; me.model.root.visible = me.ghost <= 0 || calm || Math.floor(me.ghost * 9) % 2 === 0; }
     if (helpT > 0 && (helpT -= dt * (me.speed > 3 ? 1.4 : .6)) <= 0) $('hilfe').classList.remove('an'); if (photoT > 0 && (photoT -= dt) <= 0) $('foto').classList.remove('an');
     if (me.wet && !me.sunk) { me.sunk = true; Fx.splash(me.x, me.z); Snd.play.splash(); if (state === 'free') Hud.points('Platsch!', '', 1300); setTimeout(() => { if (me.sunk) fade(resetMe); }, 350); }
-    if (race) { if (race.time >= 0) { raceFrame(dt); if (!race.over) drift(dt); } return; } drift(dt); Auftrag.burnout(burnout(dt)); radar(dt); ballFrame(dt); kreis = null; werkstattPlatz(); gipfelPlatz(); Auftrag.update(dt, cam.position); zeigKreis();
+    if (race) { if (race.time >= 0) { raceFrame(dt); if (!race.over) drift(dt); } return; } drift(dt); Auftrag.burnout(burnout(dt)); radar(dt); ballFrame(dt); kreis = null; werkstattPlatz(); gipfelPlatz(); meeresTor(); Auftrag.update(dt, cam.position); zeigKreis();
     for (let i = 0; i < Props.stars.length; i++) { const s = Props.stars[i]; if (!s.got && Math.abs(s.x - me.x) < 2.9 && Math.abs(s.z - me.z) < 2.9 && Math.abs(s.y - me.y - .6) < 2.6) star(i); }
   }
   let hudT = 0; const ear = { x: 0, z: 0, rx: 1, rz: 0 };
@@ -448,7 +454,7 @@
       ['Los geht’s', () => { body.dataset.state = 'menu'; state = 'menu'; resize(); cut(); advance(.016); ren.compile(scene, cam); draw(); }]
     );
     for (let i = 0; i < L.length; i++) { $('loadText').textContent = L[i][0]; $('loadBar').style.width = Math.round((i + .6) / L.length * 100) + '%'; $('loadBar').parentNode.setAttribute('aria-valuenow', Math.round(i / L.length * 100)); await nap(); if (i === L.length - 1) body.dataset.state = 'load'; L[i][1](); }
-    addEventListener('resize', resize); setState('menu'); requestAnimationFrame(frame); const f = fahrtLesen(data && data.f); if (f) try { weiter(f); } catch (e) { console.error(e); try { localStorage.removeItem(FKEY); } catch (q) { } toMenu(); }
+    addEventListener('resize', resize); setState('menu'); requestAnimationFrame(frame); const f = fahrtLesen(KARTE.mit || data && data.f); if (f) try { weiter(f); } catch (e) { console.error(e); try { localStorage.removeItem(FKEY); } catch (q) { } toMenu(); }
     Neues.nachUpdate();
   }
   // Für Fehlersuche und Neuladen mitten im Spiel

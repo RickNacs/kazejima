@@ -65,13 +65,14 @@ const Fx = (() => {
   }
   const R0 = r => r() - .5, FL = World.area('field'); // auf dem Bolzplatz ist gemäht
   const D = new THREE.Object3D(), col0 = new THREE.Color(), GC = ['#7fae47', '#5f9c40', '#a6b257', '#6aa544'], FC = ['#f5f1e4', '#ffd84a', '#e8553f', '#b48be0'];
+  const frei = (x, z, y) => { const q = World.roadAt(x, z); return !q || q.e > 1.6 || q.y - y > 2.6; }; // unter einer niedrigen Brücke wächst nichts, sonst schaut es durch die Fahrbahn
   function grassUpdate(x, z) {
     if (!grass || !grass.visible) return; const ci = Math.floor(x / CS), cj = Math.floor(z / CS); let ch = false;
     for (const [k, s] of cells) { const i = Math.floor(k / 4096) - 1000, j = k % 4096 - 1000; if (Math.abs(i - ci) > RD || Math.abs(j - cj) > RD) { cells.delete(k); slots.push(s); } }
     for (let i = ci - RD; i <= ci + RD; i++) for (let j = cj - RD; j <= cj + RD; j++) {
       const k = (i + 1000) * 4096 + j + 1000; if (cells.has(k)) continue; const s = slots.pop(); cells.set(k, s); ch = true; const r = rng(k * 7 + 3);
       for (let q = 0; q < PER; q++) {
-        const px = (i + r()) * CS, pz = (j + r()) * CS, y = World.terrainY(px, pz), ok = y > 4.1 && y < 72 && World.roadDist(px, pz) > 1.6 && World.areaDist(FL, px, pz) > .5 && !World.ramps.some(o => Math.abs(px - o.x) < o.R && Math.abs(pz - o.z) < o.R) && noise2(px * .05, pz * .05) + r() * .9 > .1, fl = r() < .05;
+        const px = (i + r()) * CS, pz = (j + r()) * CS, y = World.terrainY(px, pz), ok = y > 4.1 && y < 72 && World.roadDist(px, pz) > 1.6 && frei(px, pz, y) && World.areaDist(FL, px, pz) > .5 && !World.ramps.some(o => Math.abs(px - o.x) < o.R && Math.abs(pz - o.z) < o.R) && noise2(px * .05, pz * .05) + r() * .9 > .1, fl = r() < .05;
         D.position.set(px, y - .03, pz); D.rotation.set(0, r() * TAU, 0); const h = ok ? .75 + r() * .9 : 0; D.scale.set(h, h * (fl ? 1.25 : 1), h); D.updateMatrix(); grass.setMatrixAt(s * PER + q, D.matrix); grass.setColorAt(s * PER + q, col0.set(fl ? FC[r() * 4 | 0] : GC[r() * 4 | 0]));
       }
     }

@@ -35,21 +35,24 @@ const Traffic = (() => {
   const lanes = [], list = [];
   function shift(p, lat, rev) { const q = []; for (let i = 0; i < p.n; i++) { const k = rev ? p.n - 1 - i : i; q.push([p.x[k] + p.tz[k] * lat, p.z[k] - p.tx[k] * lat]); } let len = 0; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; len += Math.hypot(b[0] - a[0], b[1] - a[1]); } return pathFrom(q, true, len); }
   let nahe = null; // Miami: Fahrzeuge halten sich in der Umgebung des Spielers auf
+  const aufMeer = () => list.reduce((n, q) => n + (q.L.meer ? 1 : 0), 0);
   function miamiSpuren() {
     const R = World.road('ring'), H = World.road('hoch'); lanes.push({ p: shift(R, -3.2, false), v: 19 }, { p: shift(R, 3.2, true), v: 19 });
     const X = STADT.X, Z = STADT.Z, ring = (t, a, b, c, d, rev) => lanes.push({ p: shift(roundedPath([[X(a), Z(b)], [X(c), Z(b)], [X(c), Z(d)], [X(a), Z(d)]], 13, 3), rev ? 3.6 : -3.6, !!rev), v: t === 'gables' ? 10.5 : 12.5 });
     for (const t of STADT.teile) { const a0 = t.id === 'beach' ? t.i0 + 1 : t.i0, a1 = t.id === 'downtown' || t.id === 'brickell' ? t.i1 - 1 : t.i1; for (let j = t.j0, k = 0; j < t.j1; j += 3, k++) { const e = Math.min(t.j1, j + 4); if (e - j < 2) continue; const m = Math.round((a0 + a1) / 2); if (a1 - a0 > 3) { ring(t.id, a0, j, m, e, k % 2); ring(t.id, m, j, a1, e, k % 2 ? 0 : 1); } else ring(t.id, a0, j, a1, e, k % 2); } }
-    nahe = (px, pz, min, max) => { for (let v = 0; v < 60; v++) { const L = lanes[Math.random() * lanes.length | 0], i = Math.random() * L.p.n | 0, d = Math.hypot(L.p.x[i] - px, L.p.z[i] - pz); if (d > min && d < max && !list.some(q => Math.hypot(q.c.x - L.p.x[i], q.c.z - L.p.z[i]) < 16)) return [L, i]; } return null; };
+    const M = Meer.spur(); lanes.push(M); nahe = (px, pz, min, max) => { const voll = aufMeer() >= 9; for (let v = 0; v < 60; v++) { const L = px > 1330 && !voll ? M : lanes[Math.random() * lanes.length | 0]; if (L === M && voll) continue; const i = Math.random() * L.p.n | 0, d = Math.hypot(L.p.x[i] - px, L.p.z[i] - pz); if (d > min && d < max && !list.some(q => Math.hypot(q.c.x - L.p.x[i], q.c.z - L.p.z[i]) < 16)) return [L, i]; } return null; };
   }
   function init() {
     if (KARTE.miami) return miamiSpuren();
     const R = World.road('ring'); lanes.push({ p: shift(R, -3.2, false), v: 21 }, { p: shift(R, 3.2, true), v: 21 });
     const loop = (x0, z0, x1, z1) => roundedPath([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], 13, 3);
     for (const [a, b, c, d, rev] of [[-140, 206, 4, 350, 0], [76, 278, 220, 494, 0], [-68, 206, 220, 422, 1], [-140, 278, 148, 494, 1]]) { const p = loop(a, b, c, d); lanes.push({ p: shift(p, rev ? 3.6 : -3.6, !!rev), v: 11.5 }); }
+    // Insel: wer auf der Meeresbrücke fährt, bekommt dort bis zu neun Autos. Danach fahren sie wieder auf ihrer alten Spur
+    const M = Meer.spur(lanes[1].p); lanes.push(M); nahe = (px, pz, min, max, o) => { const auf = px < -780, L = auf ? M : o && o.heim; if (!L || auf && (o && o.L.meer || aufMeer() >= 9) && !(o && o.L.meer && aufMeer() <= 9)) return null; for (let v = 0; v < 60; v++) { const i = Math.random() * L.p.n | 0, d = Math.hypot(L.p.x[i] - px, L.p.z[i] - pz); if (d > (auf ? min : 150) && (!auf || d < max) && !list.some(q => Math.hypot(q.c.x - L.p.x[i], q.c.z - L.p.z[i]) < 16)) return [L, i]; } return null; };
   }
   function spawn(count, scene, px, pz) {
     clear(); const r = rng(Date.now() & 65535), ids = ['kei', 'flitzer', 'kitsune', 'bulli', 'kei', 'tengu', 'brocken', 'skyline', 'donner', 'blitz'], hell = ['#f3efe2', '#cfe5dc', '#f3dea6', '#bdd3e6'], cols = ['#e8e6df', '#23272e', '#8fa3ad', '#b3262b', '#1f5fa8', '#d9a514', '#3f7f5f', '#6d4a8a', '#e07a1f', '#5bb7c0'];
-    for (let k = 0; k < count; k++) { const L = lanes[k % 2 ? 2 + (k >> 1) % 4 : (k >> 1) % 2], id = ids[k % ids.length], c = new Car(id, id === 'kei' ? hell[r() * 4 | 0] : cols[r() * cols.length | 0], { neon: id === 'kitsune' || id === 'tengu' ? Cars.NEON[1 + (r() * 5 | 0)][1] : '', stripe: id === 'kitsune' ? '#15171b' : null }); scene.add(c.model.root); const o = { c, L, i: 0, stuck: 0, off: 0, ign: 0 }; let i, tr = 0; do i = r() * L.p.n | 0; while (tr++ < 20 && (Math.hypot(L.p.x[i] - px, L.p.z[i] - pz) < 60 || list.some(q => Math.hypot(q.c.x - L.p.x[i], q.c.z - L.p.z[i]) < 14))); if (nahe) for (let v = 0; v < 12; v++) { const q = nahe(px, pz, 45, 420); if (q) { o.L = q[0]; i = q[1]; break; } } setAt(o, i); list.push(o); }
+    for (let k = 0; k < count; k++) { const L = lanes[k % 2 ? 2 + (k >> 1) % 4 : (k >> 1) % 2], id = ids[k % ids.length], c = new Car(id, id === 'kei' ? hell[r() * 4 | 0] : cols[r() * cols.length | 0], { neon: id === 'kitsune' || id === 'tengu' ? Cars.NEON[1 + (r() * 5 | 0)][1] : '', stripe: id === 'kitsune' ? '#15171b' : null }); scene.add(c.model.root); const o = { c, L, i: 0, stuck: 0, off: 0, ign: 0 }; let i, tr = 0; do i = r() * L.p.n | 0; while (tr++ < 20 && (Math.hypot(L.p.x[i] - px, L.p.z[i] - pz) < 60 || list.some(q => Math.hypot(q.c.x - L.p.x[i], q.c.z - L.p.z[i]) < 14))); if (nahe) for (let v = 0; v < 12; v++) { const q = nahe(px, pz, 45, 420, o); if (q) { if (q[0].meer && !o.L.meer) o.heim = o.L; o.L = q[0]; i = q[1]; break; } } setAt(o, i); list.push(o); }
   }
   function setAt(o, i) { const p = o.L.p; o.i = i; o.c.place(p.x[i], p.z[i], Math.atan2(p.tx[i], p.tz[i])); o.c.vx = p.tx[i] * o.L.v * .7; o.c.vz = p.tz[i] * o.L.v * .7; o.stuck = 0; }
   function update(dt, cars, player) {
@@ -60,7 +63,8 @@ const Traffic = (() => {
       const La = 5 + sp * .5, j = (o.i + Math.round(La / p.ds)) % p.n, tx = p.x[j], tz = p.z[j], d = Math.hypot(tx - c.x, tz - c.z), a = angDiff(Math.atan2(tx - c.x, tz - c.z), c.yaw), km = kurve(c.p, c.p.grip, c.vf); c.steer = I.steer = clamp(2 * Math.sin(clamp(a, -1.5, 1.5)) / Math.max(4, d) / km, -1, 1);
       I.thr = sp < v ? clamp((v - sp) * .35, 0, .6) : 0; I.brk = sp > v + .8 ? clamp((sp - v) * .25, 0, 1) : 0; if (Math.abs(a) > 1.3 && sp > 6) { I.thr = 0; I.brk = .5; }
       o.stuck = sp < 1 ? o.stuck + dt : 0; if (block && o.stuck > 5) { o.ign = 2.5; } const away = Math.hypot(c.x - p.x[o.i], c.z - p.z[o.i]), far = Math.hypot(c.x - player.x, c.z - player.z);
-      if (nahe && far > 460) { const q = nahe(player.x + player.vx * 5, player.z + player.vz * 5, 170, 400); if (q && Math.hypot(q[0].p.x[q[1]] - player.x, q[0].p.z[q[1]] - player.z) > 150) { o.L = q[0]; setAt(o, q[1]); continue; } }
+      if (o.L.spitze !== undefined) { const k = (o.i - o.L.spitze + p.n) % p.n; if (k > p.n - 14 || k < 10) { setAt(o, (o.L.spitze + 14) % p.n); continue; } } // Ende der Brücke, weit hinter dem Tor: drüben zurück
+      if (nahe && far > 460 && (o.such = (o.such || 0) - dt) <= 0) { o.such = .25; const q = nahe(player.x + player.vx * 5, player.z + player.vz * 5, 170, 400, o); if (q && Math.hypot(q[0].p.x[q[1]] - player.x, q[0].p.z[q[1]] - player.z) > 150) { if (q[0].meer && !o.L.meer) o.heim = o.L; else if (!q[0].meer) o.heim = null; o.L = q[0]; setAt(o, q[1]); continue; } }
       if ((c.wet || (o.stuck > 9 && !block) || o.stuck > 25 || away > 40) && far > 70) setAt(o, (o.i + 30) % p.n);
     }
   }

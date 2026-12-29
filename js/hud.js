@@ -12,6 +12,7 @@ const Hud = (() => {
   function init() {
     map = World.mapCanvas(); mini = $('mini'); mg = mini.getContext('2d'); tac = $('tacho'); tg = tac.getContext('2d');
     for (const t of Tracks.list) { const p = new Path2D(); for (let i = 0; i < t.n; i += 2) p[i ? 'lineTo' : 'moveTo'](t.path.x[i], t.path.z[i]); p.closePath(); line[t.id] = p; }
+    { const R = World.road('meer'), p = line.meer = new Path2D(); for (let i = 0; i < R.n; i += 3) p[i ? 'lineTo' : 'moveTo'](R.x[i], R.z[i]); }
   }
   /* Zeichenflächen an die Bildschirmauflösung anpassen (nur wenn sichtbar) */
   function resize() { const d = Math.min(2, window.devicePixelRatio || 1); for (const c of [mini, tac]) { const s = Math.round(c.clientWidth * d); if (s && c.width !== s) { c.width = c.height = s; dial = null; } } }
@@ -26,6 +27,7 @@ const Hud = (() => {
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = WASSER; g.fillRect(0, 0, s, s); g.translate(r, r * 1.2); g.rotate(phi); g.scale(z, z); g.translate(-me.x, -me.z);
     const x0 = Math.max(-HALF, me.x - R), z0 = Math.max(-HALF, me.z - R), x1 = Math.min(HALF, me.x + R), z1 = Math.min(HALF, me.z + R);
     if (x1 > x0 && z1 > z0) g.drawImage(map, (x0 + HALF) / 2, (z0 + HALF) / 2, (x1 - x0) / 2, (z1 - z0) / 2, x0, z0, x1 - x0, z1 - z0);
+    if (Math.abs(me.x) + R > HALF) { g.save(); g.beginPath(); g.rect(MEER.raus > 0 ? HALF : -HALF - 4000, me.z - 2 * R, 4000, 4 * R); g.clip(); g.lineJoin = 'round'; g.strokeStyle = '#8b8674'; g.lineWidth = 13; g.stroke(line.meer); g.strokeStyle = '#fffdf6'; g.lineWidth = 8; g.stroke(line.meer); g.restore(); } // Meeresbrücke jenseits der Karte
     if (track) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 17; g.stroke(line[track.id]); g.strokeStyle = '#1d2f5e'; g.lineWidth = 11; g.stroke(line[track.id]); }
     const A = track ? null : auftrag, auf = track ? [] : Auftrag.punkte();
     if (A && A.weg.length > 1) { g.beginPath(); A.weg.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#0f3d22'; g.lineWidth = 8.5 * q / z; g.stroke(); g.strokeStyle = '#3fdc7c'; g.lineWidth = 5 * q / z; g.stroke(); }
@@ -64,7 +66,7 @@ const Hud = (() => {
     if (track) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 34 * q; g.stroke(line[track.id]); g.strokeStyle = '#1d2f5e'; g.lineWidth = 22 * q; g.stroke(line[track.id]); }
     if (stars) for (const o of stars) if (o.got) dot(g, o.x, o.z, 12 * q, '#ffcf1a', '#151618', 5 * q);
     if (!track) { if (auftrag && auftrag.weg.length > 1) { g.beginPath(); auftrag.weg.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0], p[1])); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#0f3d22'; g.lineWidth = 20 * q; g.stroke(); g.strokeStyle = '#3fdc7c'; g.lineWidth = 12 * q; g.stroke(); } if (auftrag && auftrag.ziel) dot(g, auftrag.ziel.x, auftrag.ziel.z, 20 * q, '#3fdc7c', '#151618', 7 * q); for (const p of Auftrag.punkte()) dot(g, p.x, p.z, 15 * q, '#ffc21a', '#151618', 6 * q); }
-    g.setTransform(1, 0, 0, 1, 450 + me.x * k, 450 + me.z * k); g.rotate(Math.PI - me.yaw); arrow(g, 19);
+    g.setTransform(1, 0, 0, 1, clamp(450 + me.x * k, 24, 876), clamp(450 + me.z * k, 24, 876)); g.rotate(Math.PI - me.yaw); arrow(g, 19);
   }
 
   let mT, pT;

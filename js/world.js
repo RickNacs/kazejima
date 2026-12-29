@@ -30,7 +30,7 @@ const World = (() => {
   ];
   const area = id => AREAS.find(a => a.id === id);
 
-  const roads = [], ramps = [], SEG = new Array(SN * SN);
+  const roads = [], ramps = [], SEG = new Array(SN * SN), FERNE = new Map(), drin = (a, b) => a >= 0 && b >= 0 && a < SN && b < SN, fern = (a, b) => (b + 1024) * 4096 + a + 1024; // FERNE = Straßen draußen auf dem Meer, jenseits des Geländes
 
   function coastR(a) {
     let d = angDiff(a, BAY);
@@ -81,8 +81,7 @@ const World = (() => {
   /* ---------- Straßen ---------- */
   function roadAt(x, z, out) {
     const ci = Math.floor((x + HALF) / 10), cj = Math.floor((z + HALF) / 10);
-    if (ci < 0 || cj < 0 || ci >= SN || cj >= SN) return null;
-    const L = SEG[cj * SN + ci]; if (!L) return null;
+    const L = drin(ci, cj) ? SEG[cj * SN + ci] : FERNE.get(fern(ci, cj)); if (!L) return null;
     let best = 1e9; const o = out || RQ; o.r = null;
     for (let k = 0; k < L.length; k += 2) {
       const r = roads[L[k]], i = L[k + 1], j = (i + 1) % r.n, ax = r.x[i], az = r.z[i], dx = r.x[j] - ax, dz = r.z[j] - az;
@@ -101,7 +100,9 @@ const World = (() => {
       const x = r.x[i], z = r.z[i], a = o.viadukt && z > o.viadukt[0] && z < o.viadukt[1] ? null : AREAS.find(A => areaDist(A, x, z) < 1), q = roadAt(x, z);
       if (q && q.e < 1) { base[i] = q.y; pin[i] = 1; } else if (a) { base[i] = a.h; pin[i] = 1; } else base[i] = Math.max(3.6, terrainY(x, z));
     }
-    if (o.deck) abschnitte(r, o, base, pin);
+    if (o.meer) { // Meeresbrücke: hebt an der Küste ab und bleibt oben, in der Mitte leicht gewölbt
+      const ab = Math.round(o.meer / r.ds), y0 = base[pin.lastIndexOf(1)]; for (let i = 0; i < n; i++) if (!pin[i]) { const s = (i - ab) * r.ds; base[i] = lerp(y0, 11, smooth(4, 170, s)) + 8 * smooth(350, 950, s) * (1 - smooth(1050, 1700, s)); } r.br.push([ab, n + 20]); r.b0 = ab; r.b1 = n + 20;
+    } else if (o.deck) abschnitte(r, o, base, pin);
     else if (o.bridge) {
       let i0 = -1, i1 = -1; for (let i = 0; i < n; i++) if (terrainY(r.x[i], r.z[i]) < 1.2) { if (i0 < 0) i0 = i; i1 = i; }
       r.b0 = i0 - 5; r.b1 = i1 + 5; const c = (r.b0 + r.b1) / 2, hw = (r.b1 - r.b0) / 2 + 28;
@@ -115,7 +116,7 @@ const World = (() => {
     for (let i = 0; i < (o.closed ? n : n - 1); i++) {
       const j = (i + 1) % n, x0 = Math.min(r.x[i], r.x[j]) - m, x1 = Math.max(r.x[i], r.x[j]) + m, z0 = Math.min(r.z[i], r.z[j]) - m, z1 = Math.max(r.z[i], r.z[j]) + m;
       for (let a = Math.floor((x0 + HALF) / 10); a <= Math.floor((x1 + HALF) / 10); a++) for (let b = Math.floor((z0 + HALF) / 10); b <= Math.floor((z1 + HALF) / 10); b++)
-        (SEG[b * SN + a] || (SEG[b * SN + a] = [])).push(ri, i);
+        if (drin(a, b)) (SEG[b * SN + a] || (SEG[b * SN + a] = [])).push(ri, i); else { const k = fern(a, b), L = FERNE.get(k); if (L) L.push(ri, i); else FERNE.set(k, [ri, i]); }
     }
     return r;
   }
@@ -169,6 +170,7 @@ const World = (() => {
     addRoad({ name: 'boxen2', w: 10, kind: 'plain', prio: 1, pts: [[215, 118], [214, 98], [214, 76]] });
     addRoad({ name: 'hafen', w: 10, kind: 'road', prio: 1, pts: [[224, 350], [285, 350], [345, 378], [400, 418], [437, 450]] });
     addRoad({ name: 'rummel', w: 9, kind: 'plain', prio: 1, pts: [[77, 545], [40, 547], [-12, 547]] });
+    addRoad(MEERSTRASSE);
   }
   function makeRoads() {
     if (KARTE.miami) for (const o of MIAMI.strassen) addRoad(o); else inselStrassen();
@@ -198,7 +200,7 @@ const World = (() => {
     for (const r of roads) { r.c0 = 0; r.c1 = r.closed ? r.n : r.n - 1; }
     for (const r of roads) if (!r.closed) for (const ende of [0, 1]) {
       const E = ende ? r.n - 1 : 0, dir = ende ? 1 : -1, ex = r.x[E], ez = r.z[E]; let M = null, d0 = 1e9, k0 = 0; // dir: Zählrichtung zur Kreuzung hin
-      for (const m of roads) if (m !== r) for (let i = 0; i < m.n; i++) { const d = Math.hypot(m.x[i] - ex, m.z[i] - ez) - m.w / 2; if (d < -1 && d < d0) { d0 = d; M = m; k0 = i; } }
+      for (const m of roads) if (m !== r && m.name !== 'meer') for (let i = 0; i < m.n; i++) { const d = Math.hypot(m.x[i] - ex, m.z[i] - ez) - m.w / 2; if (d < -1 && d < d0) { d0 = d; M = m; k0 = i; } }
       const A = M ? null : AREAS.find(a => a.surf && areaDist(a, ex, ez) < 0); if (!M && !A) continue;
       // P(s, q): Punkt an der Hauptkante, s längs in Metern, q quer nach innen; nah(x, z): zugehöriges s
       const F = M ? 7 : 5.5; let P, nah, weit, seite = 1, hin = .37, up = .03;

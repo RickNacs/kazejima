@@ -149,7 +149,7 @@ const Props = (() => {
       if (!aus) for (const x of [52, 368]) { g.fillStyle = '#ff9dbf'; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU - Math.PI / 2; g.beginPath(); g.arc(x + Math.cos(a) * 12, 66 + Math.sin(a) * 12, 10, 0, TAU); g.fill(); } g.fillStyle = WS; g.beginPath(); g.arc(x, 66, 6, 0, TAU); g.fill(); } else { g.strokeStyle = '#e8301a'; g.lineWidth = 14; g.beginPath(); g.moveTo(24, 250); g.lineTo(396, 30); g.stroke(); }
     }); ort('ort', 0); ort('ortAus', 1);
     const arrow = (key, t, j, dir) => draw(key, 460, 120, g => { const L = dir === 'L', X = v => L ? 460 - v : v, shp = o => { g.beginPath(); g.moveTo(X(4 + o), 4 + o); g.lineTo(X(394 - o * .4), 4 + o); g.lineTo(X(456 - o * 1.4), 60); g.lineTo(X(394 - o * .4), 116 - o); g.lineTo(X(4 + o), 116 - o); g.closePath(); g.fill(); }; g.fillStyle = WS; shp(0); g.fillStyle = BLAU; shp(6); g.fillStyle = WS; g.textAlign = 'center'; jp(g, j, L ? 250 : 210, 48, 36, 340); fit(g, t, L ? 250 : 210, 100, 350, 54); });
-    for (const [k, t, j] of [['renn', 'Rennstrecke', 'サーキット'], ['berg', 'Kaze-Berg', '風山'], ['flug', 'Flugplatz', '空港'], ['stadt', 'Stadtmitte', '市街地'], ['rummel', 'Rummel', 'お祭り'], ['kueste', 'Küstenring', '海岸線']]) { arrow(k + 'L', t, j, 'L'); arrow(k + 'R', t, j, 'R'); }
+    for (const [k, t, j] of [['renn', 'Rennstrecke', 'サーキット'], ['berg', 'Kaze-Berg', '風山'], ['flug', 'Flugplatz', '空港'], ['stadt', 'Stadtmitte', '市街地'], ['rummel', 'Rummel', 'お祭り'], ['kueste', 'Küstenring', '海岸線'], ['miami', 'Miami', '大橋']]) { arrow(k + 'L', t, j, 'L'); arrow(k + 'R', t, j, 'R'); }
     for (const v of [50, 80, 100]) draw('v' + v, 128, 128, g => { g.fillStyle = '#d3221c'; g.beginPath(); g.arc(64, 64, 63, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(64, 64, 47, 0, TAU); g.fill(); g.fillStyle = '#12479c'; g.textAlign = 'center'; fit(g, String(v), 64, 87, 78, 68); });
     draw('toge', 128, 128, g => { g.fillStyle = BLK; g.save(); g.translate(64, 64); g.rotate(Math.PI / 4); rr(g, -44, -44, 88, 88, 10); g.fill(); g.fillStyle = '#ffd21a'; rr(g, -40, -40, 80, 80, 8); g.fill(); g.restore(); g.strokeStyle = BLK; g.lineWidth = 9; g.lineJoin = 'round'; g.beginPath(); g.moveTo(52, 96); g.bezierCurveTo(52, 78, 82, 78, 74, 62); g.bezierCurveTo(68, 50, 48, 54, 58, 38); g.stroke(); g.fillStyle = BLK; g.beginPath(); g.moveTo(66, 22); g.lineTo(74, 44); g.lineTo(48, 40); g.fill(); });
     for (const d of ['L', 'R']) draw('kurve' + d, 256, 100, g => { g.fillStyle = '#d4302a'; g.fillRect(0, 0, 256, 100); g.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { const x = 20 + i * 80, f = d === 'R' ? 1 : -1, c = x + 28; g.beginPath(); g.moveTo(c - 24 * f, 8); g.lineTo(c + 6 * f, 8); g.lineTo(c + 34 * f, 50); g.lineTo(c + 6 * f, 92); g.lineTo(c - 24 * f, 92); g.lineTo(c + 4 * f, 50); g.fill(); } });
@@ -175,6 +175,7 @@ const Props = (() => {
     }
   }
   function bridge() {
+    Meer.bauen();
     const R = World.road('ring'), a = R.b0, b = R.b1, red = col('#c93a2e'), con = col('#c5c1b8'), e = R.w / 2; const deck = [];
     for (let i = a - 4; i < b + 4; i++) for (const s of [1, -1]) {
       const A = P(R, i, s * (e + .9)), B = P(R, i + 1, s * (e + .9)), C = P(R, i + 1, s * (e + .9)), D = A; two.quad([A[0], A[1] - 1.3, A[2]], [B[0], B[1] - 1.3, B[2]], [C[0], C[1] + .22, C[2]], [D[0], D[1] + .22, D[2]], con);
@@ -382,12 +383,13 @@ leuchtfeuer(x, y + 27.2, z); glow.push([x, y + 27.2, z, 0]);
     const nn = near(N, 0, 172); roadSign(N, nn, -1, 'ort', 2.6, 1.73, 1, 'ortAus'); roadSign(S, near(S, 78, 524), -1, 'ort', 2.6, 1.73, 1, 'ortAus'); roadSign(We, near(We, -176, 350), -1, 'ort', 2.6, 1.73, 1, 'ortAus'); roadSign(Ha, near(Ha, 252, 350), -1, 'ort', 2.6, 1.73, 1, 'ortAus');
     const jN = near(N, 17, 66); roadSign(N, jN - 7, 1, 'rennR', 3.2, .84, 1.7, 'grau'); roadSign(N, jN + 7, -1, 'rennL', 3.2, .84, 1.7, 'grau'); const jB = near(N, 0, -180); roadSign(N, jB - 7, 1, 'bergL', 3.2, .84, 1.7, 'grau'); roadSign(N, jB + 7, -1, 'bergR', 3.2, .84, 1.7, 'grau'); roadSign(N, N.n - 9, 1, 'kuesteR', 3.2, .84, 1.7, 'grau');
     const r1 = near(R, 82, 620), r2 = near(R, -642, 45), r3 = near(R, 28, -600), r4 = near(R, 437, 450); for (const [i, k, rt] of [[r1, 'stadt', 1], [r2, 'flug', 1], [r3, 'stadt', 1], [r4, 'stadt', 1]]) { roadSign(R, i - 9, 1, k + 'R', 3.2, .84, 1.7, 'grau'); roadSign(R, i + 9, -1, k + 'L', 3.2, .84, 1.7, 'grau'); }
+    roadSign(R, r2 - 17, 1, 'miamiL', 3.2, .84, 1.7, 'grau'); roadSign(R, r2 + 17, -1, 'miamiR', 3.2, .84, 1.7, 'grau');
     roadSign(We, 6, 1, 'flugR', 3.2, .84, 1.7, 'grau'); roadSign(S, 6, 1, 'rummelR', 3.2, .84, 1.7, 'grau');
     roadSign(B, 26, 1, 'toge', 1.5, 1.5, 1.6, 'grau', 1.6); addBlitzer(N, near(N, 30, 10), -1, 80, 'Nordstraße'); addBlitzer(R, near(R, -560, 300), 1, 100, 'Küstenring West'); addBlitzer(R, near(R, 560, -320), 1, 100, 'Küstenring Ost'); addBlitzer(We, near(We, -230, 346), -1, 80, 'Weststraße');
     // Blitzer in der Stadt: eigene kleine "Straße" als Bezug
     const c = pathFrom(Array.from({ length: 60 }, (_, i) => [-60 + i * 3, 422]), false, 177); c.w = 16; c.y.fill(7); addBlitzer(c, 38, 1, 50, 'Marktstraße');
     // Büsche am Weg
-    for (let i = 0; i < 260; i++) { const Q = World.roads[r() * World.roads.length | 0], k = r() * Q.n | 0, p = P(Q, k, (r() < .5 ? 1 : -1) * (Q.w / 2 + 6 + r() * 14)); if (World.roadDist(p[0], p[2]) > 4 && World.terrainY(p[0], p[2]) > 4) tree('busch', p[0], p[2], .8 + r()); }
+    const land = World.roads.filter(q => q.name !== 'meer'); for (let i = 0; i < 260; i++) { const Q = land[r() * land.length | 0], k = r() * Q.n | 0, p = P(Q, k, (r() < .5 ? 1 : -1) * (Q.w / 2 + 6 + r() * 14)); if (World.roadDist(p[0], p[2]) > 4 && World.terrainY(p[0], p[2]) > 4) tree('busch', p[0], p[2], .8 + r()); }
   }
 
   /* ---------- Absperrungen, die nur im Rennen stehen ---------- */

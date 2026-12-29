@@ -4,12 +4,20 @@
 const KARTE = (() => {
   const KEY = 'kazejima-karte'; let id = 'insel';
   try { id = localStorage.getItem(KEY) || id; } catch (e) { } if (/^karte:/.test(window.name)) id = window.name.slice(6);
+  let mit = null; const st = id.indexOf('|'); if (st > 0) { try { mit = JSON.parse(id.slice(st + 1)); } catch (e) { } id = id.slice(0, st); } // Fahrt über die Meeresbrücke, wenn es keinen Speicher gibt
   if (id !== 'miami') id = 'insel';
   return {
-    id, miami: id === 'miami', name: id === 'miami' ? 'Miami' : 'Kazejima',
-    wechsel(neu) { try { localStorage.setItem(KEY, neu); window.name = ''; if (localStorage.getItem(KEY) !== neu) throw 0; } catch (e) { window.name = 'karte:' + neu; } location.reload(); } // ohne Speicher merkt es sich das Fenster selbst
+    id, miami: id === 'miami', mit, name: id === 'miami' ? 'Miami' : 'Kazejima',
+    wechsel(neu, fahrt) { try { localStorage.setItem(KEY, neu); window.name = ''; if (localStorage.getItem(KEY) !== neu) throw 0; } catch (e) { window.name = 'karte:' + neu + (fahrt ? '|' + JSON.stringify(fahrt) : ''); } location.reload(); } // ohne Speicher merkt es sich das Fenster selbst
   };
 })();
+
+/* Die große Meeresbrücke: jede Karte hat eine Hälfte. raus = Richtung aufs Meer (x), tor = Mitte der Brücke, dort wechselt man die Karte.
+   Die Insel liegt östlich vor Miami, die Fahrtrichtung bleibt darum auf beiden Seiten gleich. von = ab wie vielen Metern sie abhebt */
+const MEERE = {
+  insel: { raus: -1, tor: [-2700, 45], von: 21, pts: [[-642, 45], [-700, 45], [-790, 44], [-1100, 14], [-1500, -62], [-1900, -58], [-2280, 18], [-2500, 43], [-2620, 45], [-2700, 45], [-2900, 45], [-3120, 45]] },
+  miami: { raus: 1, tor: [3240, -36], von: 18, pts: [[1119, -36], [1180, -36], [1300, -37], [1640, -84], [2040, -146], [2440, -122], [2820, -56], [3040, -38], [3150, -36], [3240, -36], [3440, -36], [3660, -36]] }
+}, MEER = MEERE[KARTE.id], MEERSTRASSE = { name: 'meer', w: 13, kind: 'road', prio: 1, meer: MEER.von, lam: .01, pts: MEER.pts };
 
 /* Straßenraster: 72 m von Kreuzung zu Kreuzung. Ein Stadtteil reicht von Kreuzung (i0, j0) bis (i1, j1) */
 const STADT = (() => {
@@ -73,7 +81,7 @@ const MIAMI = !KARTE.miami ? null : (() => {
     { name: 'flughafen', w: 11, kind: 'road', prio: 1, pts: gerade(-612, -255, -612, -450, 3) }, { name: 'west', w: 11, kind: 'road', prio: 1, pts: gerade(-831, -36, -997, -36, 3) }, { name: 'gables', w: 11, kind: 'road', prio: 1, pts: gerade(-831, 612, -997, 612, 3) }, { name: 'sued', w: 11, kind: 'road', prio: 1, pts: gerade(-540, 831, -540, 931, 2) },
     { name: 'glades', w: 9, kind: 'plain', prio: 1, verge: 3, blend: 9, pts: [[-1003, 60], [-1060, 61], [-1145, 60], [-1215, 84], [-1298, 40], [-1344, -80], [-1312, -216], [-1210, -304], [-1100, -330], [-1003, -330]] },
     { name: 'key', w: 11, kind: 'road', prio: 1, bridge: true, deck: 9, rampe: 16, lam: .005, pts: [[173, 800], [260, 826], [380, 880], [490, 962], [572, 1034], [630, 1110], [648, 1190], [636, 1284]] },
-    { name: 'huegel', w: 9.5, kind: 'berg', prio: 1, lam: .02, verge: 3.5, blend: 14, pts: spirale() },
+    MEERSTRASSE, { name: 'huegel', w: 9.5, kind: 'berg', prio: 1, lam: .02, verge: 3.5, blend: 14, pts: spirale() },
     { name: 'renn', w: 11, kind: 'road', prio: 1, pts: gerade(-150, -1047, -150, -1112, 2) }, { name: 'stadion', w: 9, kind: 'plain', prio: 1, pts: gerade(-430, -1118, -430, -1222, 3) }, { name: 'villa', w: 9, kind: 'plain', prio: 1, pts: [[70, 911], [84, 950], [100, 968]] }
   ];
   /* Holzrampen: [x, z, Richtung, Länge, Höhe]. Die am Fluss springen übers Wasser */
