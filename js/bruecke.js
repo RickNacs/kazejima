@@ -6,7 +6,7 @@ const Meer = (() => {
   const torIndex = () => Props.near(road(), MEER.tor[0], MEER.tor[1]);
 
   function schilder() {
-    const { draw, rr, fit } = Neon; for (const [k, t, u, c, d] of [['meerMiami', 'MIAMI', 'Willkommen in der Sonne', '#ff5cb4', '#3fe3f2'], ['meerInsel', 'KAZEJIMA', 'Willkommen auf der Windinsel', '#ff5a3c', '#ffd66b']]) draw(k, 640, 176, g => { g.fillStyle = '#15131c'; rr(g, 2, 2, 636, 172, 20); g.fill(); g.strokeStyle = d; g.lineWidth = 6; rr(g, 11, 11, 618, 154, 14); g.stroke(); g.textAlign = 'center'; g.fillStyle = c; fit(g, t, 320, 104, 560, 104); g.fillStyle = d; fit(g, u, 320, 148, 560, 34); });
+    const { draw, rr, fit } = Neon; for (const [k, t, u, c, d] of [['meerMiami', 'COSTA BRISA', 'Willkommen in der Sonne', '#ff5cb4', '#3fe3f2'], ['meerInsel', 'KAZEJIMA', 'Willkommen auf der Windinsel', '#ff5a3c', '#ffd66b']]) draw(k, 640, 176, g => { g.fillStyle = '#15131c'; rr(g, 2, 2, 636, 172, 20); g.fill(); g.strokeStyle = d; g.lineWidth = 6; rr(g, 11, 11, 618, 154, 14); g.stroke(); g.textAlign = 'center'; g.fillStyle = c; fit(g, t, 320, 104, 560, 104); g.fillStyle = d; fit(g, u, 320, 148, 560, 34); });
   }
   function bauen() {
     const I = Props.intern, ms = I.ms, two = I.two, R = road(), e = R.w / 2, a = R.br[0][0], n = R.n, con = col('#dcd8cf'), dk = mulCol(con, .62), up = (v, h) => [v[0], v[1] + h, v[2]], T = torIndex(); schilder();

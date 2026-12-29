@@ -35,7 +35,7 @@
   const hin = (c, q) => { c.place(q.x, q.z, q.yaw); c.vx = q.vx; c.vz = q.vz; c.nitro = clamp(q.nitro, 0, 1); };
   function weiter(o) {
     if (o.art === 'frei') { me.place(o.ich.x, o.ich.z, o.ich.yaw); startFree(o); hin(me, o.ich); } else { S[STR] = o.strecke; startRace(o); }
-    cut(); C.yaw = me.yaw; C.near = 1; advance(.016); if (o.bruecke && !document.hidden) { view.focus({ preventScroll: true }); Hud.msg(MI ? 'Willkommen in Miami' : 'Willkommen auf Kazejima', 'Die Brücke führt dich bis an Land', { t: 3600, ja: MI ? '' : '風島' }); return; } setPause(true); $('pauseTitle').textContent = 'Willkommen zurück';
+    cut(); C.yaw = me.yaw; C.near = 1; advance(.016); if (o.bruecke && !document.hidden) { view.focus({ preventScroll: true }); Hud.msg(MI ? 'Willkommen in Costa Brisa' : 'Willkommen auf Kazejima', 'Die Brücke führt dich bis an Land', { t: 3600, ja: MI ? '' : '風島' }); return; } setPause(true); $('pauseTitle').textContent = 'Willkommen zurück';
   }
 
   /* ---------- Grafikstufen: passt sich von selbst an den Rechner an ---------- */
@@ -207,7 +207,7 @@
   function meeresTor() {
     const M = MEER, d = (me.x - M.tor[0]) * M.raus; if (d < 0 || d > 400 || fading || Math.abs(me.z - M.tor[1]) > 12) return; const Z = MEERE[MI ? 'insel' : 'miami'], a = ort(me), v = MI ? 'insel' : 'miami';
     const f = { art: 'frei', bruecke: 1, ich: { ...a, x: rund(Z.tor[0] - Z.raus * 34), z: rund(Z.tor[1] + clamp(me.z - M.tor[1], -5, 5)) } }, hier = { art: 'frei', ich: { x: M.tor[0] - M.raus * 60, z: M.tor[1] - M.raus * 3.2, yaw: rund(Math.atan2(-M.raus, 0)), vx: 0, vz: 0, nitro: a.nitro } };
-    if (Auftrag.lauf) Auftrag.abbruch('Auftrag abgebrochen', 'Du hast die Karte verlassen'); dropDrift(); store(); fade(() => { state = 'load'; body.dataset.state = 'load'; $('loadText').textContent = MI ? 'Über das Meer nach Kazejima' : 'Über das Meer nach Miami'; $('loadBar').style.width = '4%'; try { localStorage.setItem(FKEY, JSON.stringify(hier)); localStorage.setItem(fkey(!MI), JSON.stringify(f)); } catch (e) { } setTimeout(() => KARTE.wechsel(v, f), 60); });
+    if (Auftrag.lauf) Auftrag.abbruch('Auftrag abgebrochen', 'Du hast die Karte verlassen'); dropDrift(); store(); fade(() => { state = 'load'; body.dataset.state = 'load'; $('loadText').textContent = MI ? 'Über das Meer nach Kazejima' : 'Über das Meer nach Costa Brisa'; $('loadBar').style.width = '4%'; try { localStorage.setItem(FKEY, JSON.stringify(hier)); localStorage.setItem(fkey(!MI), JSON.stringify(f)); } catch (e) { } setTimeout(() => KARTE.wechsel(v, f), 60); });
   }
   function werkstattPlatz() { const q = City.WERK, d = Math.hypot(me.x - q.x, me.z - q.z); if (d > 4.2 || fading) return; if (me.speed < 2.2 && me.bo < .1) angebot('In die Werkstatt fahren', () => toShop('free')); else if (me.speed < 14) Hud.points('Anhalten für die Werkstatt', '', 500); }
   function toSetup() { fade(() => { clearAll(); setState('setup'); showSetup(); C.fl = Tracks.get(S[STR]).start; cut(); }); }
@@ -324,7 +324,7 @@
   }
 
   /* ---------- Orte zum Hinfahren ---------- */
-  const ORTE = MI ? Miami.ORTE : [['Stadt', .6, 300, 0, 50, 372], ['Werkstatt', City.WERK.x + 13.5, City.WERK.z - 40, 0, 125, 190], ['Rennstrecke', 0, 0, 0, 330, -30], ['Flugplatz', -420, -126, 0, -480, 60], ['Gipfel', -258, -333, 1.27, -250, -330], ['Strand', -13, 636, -.86, 60, 690], ['Bolzplatz', -262, 245, Math.PI / 2, -262, 262], ['Rummel', 8, 547, -Math.PI / 2, -130, 566], ['Brücke', 0, 0, 0, 640, 330], ['Nach Miami', -684, 41.8, -Math.PI / 2, -690, -125]];
+  const ORTE = MI ? Miami.ORTE : [['Stadt', .6, 300, 0, 50, 372], ['Werkstatt', City.WERK.x + 13.5, City.WERK.z - 40, 0, 125, 190], ['Rennstrecke', 0, 0, 0, 330, -30], ['Flugplatz', -420, -126, 0, -480, 60], ['Gipfel', -258, -333, 1.27, -250, -330], ['Strand', -13, 636, -.86, 60, 690], ['Bolzplatz', -262, 245, Math.PI / 2, -262, 262], ['Rummel', 8, 547, -Math.PI / 2, -130, 566], ['Brücke', 0, 0, 0, 640, 330], ['Costa Brisa', -684, 41.8, -Math.PI / 2, -690, -125]];
   function goTo(o) { fade(() => { setPause(false); let [, x, z, y] = o; if (o[0] === 'Rennstrecke') { const t = Tracks.list[0], i = t.start - 6, p = t.path; x = p.x[i]; z = p.z[i]; y = Math.atan2(p.tx[i], p.tz[i]); } if (o[0] === 'Brücke' && !MI) ({ x, z, yaw: y } = spotAt); me.place(x, z, y); me.nitro = 1; me.ghost = 1.5; Fx.clear(); dropDrift(); cut(); C.near = 1; Traffic.spawn(Traffic.list.length || 12, scene, x, z); refresh(); if (Auftrag.lauf) Auftrag.abbruch('Auftrag abgebrochen', 'Mit der Karte springen gilt nicht'); else Hud.msg(o[0], '', { t: 1700 }); }); }
 
   /* ---------- Bild für Bild ---------- */
@@ -423,8 +423,8 @@
   function showSetup() { const t = Tracks.get(S[STR]); $('laps').textContent = S.laps[S[STR]]; for (const b of $('strecken').children) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', b.dataset.v === S[STR]); b.querySelector('em span').textContent = S.lap[b.dataset.v] ? 'Beste Runde ' + Hud.zeit(S.lap[b.dataset.v]) : 'noch keine Zeit'; } for (const q of Tracks.list) q.group.visible = q === t; }
   /* Kartenwahl: die andere Karte wird frisch geladen, jede merkt sich ihre eigene Fahrt */
   function kartenwahl() {
-    for (const id of ['karteWahl', 'pKarte']) radio(id, () => KARTE.id, v => { if (v === KARTE.id || fading) return; merken(); store(); fade(() => { state = 'load'; body.dataset.state = 'load'; $('loadText').textContent = v === 'miami' ? 'Auf nach Miami' : 'Zurück nach Kazejima'; $('loadBar').style.width = '4%'; setTimeout(() => KARTE.wechsel(v), 60); }); });
-    if (!MI) return; $('freiText').textContent = 'Einfach los und Miami erkunden'; document.querySelector('.logo small').textContent = 'Miami'; body.classList.add('miami');
+    for (const id of ['karteWahl', 'pKarte']) radio(id, () => KARTE.id, v => { if (v === KARTE.id || fading) return; merken(); store(); fade(() => { state = 'load'; body.dataset.state = 'load'; $('loadText').textContent = v === 'miami' ? 'Auf nach Costa Brisa' : 'Zurück nach Kazejima'; $('loadBar').style.width = '4%'; setTimeout(() => KARTE.wechsel(v), 60); }); });
+    if (!MI) return; $('freiText').textContent = 'Einfach los und Costa Brisa erkunden'; document.querySelector('.logo small').textContent = 'Costa Brisa'; body.classList.add('miami');
   }
   function menus() {
     radio('pHilfe', () => S.hilfe, v => { S.hilfe = v; store(); });

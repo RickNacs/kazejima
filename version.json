@@ -1,6 +1,6 @@
 {
-  "version": 16,
-  "neu": "1.3.0: Eine riesige Brücke verbindet die Insel mit Miami",
+  "version": 17,
+  "neu": "1.3.1: Miami heißt jetzt Costa Brisa",
   "dateien": [
     "index.html",
     "css/style.css",
@@ -26,27 +26,27 @@
     "js/game.js"
   ],
   "pruefsummen": {
-    "index.html": "42932da0537ac0e5f053cab4210a89192c9b413091764c59a1f58c303b214208",
+    "index.html": "a58f163dd9f8353788ee51733bbe7aa8b3c74f0774036fab6d7ec0c8b8eb8647",
     "css/style.css": "558805d153b8d3e2bd6813f736c97a0f9d28faee854cff024c1c51e65f60a5ad",
     "js/util.js": "eab011720bbbd14ef7b52682b9e91c687846012d716fe8c21e4f06270932daec",
-    "js/neues.js": "9ddeb5873020cffcc43e68a5bbc5f55dc0b4b9701593f4d1e9c33cd14795a49e",
-    "js/karten.js": "fa53f2c8d7349a3d80e822acdd0db80d8a1f117dba201221cb2af7ecd45be75b",
+    "js/neues.js": "7adec0335acbfae05d0054ada7970a96bfcf3a004465bfca42aed76f432080ee",
+    "js/karten.js": "83f1cd1d3e76d6e18712b92053f9fd563301ca5e1eb7cec84f1df27d037d2d4c",
     "js/world.js": "e61f3e493bbe1cbe24835edf0ec837adc85aea5308ade24fd361b2e7349e76e5",
     "js/env.js": "035cc6b8ff8707c5ad1aa330bdbc75b46f90fb27494f25045928e3921229dec2",
     "js/city.js": "06779e0a44e3e2508dba27377388331c60481d4072b1ad4ca953cd0a3d62d164",
     "js/japan.js": "8ed4d7a94982ca8053054df8dc34929664ba3e440ecec4b5babb72152fe3aaae",
     "js/gipfel.js": "d1fd96fd2446fc2e4d6a16ad19b3ba80ca7388c28c69fabdbf84254610cef143",
-    "js/props.js": "229479b87fafd4a0f06973bbda887404128e4a4f43de2d7e9e8d7e7ecf206e8b",
-    "js/miami.js": "0c50103a721c195539a995eac8c3f904545725bccaef9cd4249764aacd573b8b",
-    "js/bruecke.js": "472ea6f429ff152057f0343b37dbe947d28506d1f542eda20dcc8c0ff087ccdb",
-    "js/tracks.js": "50fd07a33828b4b71a0d0e0cd5e92336cb2b57f9d7bcb6ec804c65c3506a50e6",
+    "js/props.js": "823344c41fa68b8033020d921bc5e32fd42147117d6eef467f9fec2808327c5d",
+    "js/miami.js": "1cc4712218574abbfc9f3019bc4bbd874f51b5d04bf0c71099f64d27174b69f9",
+    "js/bruecke.js": "74fefeedfe8640d17b3f4da89d1a2a462256f809a0ab83652da64f56fbe43360",
+    "js/tracks.js": "3eb02df11f4fb3dd7d21e2776d8976180c1786250d29ccafd6e37b3826194028",
     "js/cars.js": "e9ed83892b236b174a11152d4d9bc3e073800fa1a5940a3c2176411ca91e5ab0",
     "js/physics.js": "5e70af6cf53a39328a6edaf8c9bfb0d5a961f1c709af14a081a50b86f669363e",
     "js/ai.js": "30c92e03915e33de72762dce808e900fd4acb91353c9f5eac4290fd7629b24b5",
     "js/npc.js": "d3236e61851abdb29cf5f16dbf2414a372152f37bdd3241310c0120ce7cdcf79",
-    "js/auftrag.js": "dfcaaa7122e725ac29d3e0943982d58da07a6c03ea5b63d03fe12a0212b94399",
+    "js/auftrag.js": "c6eb1200d411bd2f881e283363c0e09c2a518601fcab094bda126a45e9ddd94a",
     "js/fx.js": "5ab8dec64c9715fd1068e97467eb51c04646c7346d4964623b2df06fb80f99e7",
     "js/hud.js": "e10ea1dea23e0a3d58e29b539ab738d1b79a18a7fef405f983d0389eaf0ae203",
-    "js/game.js": "39af67f43f0f683336104074cdfa28919db6be40407738b29bd5a4ffa43abf62"
+    "js/game.js": "32e4588bb253415f665fcc47641c1cc3a1d9ee8c8b0e9527cb8c1ce77b628571"
   }
 }

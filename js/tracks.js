@@ -25,7 +25,7 @@ const Tracks = (() => {
   function miami() {
     const R = World.road('track'), K = World.road('ring'), X = STADT.X, Z = STADT.Z, nodes = [[35, 25], [35, 22], [35, 19], [35, 16], [34, 16], [34, 18], [33, 18], [33, 21], [34, 21], [34, 23], [33, 23], [33, 27], [34, 27], [35, 27]].flatMap(([i, j], q, L) => { const [a, b] = L[(q + 1) % L.length], n = Math.abs(a - i) + Math.abs(b - j); return Array.from({ length: n }, (_, k) => [X(i + (a - i) / n * k), Z(j + (b - j) / n * k)]); }), c = roundedPath(nodes, 17, 3); c.y.fill(STADT.Y);
     make({ id: 'mtrack', name: 'Palmenring', text: 'Rennstrecke rund um das Stadion', path: R, w: 14, laps: 3, start: Props.near(R, -430, -1114) });
-    make({ id: 'mring', name: 'Miami-Runde', text: 'Einmal um ganz Miami, über alle großen Brücken', path: K, w: 13, laps: 1, start: Props.near(K, 900, -200) });
+    make({ id: 'mring', name: 'Brisa-Runde', text: 'Einmal um ganz Costa Brisa, über alle großen Brücken', path: K, w: 13, laps: 1, start: Props.near(K, 900, -200) });
     make({ id: 'mcity', name: 'Ocean Drive', text: 'Am Strand entlang und durch South Beach', path: c, w: 15, laps: 3, margin: 2.6, start: Props.near(c, X(35), Z(21) + 30), nodes });
     return list;
   }

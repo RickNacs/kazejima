@@ -7,7 +7,7 @@ const KARTE = (() => {
   let mit = null; const st = id.indexOf('|'); if (st > 0) { try { mit = JSON.parse(id.slice(st + 1)); } catch (e) { } id = id.slice(0, st); } // Fahrt über die Meeresbrücke, wenn es keinen Speicher gibt
   if (id !== 'miami') id = 'insel';
   return {
-    id, miami: id === 'miami', mit, name: id === 'miami' ? 'Miami' : 'Kazejima',
+    id, miami: id === 'miami', mit, name: id === 'miami' ? 'Costa Brisa' : 'Kazejima',
     wechsel(neu, fahrt) { try { localStorage.setItem(KEY, neu); window.name = ''; if (localStorage.getItem(KEY) !== neu) throw 0; } catch (e) { window.name = 'karte:' + neu + (fahrt ? '|' + JSON.stringify(fahrt) : ''); } location.reload(); } // ohne Speicher merkt es sich das Fenster selbst
   };
 })();
