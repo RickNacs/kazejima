@@ -2,6 +2,7 @@
 /* Das ist neu: geht nach einem Update einmal auf. Bei jeder neuen Version oben einen Eintrag mit kurzen Sätzen ergänzen.
    n = Nummer, die man sieht (1.0.0, 1.1.0 …). v = laufende Zahl aus version.json, nur damit vergleicht die App, was neuer ist */
 const NEUES = [
+  { v: 20, n: '1.4.2', punkte: ['Beim Aktualisieren wird jetzt auch die EXE zuverlässig erneuert.', 'Ist deine EXE einmal zurückgeblieben, holt der Knopf Aktualisieren die neue nach.'] },
   { v: 19, n: '1.4.1', punkte: ['Das ist ein kleines Test-Update.', 'Siehst du diesen Text, hat das neue Aktualisieren geklappt.'] },
   { v: 18, n: '1.4.0', punkte: ['Rund um ganz Costa Brisa führt jetzt eine 13 Kilometer lange Driftstrecke.', 'Auf der Drift-Runde sammelst du Punkte für Bronze, Silber und Gold.', 'Drifte abwechselnd links und rechts, dann zählen die Punkte bis zu fünfmal so viel.', 'Du startest im Menü unter Rennen oder im pinken Kreis am Start mit E.', 'Beim Aktualisieren schließt sich das Spiel und öffnet sich mit der neuen EXE.'] },
   { v: 17, n: '1.3.1', punkte: ['Miami heißt jetzt Costa Brisa.', 'Am Strand stehen die riesigen Buchstaben mit dem neuen Namen.', 'Auch das Tor auf der Brücke, die Schilder und die Menüs zeigen den neuen Namen.', 'Deine Sterne und dein Spielstand bleiben erhalten.'] },
