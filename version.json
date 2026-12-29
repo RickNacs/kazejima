@@ -1,6 +1,6 @@
 {
-  "version": 18,
-  "neu": "1.4.0: Driftstrecke rund um Costa Brisa",
+  "version": 19,
+  "neu": "1.4.1: Test-Update",
   "dateien": [
     "index.html",
     "css/style.css",
@@ -30,7 +30,7 @@
     "index.html": "3ffa9244f24d4e1f1e8ae7ce1807791ab264644cc70cfc3ceeacb3f17efb7a44",
     "css/style.css": "558805d153b8d3e2bd6813f736c97a0f9d28faee854cff024c1c51e65f60a5ad",
     "js/util.js": "eab011720bbbd14ef7b52682b9e91c687846012d716fe8c21e4f06270932daec",
-    "js/neues.js": "e0ee037b992ba3dba3e1d9c886566668fd1a40c63495b00dfa76953d56c6604f",
+    "js/neues.js": "d9bda3fb9bbea8acbed0c9cf135bd2d33a40dc63d3c89f51882ab665b1da54c8",
     "js/karten.js": "c0ce1e83f0ec7bb8bf86168bf1c9003bf2997c4c6f056deb0592f696c3e4d2aa",
     "js/world.js": "438e8106f3cdf0b4a5404e4679c061560667363155774a279a25d42b0a15bde4",
     "js/env.js": "035cc6b8ff8707c5ad1aa330bdbc75b46f90fb27494f25045928e3921229dec2",
