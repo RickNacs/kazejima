@@ -12,6 +12,27 @@ Hast du noch Version 1.3.1 oder älter? Lass das Spiel offen, lade die Datei hie
 
 Windows kann beim ersten Start vor einer unbekannten App warnen, weil das Spiel keine gekaufte Unterschrift hat.
 
+## Bilder aus dem Spiel
+
+<img src="vorschau/rennen.jpg" alt="Rennen gegen fünf Gegner auf dem Palmenring">
+
+<table>
+  <tr>
+    <td width="50%"><img src="vorschau/kazejima.jpg" alt="Die Insel Kazejima"><br>Die Insel Kazejima</td>
+    <td width="50%"><img src="vorschau/costa-brisa.jpg" alt="Costa Brisa am Abend"><br>Costa Brisa am Abend</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="vorschau/nacht.jpg" alt="Nachts in der Stadt"><br>Nachts in der Stadt</td>
+    <td width="50%"><img src="vorschau/regen.jpg" alt="Nasse Straßen im Regen"><br>Nasse Straßen im Regen</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="vorschau/autotreffen.jpg" alt="Autotreffen, jede Nacht"><br>Autotreffen, jede Nacht</td>
+    <td width="50%"><img src="vorschau/werkstatt.jpg" alt="Die Tuning-Werkstatt"><br>Die Tuning-Werkstatt</td>
+  </tr>
+</table>
+
+## Steuerung
+
 | Taste | |
 |---|---|
 | W A S D | Fahren |
