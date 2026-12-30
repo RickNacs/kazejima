@@ -33,6 +33,7 @@ Hast du noch Version 1.3.1 oder älter? Lass das Spiel offen, lade die Datei hie
 | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | Fahren |
 | <kbd>Leertaste</kbd> | Handbremse, Drift |
 | <kbd>N</kbd> | Nitro |
+| <kbd>K</kbd> | Karte und Navi |
 | <kbd>E</kbd> | Bestätigen, wenn du in einem Kreis stehst |
 | <kbd>C</kbd> | Kamera wechseln |
 | <kbd>R</kbd> | Auto zurücksetzen |

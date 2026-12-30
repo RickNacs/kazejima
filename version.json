@@ -1,6 +1,6 @@
 {
-  "version": 23,
-  "neu": "1.5.1: Sora und reparierte Kennzeichen",
+  "version": 24,
+  "neu": "1.6.0: Karte mit Navi, Fehler & Kritik schreiben",
   "dateien": [
     "index.html",
     "css/style.css",
@@ -12,6 +12,8 @@
     "js/world.js",
     "js/env.js",
     "js/wetter.js",
+    "js/navi.js",
+    "js/bericht.js",
     "js/treffen.js",
     "js/scheunen.js",
     "js/geist.js",
@@ -35,16 +37,18 @@
     "js/game.js"
   ],
   "pruefsummen": {
-    "index.html": "54c9e9d2f7d08eaa2fa6da0dd52f35c0596b3af9f7844d2a4fdbf7e15aac6979",
-    "css/style.css": "92664e3c1344aa1c12b9c634e67cc84010a04826d0aaddd4daf57701f0f19798",
+    "index.html": "c96c18de8456193abaa32f59059cb9b6b482170ceec38e140b09ee50ed001b77",
+    "css/style.css": "c3ffcd02c3cf34c3cf939c8f9080e6024d38794a8555fbb574f403dcf862b615",
     "bilder/kazejima.jpg": "d14a01f1901c78180256e2651039a75d96d5d3e9053804e4273265fbd7fa62f5",
     "bilder/costa-brisa.jpg": "40a48ff45377e14b1acc094f69ee11cf20cac362aee8468deebfc669b3d2af8c",
     "js/util.js": "eab011720bbbd14ef7b52682b9e91c687846012d716fe8c21e4f06270932daec",
-    "js/neues.js": "be6e3c9546592af8f34e632ba113ff6b994257271162bce488a55d8b028e32a7",
+    "js/neues.js": "82a0703b0d31748d9a5fa125a084be08e90971a9ca9cdce757e8e4ff543c1fb6",
     "js/karten.js": "c0ce1e83f0ec7bb8bf86168bf1c9003bf2997c4c6f056deb0592f696c3e4d2aa",
     "js/world.js": "78824dd62750c198c3e3388844a8148688f685e0b2acc823ce077438e03385fd",
     "js/env.js": "2ab4be3563370112a9931383605932d4df8e561f74f1877b2af1a9b32f7eb010",
     "js/wetter.js": "522de03214af2a49a7c37195ab4ab228462f9e9cb4ebcac5f5d8ca6b2184a11d",
+    "js/navi.js": "4b1bd608616e702fa586f50a596c356fd4d3c63fae7134c8432a5e92fd73fdb6",
+    "js/bericht.js": "cd98502c7323eb88e61ba2cfe8af2a05e9ced746eba0c82a441bd153a542be52",
     "js/treffen.js": "0d317653aacbbd24e3177fc9cbab2d355ddd459d31eff4c0ce00bb31c285d8f1",
     "js/scheunen.js": "8c9b06f631717fc7188b049464c77b84c1c3dc39ea97c812532cf2facae21723",
     "js/geist.js": "8adc7b632f6f4653b73dd3bfdf25c4c0e37eccba5ae29496f61ca2aaddcda31d",
@@ -62,9 +66,9 @@
     "js/physics.js": "829d1a1c164eddeaeca93c85bcc198903d8a7bcb364ea2b2c55f304002493a33",
     "js/ai.js": "2c7e3079cde90dd783b6b7fa92522269d70ad9e61a12405cbf455d7033b3a60a",
     "js/npc.js": "beddbb8550c9ba1cbecc729af99e23daad7cc6f13111732552508feab6ec4cdd",
-    "js/auftrag.js": "fdb0d7344d6b5801e536f293e868067ff609a24d7ad63cf672f3e40ca593859a",
+    "js/auftrag.js": "fd6c58f8b8074f6595118ee71da0258c952b8586925d511f1269f1ea5ea1c5a8",
     "js/fx.js": "f123b05dd966beb3854345f37c8e8fa2c2bf22e8237c2f38456f43f166420f3a",
-    "js/hud.js": "42b77af2ca592b967fe7d8ade254ccd2a2427a803535f8a1770115332e4115d3",
-    "js/game.js": "0f6bb0b159652340096221c80acebe417207085cebb3fe3a691bdf1682873dc2"
+    "js/hud.js": "17f352cd89ce08d9dd9eb373d301e72cf3482c19b0267e719638e651096206aa",
+    "js/game.js": "ec68a6943b8821b02433b7ff029f39b177e0a1ce2ae8beac51a0b5d7dda160c2"
   }
 }

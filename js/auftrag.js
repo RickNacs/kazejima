@@ -28,9 +28,11 @@ const Auftrag = (() => {
   function suche(x0, z0, x1, z1) { // kürzester Weg auf den Straßen (Dijkstra mit einfachem Haufen)
     if (!netz) netzBauen(); const K = netz, nah = (x, z) => { let b = 1e9, i = 0; K.forEach((q, k) => { const d = Math.hypot(q.x - x, q.z - z); if (d < b) { b = d; i = k; } }); return i; }, a = nah(x1, z1), b = nah(x0, z0), D = new Float64Array(K.length).fill(1e9), V = new Int32Array(K.length).fill(-1), H = [[0, a]]; D[a] = 0;
     const rein = q => { let i = H.push(q) - 1; while (i) { const p = i - 1 >> 1; if (H[p][0] <= q[0]) break; H[i] = H[p]; i = p; } H[i] = q; }, raus = () => { const o = H[0], q = H.pop(); if (H.length) { let i = 0; for (;;) { let c = i * 2 + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1][0] < H[c][0]) c++; if (H[c][0] >= q[0]) break; H[i] = H[c]; i = c; } H[i] = q; } return o; };
-    while (H.length) { const [d, k] = raus(); if (k === b) break; if (d > D[k]) continue; for (const [n, l] of K[k].e) if (d + l < D[n]) { D[n] = d + l; V[n] = k; rein([D[n], n]); } }
-    const W = []; if (D[b] < 1e8) for (let k = b; k >= 0; k = V[k]) W.push([K[k].x, K[k].z]); W.push([x1, z1]); return { w: W, l: laenge(W) + (W.length ? Math.hypot(W[0][0] - x0, W[0][1] - z0) : 0) };
+    while (H.length) { const [d, k] = raus(); if (k === b) break; if (d > D[k]) continue; const v = V[k] < 0 ? null : K[V[k]], ux = v ? K[k].x - v.x : 0, uz = v ? K[k].z - v.z : 0, ul = Math.hypot(ux, uz) || 1;
+      for (const [n, l0] of K[k].e) { const l = l0 + (v && l0 > .5 && ((K[n].x - K[k].x) * ux + (K[n].z - K[k].z) * uz) / l0 / ul < .7 ? 14 : 0); if (d + l < D[n]) { D[n] = d + l; V[n] = k; rein([D[n], n]); } } } // Abbiegen zählt wie 14 m extra, sonst geht es im Zickzack durch die Stadt
+    const W = []; if (D[b] < 1e8) for (let k = b; k >= 0; k = V[k]) W.push([K[k].x, K[k].z, K[k].e.length > 2]); W.push([x1, z1]); return { w: W, l: laenge(W) + (W.length ? Math.hypot(W[0][0] - x0, W[0][1] - z0) : 0) };
   }
+  function nahe(x, z) { if (!netz) netzBauen(); let b = 1e9, i = 0; netz.forEach((q, k) => { const d = Math.hypot(q.x - x, q.z - z); if (d < b && Math.abs(q.x) < World.HALF) { b = d; i = k; } }); return { x: netz[i].x, z: netz[i].z, d: b }; } // nächster Punkt auf einer Straße dieser Karte
   const laenge = W => { let l = 0; for (let i = 1; i < W.length; i++) l += Math.hypot(W[i][0] - W[i - 1][0], W[i][1] - W[i - 1][1]); return l; };
 
   /* ---------- Aufbau ---------- */
@@ -122,5 +124,5 @@ const Auftrag = (() => {
   function burnout(v) { const L = lauf; if (!L || L.art !== 'burnout' || !v) return; if (Math.hypot(api.me().x - L.k.p.x, api.me().z - L.k.p.z) > 45) { if (r() < .05) Hud.points('Zu weit weg', '', 900); return; } L.show += v; if (L.show >= L.soll) geschafft(); }
   function blitz(b, v) { const L = lauf; if (!L || L.art !== 'blitz' || b !== L.b) return; if (v >= L.tempo) geschafft(); else Hud.msg('Zu langsam', `${v} km/h, du brauchst ${L.tempo}`, { t: 2200 }); }
   const punkte = () => an && !lauf ? kunden.filter(k => k.platz && k.g.visible).map(k => k.platz) : [];
-  return { init, start, stop, update, abbruch, stoss, burnout, blitz, punkte, suche, annehmen, get lauf() { return lauf; }, get kunden() { return kunden; }, get plaetze() { return plaetze; }, get gast() { return gast; }, ORTE };
+  return { init, start, stop, update, abbruch, stoss, burnout, blitz, punkte, suche, nahe, annehmen, get lauf() { return lauf; }, get kunden() { return kunden; }, get plaetze() { return plaetze; }, get gast() { return gast; }, ORTE };
 })();
