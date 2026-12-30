@@ -2,9 +2,9 @@
 
 Ein 3D-Autospiel mit Japan-Look: Rennen fahren, driften oder einfach die Insel erkunden.
 
-**[Kazejima herunterladen](https://github.com/RickNacs/kazejima/raw/main/Kazejima.exe)** (Windows 10 und 11)
+[<img src="bilder/download.svg" alt="Kazejima herunterladen" width="460">](https://github.com/RickNacs/kazejima/raw/main/Kazejima.exe)
 
-1. Datei herunterladen und doppelklicken.
+1. Auf den roten Knopf drücken und die `Kazejima.exe` doppelklicken.
 2. Beim ersten Start wird Internet gebraucht.
 3. Neue Versionen holst du im Spiel mit dem Knopf „Aktualisieren“.
 
@@ -17,6 +17,9 @@ Windows kann beim ersten Start vor einer unbekannten App warnen, weil das Spiel 
 | W A S D | Fahren |
 | Leertaste | Handbremse, Drift |
 | N | Nitro |
+| E | Bestätigen, wenn du in einem Kreis stehst |
+| C | Kamera wechseln |
 | R | Auto zurücksetzen |
+| B | Fotomodus |
 | F | Vollbild |
 | Esc | Pause und Karte |
