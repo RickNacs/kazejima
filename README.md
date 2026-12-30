@@ -1,46 +1,41 @@
-# Kazejima 風島
+<h1 align="center"><img src="vorschau/titel.webp" alt="Kazejima 風島" width="100%"></h1>
 
-Ein 3D-Autospiel mit Japan-Look: Rennen fahren, driften oder einfach die Insel erkunden.
+<p align="center">Rennen fahren, driften oder einfach die Insel erkunden.<br>Zwei große Karten, zwölf Autos, eine Tuning-Werkstatt.</p>
 
-[<img src="bilder/download.svg" alt="Kazejima herunterladen" width="460">](https://github.com/RickNacs/kazejima/raw/main/Kazejima.exe)
+<p align="center"><a href="https://github.com/RickNacs/kazejima/raw/main/Kazejima.exe"><img src="vorschau/download.webp" alt="Kazejima herunterladen, kostenlos für Windows 10 und 11" width="540"></a></p>
+
+<h3><img src="vorschau/los.webp" alt="So geht’s los" width="400"></h3>
 
 1. Auf den roten Knopf drücken und die `Kazejima.exe` doppelklicken.
 2. Beim ersten Start wird Internet gebraucht.
 3. Neue Versionen holst du im Spiel mit dem Knopf „Aktualisieren“.
 
-Hast du noch Version 1.3.1 oder älter? Lass das Spiel offen, lade die Datei hier einmal neu und öffne sie. Sie ersetzt die alte von selbst.
-
 Windows kann beim ersten Start vor einer unbekannten App warnen, weil das Spiel keine gekaufte Unterschrift hat.
 
-## Bilder aus dem Spiel
+Hast du noch Version 1.3.1 oder älter? Lass das Spiel offen, lade die Datei hier einmal neu und öffne sie. Sie ersetzt die alte von selbst.
 
-<img src="vorschau/rennen.jpg" alt="Rennen gegen fünf Gegner auf dem Palmenring">
+<h3><img src="vorschau/bilder-schild.webp" alt="Bilder aus dem Spiel" width="400"></h3>
 
-<table>
-  <tr>
-    <td width="50%"><img src="vorschau/kazejima.jpg" alt="Die Insel Kazejima"><br>Die Insel Kazejima</td>
-    <td width="50%"><img src="vorschau/costa-brisa.jpg" alt="Costa Brisa am Abend"><br>Costa Brisa am Abend</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="vorschau/nacht.jpg" alt="Nachts in der Stadt"><br>Nachts in der Stadt</td>
-    <td width="50%"><img src="vorschau/regen.jpg" alt="Nasse Straßen im Regen"><br>Nasse Straßen im Regen</td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="vorschau/autotreffen.jpg" alt="Autotreffen, jede Nacht"><br>Autotreffen, jede Nacht</td>
-    <td width="50%"><img src="vorschau/werkstatt.jpg" alt="Die Tuning-Werkstatt"><br>Die Tuning-Werkstatt</td>
-  </tr>
-</table>
+<p align="center">
+<img src="vorschau/rennen.webp" alt="Rennen gegen fünf Gegner auf dem Palmenring" width="100%">
+<img src="vorschau/kazejima.webp" alt="Die Insel Kazejima" width="49%">
+<img src="vorschau/costa-brisa.webp" alt="Costa Brisa am Abend" width="49%">
+<img src="vorschau/nacht.webp" alt="Nachts in der Stadt" width="49%">
+<img src="vorschau/regen.webp" alt="Nasse Straßen im Regen" width="49%">
+<img src="vorschau/autotreffen.webp" alt="Autotreffen, jede Nacht" width="49%">
+<img src="vorschau/werkstatt.webp" alt="Die Tuning-Werkstatt" width="49%">
+</p>
 
-## Steuerung
+<h3><img src="vorschau/steuerung.webp" alt="Steuerung" width="400"></h3>
 
 | Taste | |
 |---|---|
-| W A S D | Fahren |
-| Leertaste | Handbremse, Drift |
-| N | Nitro |
-| E | Bestätigen, wenn du in einem Kreis stehst |
-| C | Kamera wechseln |
-| R | Auto zurücksetzen |
-| B | Fotomodus |
-| F | Vollbild |
-| Esc | Pause und Karte |
+| <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | Fahren |
+| <kbd>Leertaste</kbd> | Handbremse, Drift |
+| <kbd>N</kbd> | Nitro |
+| <kbd>E</kbd> | Bestätigen, wenn du in einem Kreis stehst |
+| <kbd>C</kbd> | Kamera wechseln |
+| <kbd>R</kbd> | Auto zurücksetzen |
+| <kbd>B</kbd> | Fotomodus |
+| <kbd>F</kbd> | Vollbild |
+| <kbd>Esc</kbd> | Pause und Karte |
