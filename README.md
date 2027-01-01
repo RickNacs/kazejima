@@ -7,8 +7,10 @@
 <h3><img src="vorschau/los.webp" alt="So geht’s los" width="400"></h3>
 
 1. Auf den roten Knopf drücken und die `Kazejima.exe` doppelklicken.
-2. Beim ersten Start wird Internet gebraucht.
+2. Beim ersten Start holt sie das Spiel aus dem Internet, das dauert ein paar Minuten. Danach geht es auch ohne.
 3. Neue Versionen holst du im Spiel mit dem Knopf „Aktualisieren“.
+
+Du brauchst Windows 10 oder 11 und eine Grafikkarte mit DirectX 12. Dein alter Spielstand wird übernommen.
 
 Windows kann beim ersten Start vor einer unbekannten App warnen, weil das Spiel keine gekaufte Unterschrift hat.
 
