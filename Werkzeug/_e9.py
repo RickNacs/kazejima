@@ -1,0 +1,3 @@
+import sys; sys.path.insert(0,'D:/KazejimaUnreal/Werkzeug'); from er import er
+er('Kazejima/KzSpielWelt.cpp',('Licht->SetLightColor(Z.Sonne, false);','Licht->SetLightColor(Z.Sonne);'))
+er('KazejimaEditor/KzEinbau.cpp',('{ TEXT("A"), Zahl(M, TEXT("Deckung"), .34) } })); }','{ TEXT("A"), Zahl(M, TEXT("Deckung"), .34) } })); D->WorldPositionOffset.Connect(0, Code(M, TEXT("float3 v=K-P;return v/max(length(v),1.)*min(26.,length(v)*.04);"), CMOT_Float3, { { TEXT("P"), Knoten<UMaterialExpressionWorldPosition>(M) }, { TEXT("K"), Knoten<UMaterialExpressionCameraPositionWS>(M) } })); } // etwas zur Kamera hin, damit der Boden den Schein nicht abschneidet'))

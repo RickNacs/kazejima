@@ -1,0 +1,2 @@
+# Prüflauf Rennen mit der fertigen Anwendung: bash rennfertig.sh <Teil>
+cd D:/KazejimaUnreal/Fertig/Windows; t=$1; shift; timeout 300 ./Kazejima/Binaries/Win64/Kazejima.exe -RenderOffscreen -windowed -ResX=1920 -ResY=1080 -KzLeise -unattended -KzTest -KzRace -KzTeil=$t -abslog=D:/KazejimaUnreal/Werkzeug/rf$t.log "$@" >/dev/null 2>&1; echo "Teil $t Code $?"; grep -aE 'LogKz|Fatal|Assert|Ensure|Failed to' D:/KazejimaUnreal/Werkzeug/rf$t.log | cut -c30-250 | uniq | head -60

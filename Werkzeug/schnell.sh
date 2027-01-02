@@ -1,0 +1,2 @@
+# kurzer Bildtest direkt aus dem Projekt (ohne Anwendung zu bauen); Zusätze wie -KzSonne=1.2 möglich
+cd D:/KazejimaUnreal; timeout 110 "D:/games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe" D:/KazejimaUnreal/Kazejima.uproject -game -windowed -ResX=1920 -ResY=1080 -nosplash -unattended -nosound -KzTest -KzKurz -abslog=D:/KazejimaUnreal/Werkzeug/probe.log "$@" > /dev/null 2>&1; echo "Code $?"; grep -aE 'LogKz|Fatal|Failed to compile|error X|Material.ush' Werkzeug/probe.log | cut -c1-220 | sort -u | head -40

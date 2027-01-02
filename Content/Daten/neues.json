@@ -1,0 +1,252 @@
+[
+ {
+  "v": 29,
+  "n": "2.4.0",
+  "titel": "Neue Autos",
+  "punkte": [
+   "Alle Autos sind komplett neu gebaut und sehen jetzt viel echter aus.",
+   "Der Lack glänzt und spiegelt Himmel und Straße.",
+   "Durch die Scheiben siehst du Sitze, Lenkrad und Armaturen.",
+   "Scheinwerfer, Rückleuchten, Kühlergrill, Felgen und Reifen haben echte Details.",
+   "Auch Bodykits, Spoiler und Auspuffe sind neu.",
+   "Gegner, Verkehr und geparkte Autos haben die neuen Modelle auch."
+  ]
+ },
+ {
+  "v": 28,
+  "n": "2.3.0",
+  "titel": "Verbesserungen",
+  "punkte": [
+   "Ein Symbol in der Taskleiste öffnet jetzt immer deinen richtigen Spielstand.",
+   "In der Taskleiste ist nur noch ein Symbol vom Spiel zu sehen, nicht mehr zwei."
+  ]
+ },
+ {
+  "v": 27,
+  "n": "2.2.0",
+  "titel": "Nitro und Straßen",
+  "punkte": [
+   "Nitro zündet nur noch, wenn es ganz voll ist. Danach lädt es erst wieder auf.",
+   "Beim Driften mit Nitro füllt es sich nicht mehr nebenbei auf.",
+   "Nitro hält kürzer und lädt langsamer, auch bei den Gegnern.",
+   "Auf Costa Brisa liegt keine Wiese mehr über der Straße."
+  ]
+ },
+ {
+  "v": 26,
+  "n": "2.1.0",
+  "titel": "Neues Pausenmenü",
+  "punkte": [
+   "Das Pausenmenü ist neu aufgebaut und viel übersichtlicher.",
+   "Geräusche und Musik stellst du wieder mit Reglern ein.",
+   "Unnötige Knöpfe sind weg.",
+   "In der Pause gibt es den Reiter Steuerung. Dort legst du jede Taste so, wie du willst."
+  ]
+ },
+ {
+  "v": 25,
+  "n": "2.0.0",
+  "punkte": [
+   "Das ganze Spiel ist neu gebaut, jetzt mit der Unreal Engine.",
+   "Es läuft viel flüssiger und startet ohne Browser-Technik.",
+   "Alles ist noch da: beide Karten, alle Autos, Rennen, Aufträge, Autotreffen und Fotomodus.",
+   "Dein Spielstand wird beim ersten Start übernommen."
+  ]
+ },
+ {
+  "v": 24,
+  "n": "1.6.0",
+  "punkte": [
+   "Es gibt jetzt eine große Karte mit Navi. Du öffnest sie mit K.",
+   "Klick auf die Karte, dann zeigen dir Pfeile auf der Straße den Weg zum Ziel.",
+   "Teleportieren geht nicht mehr. Klickst du auf einen Ort, stellt sich das Navi ein.",
+   "Nach der Werkstatt stehst du wieder da, wo du vorher warst.",
+   "Unter Fehler & Kritik schreiben kannst du uns sagen, was kaputt ist oder was dir fehlt."
+  ]
+ },
+ {
+  "v": 23,
+  "n": "1.5.1",
+  "punkte": [
+   "Das erste Auto heißt jetzt Sora. Dein Tuning und deine Farbe bleiben.",
+   "Beim Hako sitzt das Kennzeichen hinten jetzt über der Stoßstange.",
+   "Beim Flamingo steckt das Kennzeichen vorn nicht mehr in der Stoßstange.",
+   "Beim Kabuto sind die blauen Ecken im Lack weg."
+  ]
+ },
+ {
+  "v": 22,
+  "n": "1.5.0",
+  "punkte": [
+   "Es kann jetzt regnen. Dann sind Straßen und Gras nass und rutschig.",
+   "Beim Fahren wird es langsam Abend, Nacht und wieder Tag.",
+   "Die Autos kommen jetzt viel besser um schnelle Kurven.",
+   "Nachts gibt es ein Autotreffen mit Neonlicht und Musik.",
+   "Auf der Insel gibt es eine neue, enge Bergstrecke: den Momiji-Pass.",
+   "Der Oni ist ein neues Auto und geht besonders leicht quer.",
+   "Vier alte Autos sind in Scheunen und Garagen versteckt. Finde sie, dann kannst du sie fahren.",
+   "In jedem Rennen fährst du gegen deinen eigenen Geist.",
+   "In der Werkstatt gibt es Aufkleber: Muster, Nummern, Schriftzüge oder selbst gemalt.",
+   "Der Reifenrauch kann pink, blau oder grün sein. Teste ihn in der Werkstatt mit einem Burnout.",
+   "Mit B öffnest du den Fotomodus und speicherst Bilder.",
+   "Beim Laden siehst du jetzt beide Karten von oben."
+  ]
+ },
+ {
+  "v": 21,
+  "n": "1.4.3",
+  "punkte": [
+   "Das ist noch ein kleines Test-Update.",
+   "Am Spiel selbst ändert sich nichts."
+  ]
+ },
+ {
+  "v": 20,
+  "n": "1.4.2",
+  "punkte": [
+   "Beim Aktualisieren wird jetzt auch die EXE zuverlässig erneuert.",
+   "Ist deine EXE einmal zurückgeblieben, holt der Knopf Aktualisieren die neue nach."
+  ]
+ },
+ {
+  "v": 19,
+  "n": "1.4.1",
+  "punkte": [
+   "Das ist ein kleines Test-Update.",
+   "Siehst du diesen Text, hat das neue Aktualisieren geklappt."
+  ]
+ },
+ {
+  "v": 18,
+  "n": "1.4.0",
+  "punkte": [
+   "Rund um ganz Costa Brisa führt jetzt eine 13 Kilometer lange Driftstrecke.",
+   "Auf der Drift-Runde sammelst du Punkte für Bronze, Silber und Gold.",
+   "Drifte abwechselnd links und rechts, dann zählen die Punkte bis zu fünfmal so viel.",
+   "Du startest im Menü unter Rennen oder im pinken Kreis am Start mit E.",
+   "Beim Aktualisieren schließt sich das Spiel und öffnet sich mit der neuen EXE."
+  ]
+ },
+ {
+  "v": 17,
+  "n": "1.3.1",
+  "punkte": [
+   "Miami heißt jetzt Costa Brisa.",
+   "Am Strand stehen die riesigen Buchstaben mit dem neuen Namen.",
+   "Auch das Tor auf der Brücke, die Schilder und die Menüs zeigen den neuen Namen.",
+   "Deine Sterne und dein Spielstand bleiben erhalten."
+  ]
+ },
+ {
+  "v": 16,
+  "n": "1.3.0",
+  "punkte": [
+   "Eine über 4 Kilometer lange Brücke verbindet jetzt die Insel mit Miami.",
+   "Fahr durch das große Tor in der Mitte, dann geht es auf der anderen Karte weiter.",
+   "Auf der Insel sind die Türme rot, in Miami weiß mit pinkem Neon.",
+   "In der Pause gibt es die neuen Ziele Nach Miami und Zur Insel.",
+   "Auch auf der Brücke fahren andere Autos.",
+   "Unter niedrigen Brücken wächst kein Gras mehr durch die Straße."
+  ]
+ },
+ {
+  "v": 15,
+  "n": "1.2.0",
+  "punkte": [
+   "Es gibt eine zweite Karte: Miami. Sie ist dreimal so groß wie die Insel.",
+   "Im Hauptmenü und in der Pause wechselst du zwischen Insel und Miami.",
+   "Fahr am Ocean Drive entlang, durch Downtown, zum Hafen, zum Flughafen und in die Everglades.",
+   "Drei neue Rennstrecken: Palmenring, Miami-Runde und Ocean Drive.",
+   "In Miami sind 30 neue Sterne versteckt, und es gibt dort eigene Aufträge.",
+   "Jede Karte merkt sich, wo du zuletzt warst."
+  ]
+ },
+ {
+  "v": 14,
+  "n": "1.1.0",
+  "punkte": [
+   "Auf dem Gipfel steht jetzt ein großer goldener Windtempel.",
+   "Daneben findest du zwei Pagoden, steinerne Löwen und Kirschbäume.",
+   "Halte im goldenen Kreis und drück E, dann läutet die große Glocke.",
+   "Danach steigen Himmelslaternen auf. Nachts sieht das am schönsten aus."
+  ]
+ },
+ {
+  "v": 13,
+  "n": "1.0.1",
+  "punkte": [
+   "In jedem Kreis hältst du an und drückst E. Aufträge brichst du jetzt mit X ab.",
+   "Auf dem Kennzeichen steht jetzt der Name vom Auto. Du kannst es weiter selbst ändern.",
+   "In der Pause stehen jetzt die Tasten W A S D.",
+   "Auf allen Schildern steht jetzt Kazejima."
+  ]
+ },
+ {
+  "v": 12,
+  "n": "1.0.0",
+  "punkte": [
+   "Burnouts: Drück im Stand Gas und Bremse zusammen. Mit Lenken drehst du Kreise.",
+   "In der Stadt geben dir Leute Aufträge. Halte im gelben Kreis an.",
+   "Es gibt Fahrgäste, Pakete, heiße Suppe, Burnout-Shows und Blitzerfotos.",
+   "Nach zehn Aufträgen bekommst du den Lack Rosé-Gold.",
+   "Am Flugplatz steht ein neues Flugzeug.",
+   "Die Holzrampen sind nicht mehr von Gras bedeckt.",
+   "Die Pfeile auf den Rampen stehen nicht mehr über.",
+   "Versionen heißen jetzt 1.0.0, 1.1.0 und so weiter."
+  ]
+ },
+ {
+  "v": 11,
+  "n": "0.11.0",
+  "punkte": [
+   "Die Straßen haben jetzt richtige Kreuzungen.",
+   "An Rampen und Brücken wirst du nicht mehr hochgeschleudert.",
+   "Springen geht nur noch mit Anlauf über die Rampe.",
+   "Unter der großen Brücke kannst du durchfahren.",
+   "Alle Autos sind repariert: Kotflügel, Spiegel, Heck und Rücklichter."
+  ]
+ },
+ {
+  "v": 10,
+  "n": "0.10.0",
+  "punkte": [
+   "In der Stadt sind jetzt Leute unterwegs.",
+   "Sie gehen über Zebrastreifen, und der Verkehr hält für sie an.",
+   "Kommst du zu nah, springen sie zur Seite.",
+   "Hupst du langsam neben ihnen, winken sie dir zu."
+  ]
+ },
+ {
+  "v": 9,
+  "n": "0.9.0",
+  "punkte": [
+   "Nach jedem Update siehst du hier, was neu ist.",
+   "Hast du schon die neueste Version, zeigt der Knopf „Aktualisieren“ dir alle Neuigkeiten."
+  ]
+ },
+ {
+  "v": 8,
+  "n": "0.8.0",
+  "punkte": [
+   "Updates kommen jetzt über das Internet.",
+   "Auch deine Freunde bekommen sie über den Knopf „Aktualisieren“."
+  ]
+ },
+ {
+  "v": 7,
+  "n": "0.7.0",
+  "punkte": [
+   "Das Spiel heißt jetzt Kazejima.",
+   "Der neue Name steht auch am Berg und auf den Schildern.",
+   "Es läuft als App im eigenen Fenster."
+  ]
+ },
+ {
+  "v": 6,
+  "n": "0.6.0",
+  "punkte": [
+   "Der Leuchtturm hat echtes Licht.",
+   "Sein Strahl beleuchtet nachts die Insel."
+  ]
+ }
+]

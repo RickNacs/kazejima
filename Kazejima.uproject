@@ -1,0 +1,14 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.9",
+	"Category": "",
+	"Description": "Kazejima - Autospiel",
+	"Modules": [
+		{ "Name": "Kazejima", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "KazejimaEditor", "Type": "Editor", "LoadingPhase": "Default" }
+	],
+	"Plugins": [
+		{ "Name": "NNERuntimeORT", "Enabled": false },
+		{ "Name": "NNEDenoiser", "Enabled": false }
+	]
+}

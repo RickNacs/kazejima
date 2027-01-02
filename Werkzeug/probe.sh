@@ -1,0 +1,2 @@
+# Prüflauf: fährt 63 Sekunden selbst, macht 7 Bilder nach Saved/Bilder und misst die FPS
+cd D:/KazejimaUnreal; timeout 280 "D:/games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe" D:/KazejimaUnreal/Kazejima.uproject -game -windowed -ResX=1920 -ResY=1080 -nosplash -unattended -nosound -KzTest -abslog=D:/KazejimaUnreal/Werkzeug/probe.log > /dev/null 2>&1; echo "Code $?"; grep -aE 'LogKz|Error:|Fatal|Ensure|Failed to compile|error X' Werkzeug/probe.log | cut -c1-260 | sort -u | head -30; ls -la Saved/Bilder

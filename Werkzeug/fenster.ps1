@@ -1,0 +1,4 @@
+# Bild eines Fensters über PrintWindow: fenster.ps1 <Prozess-ID> <Datei>
+param([int]$Id, [string]$Datei); Add-Type -AssemblyName System.Drawing
+Add-Type 'using System;using System.Runtime.InteropServices;public class WinK{[DllImport("user32.dll")]public static extern bool PrintWindow(IntPtr h,IntPtr d,uint f);[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out R r);public struct R{public int L,T,Re,B;}}'
+$p = Get-Process -Id $Id; if ($p.MainWindowHandle -eq 0) { "kein Fenster"; exit }; $r = New-Object WinK+R; $null = [WinK]::GetWindowRect($p.MainWindowHandle, [ref]$r); $b = [Drawing.Bitmap]::new($r.Re - $r.L, $r.B - $r.T); $g = [Drawing.Graphics]::FromImage($b); $d = $g.GetHdc(); $null = [WinK]::PrintWindow($p.MainWindowHandle, $d, 2); $g.ReleaseHdc($d); $k = [Drawing.Bitmap]::new($b, [int]($b.Width / 2), [int]($b.Height / 2)); $k.Save($Datei, [Drawing.Imaging.ImageFormat]::Jpeg); "$($b.Width) x $($b.Height): $Datei"

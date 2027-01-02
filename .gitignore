@@ -1,0 +1,27 @@
+# wird beim Bauen neu erzeugt
+/Binaries/
+/Intermediate/
+/DerivedDataCache/
+/Saved/
+/Fertig/
+/FertigShip/
+/Testen*/
+/Export/
+/.idea/
+/.vs/
+/*.sln
+/Content/Developers/
+/Content/Collections/
+/Starter/Bau/
+/Starter/Probe/
+# Prüfläufe, Sicherungen, Vorschaubilder
+*.log
+__pycache__/
+/Werkzeug/*.txt
+/Werkzeug/lauf/
+/Werkzeug/stand_sicher/
+/Werkzeug/folien/
+/Werkzeug/autos/roh/
+/Werkzeug/autos/bilder/
+/Werkzeug/autos/stand/
+/Werkzeug/autos/*.txt

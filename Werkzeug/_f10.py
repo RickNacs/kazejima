@@ -1,0 +1,3 @@
+import sys; sys.path.insert(0,'D:/KazejimaUnreal/Werkzeug'); from er import er
+er('Kazejima/KzBewegt.cpp',('bDa = true; for (const FKzFlaeche& F : W.Flaechen) if (FMath::Abs(F.X - X0) < 1 && FMath::Abs(F.Z - Z0) < 1) Feld = F; Heim(W, 0); }','bDa = true; Feld.X = X0; Feld.Z = Z0; Feld.Hw = 58; Feld.Hd = 40; Feld.H = W.Boden(X0, Z0).Y; Heim(W, 0); } // der Bolzplatz ist auf beiden Karten gleich groß'))
+er('Kazejima/KzTestMiami.inl',('halb %.1f %.1f"), F.X, F.Z, F.Hw, F.Hd); }, nullptr });','halb %.1f %.1f, Höhe %.1f"), F.X, F.Z, F.Hw, F.Hd, F.H); Q.Heim(Insel->Welt, 0); Q.X = F.X + 40; Q.Vx = 22; }, nullptr }); L.Add({ 1, [=, this] { }, TEXT("bw_tor") }); L.Add({ .2, [=] { St(TEXT("Tor")); }, nullptr });'))

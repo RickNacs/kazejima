@@ -1,0 +1,2 @@
+import sys; sys.path.insert(0,'D:/KazejimaUnreal/Werkzeug'); from er import er
+er('Kazejima/KzTestMiami.inl',('		if (Teil == 11)\n','		auto Hin = [this](const TCHAR* Str, double Anteil, double V) { for (const FKzStrasse& R : Insel->Welt.Strassen) if (R.Name == Str) { const int32 k = (int32)(R.N * Anteil); Auto.Stellen(R.X[k] - R.Tz[k] * 2.6, R.Z[k] + R.Tx[k] * 2.6, atan2(R.Tx[k], R.Tz[k]), R.Y[k] + .1); Auto.Vx = R.Tx[k] * V; Auto.Vz = R.Tz[k] * V; } Schnitt(); };\n		if (Teil == 11)\n'))

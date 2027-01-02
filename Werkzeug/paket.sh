@@ -1,0 +1,2 @@
+# Baut die fertige Anwendung nach Fertig/Windows/Kazejima.exe
+cd D:/KazejimaUnreal; cmd //c "D:\\games\\UE_5.9\\Engine\\Build\\BatchFiles\\RunUAT.bat BuildCookRun -project=D:\\KazejimaUnreal\\Kazejima.uproject -platform=Win64 -clientconfig=Development -build -cook -stage -pak -archive -archivedirectory=D:\\KazejimaUnreal\\Fertig -nop4 -utf8output -unattended" > Werkzeug/paket.log 2>&1; echo "Code $?"; grep -aE 'error|Error:|BUILD (SUCC|FAIL)|ERROR' Werkzeug/paket.log | cut -c1-280 | sort -u | head -25; ls -la Fertig/Windows; du -sh Fertig

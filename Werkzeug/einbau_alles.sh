@@ -1,0 +1,2 @@
+# Alles neu einbauen: erst was gemeinsame Stoffe anlegt, dann der Rest nebeneinander
+cd D:/KazejimaUnreal/Werkzeug; bash einbau.sh -KzWege en0; bash einbau.sh "" en1; export PARALLEL=1; (bash einbau.sh -KzLeben en2 & bash einbau.sh -KzGarage en3 & bash einbau.sh -KzMiami en4 & wait); (bash einbau.sh "-KzMiami -KzLeben" en5 & bash einbau.sh "-KzMiami -KzRennen" en6 & bash einbau.sh -KzRennen en7 & wait); grep -aciE "Failed to compile|error X" en*.log

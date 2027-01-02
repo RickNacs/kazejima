@@ -1,0 +1,2 @@
+# Prüflauf mit der fertigen Anwendung
+cd D:/KazejimaUnreal/Fertig/Windows; timeout 170 ./Kazejima/Binaries/Win64/Kazejima.exe -windowed -ResX=1920 -ResY=1080 -KzLeise -unattended -KzTest -abslog=D:/KazejimaUnreal/Werkzeug/test.log >/dev/null 2>&1; echo "Code $?"; grep -aE 'LogKz|Error:|Fatal|Failed to' D:/KazejimaUnreal/Werkzeug/test.log | cut -c1-220 | head -90; ls -la --time-style=+%T Kazejima/Saved/Bilder

@@ -1,0 +1,2 @@
+# Prüflauf Rennen aus dem Projekt: bash renn.sh <Teil 1-3> [Zusatz]
+cd D:/KazejimaUnreal; t=$1; shift; timeout 330 "D:/games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe" D:/KazejimaUnreal/Kazejima.uproject -game -RenderOffscreen -windowed -ResX=1920 -ResY=1080 -nosplash -unattended -nosound -KzTest -KzRace -KzTeil=$t -abslog=D:/KazejimaUnreal/Werkzeug/renn$t.log "$@" >/dev/null 2>&1; echo "Code $?"; grep -aE 'LogKz|Fatal|Failed to compile|error X|Assert|Ensure' Werkzeug/renn$t.log | cut -c30-270 | uniq | head -80

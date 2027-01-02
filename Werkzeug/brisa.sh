@@ -1,0 +1,2 @@
+# Prüflauf Costa Brisa aus dem Projekt: bash brisa.sh <Teil> [Zusatz ...]
+cd D:/KazejimaUnreal; t=$1; shift; timeout 330 "D:/games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe" D:/KazejimaUnreal/Kazejima.uproject -game -RenderOffscreen -windowed -ResX=1920 -ResY=1080 -nosplash -unattended -nosound -KzTest -KzBrisa -KzMiami -KzTeil=$t -abslog=D:/KazejimaUnreal/Werkzeug/brisa$t.log "$@" >/dev/null 2>&1; echo "Code $?"; grep -aE 'LogKz|Fatal|Failed to compile|error X|Assert|Ensure' Werkzeug/brisa$t.log | cut -c30-330 | uniq | head -80

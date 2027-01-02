@@ -1,0 +1,2 @@
+# Bildtest von Werkstatt, Autos und Scheunen direkt aus dem Projekt
+cd D:/KazejimaUnreal; timeout ${ZEIT:-160} "D:/games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe" D:/KazejimaUnreal/Kazejima.uproject -game -RenderOffscreen -windowed -ResX=1920 -ResY=1080 -nosplash -unattended -nosound -KzTest -KzWerk -abslog=D:/KazejimaUnreal/Werkzeug/werk.log "$@" >/dev/null 2>&1; echo "Code $?"; grep -aE 'LogKz|Fatal|Failed to compile|error X|sh:[0-9]+|Assert' Werkzeug/werk.log | cut -c30-240 | sort -u | head -80

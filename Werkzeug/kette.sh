@@ -1,0 +1,2 @@
+# bash kette.sh "<Einbau-Zusatz>" <log> : baut (wartet vorher auf laufende Prüfläufe) und bringt Stoffe ein
+cd D:/KazejimaUnreal/Werkzeug; until [ "$(tasklist | grep -ci 'UnrealEditor')" = 0 ]; do sleep 2; done; bash bau.sh > /dev/null 2>&1; grep -E "error|Result:" bau.log | sort -u | cut -c1-300 | head -20; grep -q "Result: Succeeded" bau.log || exit 1; [ -n "$1" ] && { bash einbau.sh "$1" $2; grep -iE "Failed to compile|error X|Success -|Failure -" $2.log | cut -c1-200 | tail -3; }; exit 0

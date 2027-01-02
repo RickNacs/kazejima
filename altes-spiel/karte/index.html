@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kazejima Karte in 3D</title><meta name="claude:search" content="3D-Karte der beiden Welten aus dem Autospiel Kazejima: die Windinsel und Costa Brisa. Man schiebt, dreht und zoomt die Karte, fliegt zu Orten wie Stadt, Ocean Drive, Flughafen oder Leuchtturm und blendet Strecken, Rampen, Blitzer und versteckte Sterne ein, bei Tag, Abend oder Nacht, im Zeitraffer oder im Regen. Eine interaktive Weltkarte im Japan-Stil, ähnlich wie ein Globus oder Google Earth.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link id="kanji" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=Noto+Sans+JP:wght@700&amp;text=%20%21%25%28%29%2B%2C-./0123456789%3A%3FABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz%C3%84%C3%96%C3%9C%C3%9F%C3%A4%C3%B6%C3%BC%E2%80%93%E2%88%92%E3%81%82%E3%81%86%E3%81%8A%E3%81%8B%E3%81%8D%E3%81%8F%E3%81%93%E3%81%94%E3%81%99%E3%81%9C%E3%81%9D%E3%81%9F%E3%81%A9%E3%81%AD%E3%81%B0%E3%81%BE%E3%82%81%E3%82%8A%E3%82%8C%E3%82%8F%E3%82%93%E3%82%A4%E3%82%AA%E3%82%AB%E3%82%AC%E3%82%AD%E3%82%B1%E3%82%B2%E3%82%B3%E3%82%B5%E3%82%B9%E3%82%BF%E3%83%83%E3%83%86%E3%83%88%E3%83%89%E3%83%8B%E3%83%8D%E3%83%91%E3%83%93%E3%83%95%E3%83%96%E3%83%9B%E3%83%9C%E3%83%9E%E3%83%A0%E3%83%A1%E3%83%A4%E3%83%A9%E3%83%AA%E3%83%AB%E3%83%AC%E3%83%B3%E3%83%BC%E4%B8%80%E4%BC%9A%E5%81%9C%E5%84%AA%E5%85%A8%E5%85%B7%E5%87%BA%E5%8B%9D%E5%8F%B8%E5%91%A8%E5%96%AB%E5%9C%B0%E5%A0%B4%E5%A1%BE%E5%A4%A9%E5%A6%BB%E5%AD%90%E5%AD%A6%E5%AE%8C%E5%AF%BF%E5%B1%85%E5%B1%8B%E5%B1%B1%E5%B2%A9%E5%B2%B8%E5%B3%A0%E5%B3%B6%E5%B7%A5%E5%B8%82%E5%BA%97%E6%8A%B9%E6%94%B9%E6%96%B0%E6%99%82%E6%9C%80%E6%9C%AC%E6%9E%9C%E6%A8%AA%E6%AD%A2%E6%AD%AF%E6%B0%B7%E6%B2%B9%E6%B5%9C%E6%B5%B7%E6%B8%AF%E7%84%BC%E7%8B%90%E7%8B%97%E7%8E%8B%E7%92%A7%E7%96%BE%E7%99%BA%E7%9D%80%E7%A5%AD%E7%A6%8F%E7%A7%91%E7%A8%B2%E7%A9%BA%E7%B5%82%E7%B5%90%E7%B5%A6%E7%B7%9A%E7%BF%92%E8%8B%B1%E8%8C%B6%E8%A1%97%E8%A9%B1%E9%80%9F%E9%80%A0%E9%85%92%E9%96%8B%E9%9B%80%E9%9B%B7%E9%A2%A8%E9%A3%B4%E9%A4%83%E9%BA%BB&amp;display=swap">
+<style>
+:root{color-scheme:light;--rot:#d92f17;--blau:#1d2f5e;--schwarz:#1a1512;--weiss:#fbf4e4;--gold:#ffcf5c;--plakat:"Dela Gothic One","Barlow Semi Condensed",sans-serif}
+*{box-sizing:border-box;margin:0;min-width:0}html,body{height:100%;overflow:hidden}[hidden]{display:none!important}
+body{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;background:#8ec6e6;color:var(--schwarz);font:600 17px/1.3 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}button:focus-visible,canvas:focus-visible{outline:3px solid var(--gold);outline-offset:2px}canvas:focus-visible{outline-offset:-3px}
+#orte{display:flex;gap:4px;overflow-x:auto;padding:10px max(14px,env(safe-area-inset-left));background:var(--blau);scrollbar-width:thin;scrollbar-color:#ffffff70 transparent;position:relative}
+#orte button{flex:none;color:#fff;padding:8px 13px;border-radius:9px;min-height:44px}#orte button:hover{background:#ffffff1f}#orte button[aria-pressed=true]{background:var(--weiss);color:var(--schwarz)}
+#feld{position:relative;overflow:hidden}#bild{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-color:transparent}#bild.zieht{cursor:grabbing}
+#pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}.pin{position:absolute;left:0;top:0;display:none;pointer-events:auto;will-change:transform}
+.pin.ort{background:var(--rot);color:#fff;border-radius:7px;box-shadow:0 0 0 2px #fff;padding:3px 10px 5px;font-weight:700;font-size:16px;white-space:nowrap}.pin.ort::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:9px;margin-left:-1px;margin-top:2px;background:#fff}.pin.ort:hover{background:#ee3f24}.pin.an,.pin.ort.an{background:var(--gold);color:var(--schwarz);z-index:3}
+.pin:not(.ort){width:32px;height:32px;border-radius:50%;box-shadow:0 0 0 2px #fff;padding:7px;color:#fff;background:var(--blau)}.pin svg{display:block;fill:currentColor}.pin.scheunen{background:#8a3f24}.pin.sterne{background:#b87900}.pin.blitzer{background:#1a1512}.pin.an:not(.ort){background:var(--gold);color:var(--schwarz)}
+#name{position:absolute;left:18px;top:14px;max-width:calc(100% - 92px);pointer-events:none;background:var(--weiss);border-radius:12px;padding:10px 17px 11px}#name h1{font:400 clamp(24px,3.4vw,36px)/1.05 var(--plakat)}#name p{margin-top:3px;font-size:16px}
+#rechts{position:absolute;right:14px;top:14px;display:grid;gap:7px}#rechts button{width:48px;height:48px;border-radius:12px;background:var(--weiss);font-size:28px;line-height:1;display:grid;place-content:center}#rechts button:hover{background:#fff}#rechts svg{width:34px;height:34px;display:block}
+#info{position:absolute;left:18px;bottom:16px;width:min(370px,calc(100% - 36px));background:var(--weiss);border-radius:13px;padding:14px 54px 16px 18px;box-shadow:0 6px 22px #0004}#info h2{font:400 24px/1.1 var(--plakat)}#info p{margin-top:5px;font-weight:500}#zu{position:absolute;right:5px;top:5px;width:44px;height:44px;font-size:25px;line-height:1}
+#legende{position:absolute;right:14px;bottom:16px;background:var(--weiss);border-radius:11px;padding:9px 14px;display:grid;gap:3px;font-size:16px}#legende span::before{content:"";display:inline-block;width:22px;height:7px;border-radius:4px;background:var(--c);box-shadow:0 0 0 1px #0005;margin-right:9px;vertical-align:middle}
+#hilfe{position:absolute;left:50%;bottom:16px;translate:-50% 0;background:#1a1512c9;color:#fff;border-radius:9px;padding:6px 14px 8px;font-size:16px;pointer-events:none;transition:opacity .4s;white-space:nowrap}#hilfe.weg,#info:not([hidden])~#hilfe{opacity:0}
+#unten{display:flex;flex-wrap:wrap;gap:9px 20px;align-items:center;justify-content:space-between;padding:11px max(16px,env(safe-area-inset-left)) max(11px,env(safe-area-inset-bottom));background:var(--weiss)}
+#unten div{display:flex;gap:6px;flex-wrap:wrap}#unten button{padding:8px 11px;border-radius:9px;min-height:44px}#blick button{background:var(--blau);color:#fff}#blick button:hover{background:#2c4585}#blick button[aria-pressed=true]{background:var(--rot)}
+#zeigen button{box-shadow:inset 0 0 0 2px var(--schwarz)}#zeigen button[aria-pressed=true]{background:var(--gold)}#unten .wahl{background:#e9dcc0;border-radius:11px;gap:0}.wahl button[aria-pressed=true]{background:var(--schwarz);color:#fff}
+#laden{position:absolute;inset:0;z-index:9;background:var(--blau);color:#fff;display:grid;place-content:center;justify-items:center;gap:15px;text-align:center;padding:24px}#laden strong{font:400 clamp(32px,7vw,56px)/1 var(--plakat)}#laden>div{width:min(320px,70vw);height:13px;border-radius:7px;background:#ffffff30;overflow:hidden}#ladeBalken{display:block;height:100%;width:3%;background:var(--gold);transition:width .2s}
+@media(max-width:700px){#name{left:12px;top:12px;padding:7px 13px 9px}#rechts{right:10px;top:10px}#orte{padding-block:7px}#unten{gap:7px;padding-top:8px}#unten div{width:100%;flex-wrap:nowrap}#unten button{flex:1 1 auto;padding:7px 4px;font-size:16px}#info{left:12px;bottom:12px;width:calc(100% - 24px)}#legende{right:auto;left:12px;bottom:12px}#info:not([hidden])~#legende{display:none}#hilfe{white-space:normal;width:max-content;max-width:calc(100% - 28px);text-align:center}#legende:not([hidden])~#hilfe{display:none}.pin.ort{font-size:14px;padding:2px 8px 4px}}
+@media(max-height:460px){#orte{padding-block:4px}#unten{flex-wrap:nowrap;gap:8px;padding-block:5px;overflow-x:auto}#unten div{flex-wrap:nowrap;flex:none}#unten button{padding:6px 10px;font-size:15px}#name p,#hilfe{display:none}#rechts{grid-auto-flow:column}}
+@media(min-width:701px) and (max-width:1500px){#unten{gap:8px}#unten div{gap:4px}#unten .wahl{gap:0}#unten button{padding-inline:7px;font-size:16px}}
+@media(max-width:700px){#zeigen{flex-wrap:wrap!important}#zeigen button{flex:1 1 21%!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<nav id="orte" aria-label="Orte"></nav>
+<main id="feld"><canvas id="bild" tabindex="0" aria-label="3D-Karte der Insel. Mit den Pfeiltasten verschieben, mit Q und E drehen, mit Plus und Minus zoomen."></canvas><div id="pins"></div>
+<div id="name"><h1 id="ort">Kazejima</h1><p id="stand">Die Insel in 3D</p></div>
+<div id="rechts"><button id="norden" aria-label="Nach Norden ausrichten" title="Nach Norden"><svg id="nadel" viewBox="0 0 34 34"><path d="M17 2 23 17H11z" fill="#d92f17"/><path d="M17 32 11 17h12z" fill="#1d2f5e"/></svg></button><button id="plus" aria-label="Näher ran">+</button><button id="minus" aria-label="Weiter weg">−</button></div>
+<div id="info" hidden aria-live="polite"><h2 id="infoName"></h2><p id="infoText"></p><button id="zu" aria-label="Schließen">×</button></div><div id="legende" hidden></div>
+<p id="hilfe">Ziehen: verschieben. Rechte Maustaste oder zwei Finger: drehen. Mausrad: zoomen</p>
+<div id="laden"><strong>Kazejima</strong><p id="ladeText" role="status">Die Karte wird geladen</p><div><i id="ladeBalken"></i></div></div></main>
+<footer id="unten"><div id="blick" role="group" aria-label="Blick"><button id="ganz">Ganze Insel</button><button id="oben">Von oben</button><button id="rund">Rundflug</button></div>
+<div id="welt" class="wahl" role="group" aria-label="Karte"><button data-v="insel">Insel</button><button data-v="miami">Costa Brisa</button></div>
+<div id="zeigen" role="group" aria-label="Auf der Karte zeigen"><button data-k="orte">Orte</button><button data-k="strecken">Strecken</button><button data-k="rampen">Rampen</button><button data-k="blitzer">Blitzer</button><button data-k="sterne">Sterne</button><button data-k="scheunen">Scheunen</button><button id="regen" aria-pressed="false">Regen</button></div>
+<div id="zeit" class="wahl" role="group" aria-label="Tageszeit"><button data-z="tag">Tag</button><button data-z="abend">Abend</button><button data-z="nacht">Nacht</button><button data-z="wechsel">Wechsel</button></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"><\/script>')</script>
+<script>THREE.ColorManagement.legacyMode = false;</script>
+<!-- Dieselben Dateien wie im Spiel -->
+<script src="js/util.js"></script>
+<script src="js/neues.js"></script>
+<script src="js/karten.js"></script>
+<script src="js/world.js"></script>
+<script src="js/env.js"></script>
+<script src="js/wetter.js"></script>
+<script src="js/city.js"></script>
+<script src="js/japan.js"></script>
+<script src="js/gipfel.js"></script>
+<script src="js/props.js"></script>
+<script src="js/miami.js"></script>
+<script src="js/bruecke.js"></script>
+<script src="js/drift.js"></script>
+<script src="js/tracks.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/npc.js"></script>
+<script src="js/treffen.js"></script>
+<script src="js/scheunen.js"></script>
+<script src="karte.js"></script>
+</body></html>

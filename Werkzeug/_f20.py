@@ -1,0 +1,16 @@
+import sys; sys.path.insert(0,'D:/KazejimaUnreal/Werkzeug'); from er import er
+er('Kazejima/KzAuto.cpp',('bNOn = In.bNitro && Nitro > .01 && Gas > 0 && F > 2; if (bNOn) Nitro = FMath::Max(0., Nitro - Dt * P.NVerb); else Nitro = FMath::Min(1., Nitro + Dt * .035);',
+ '/* Nitro zündet nur bei vollem Tank. Wer loslässt oder ihn leer fährt, muss warten, bis er wieder voll ist */ bNOn = In.bNitro && Gas > 0 && F > 2 && (bNOn ? Nitro > 0 : Nitro >= 1); if (bNOn) Nitro = FMath::Max(0., Nitro - Dt * P.NVerb * 1.3); else Nitro = FMath::Min(1., Nitro + Dt * .028);'))
+er('Kazejima/KzRennen.cpp',('E.bNitro = (c.Nitro > .35 &&','E.bNitro = (c.Nitro >= 1 &&'),('(E.bNitro && c.Nitro > .05 &&','(E.bNitro && c.bNOn &&'),('C.Nitro = FMath::Min(1., C.Nitro + Dt * a * .32);','if (!C.bNOn) C.Nitro = FMath::Min(1., C.Nitro + Dt * a * .1);'))
+er('Kazejima/KzSpielRennen.cpp',('Auto.Nitro = FMath::Min(1., Auto.Nitro + Dt * A * .32);','if (!Auto.bNOn) Auto.Nitro = FMath::Min(1., Auto.Nitro + Dt * A * .1);'))
+er('Kazejima/KzTestMiami.inl',('		if (Teil == 16) // Tastenbelegung ändern','''		if (Teil == 17) // Nitro und die Straßenränder, wo die Ringstraße auf die Stadt trifft
+		{
+			auto Ni = [this](const TCHAR* Wo) { UE_LOG(LogKz, Display, TEXT("NITRO %s: Tank %.3f, an %d, %.0f km/h, Drift %.2f"), Wo, Auto.Nitro, Auto.bNOn, Auto.Tempo() * 3.6, Auto.Off); };
+			auto Bild = [&, this](double X, double Z, double Hoch, double Dx, double Dz, const TCHAR* Na) { const FString Nn = Na; L.Add({ .3, [=, this] { Auto.Stellen(X, Z, 0); Schnitt(); bTestKam = true; TestPo = FVector(X + Dx, 4.5 + Hoch, Z + Dz); TestBl = FVector(X, 5, Z); }, nullptr }); L.Add({ 1.6, [=, this] {}, Na }); };
+			if (Stand.bMiami) { Bild(893, 88, 16, -20, 22, TEXT("s_nw1")); Bild(893, 88, 45, 4, 3, TEXT("s_nw2")); Bild(893, 92, 3, 10, 8, TEXT("s_nw3")); Bild(890, -1020, 45, 4, 3, TEXT("s_sw1")); Bild(890, -1020, 14, 20, 18, TEXT("s_sw2")); Bild(188, 145, 45, 4, 3, TEXT("s_dt1")); Bild(188, 145, 14, -18, 18, TEXT("s_dt2")); Bild(180, 690, 40, 4, 3, TEXT("s_br1")); }
+			L.Add({ .3, [=, this] { bTestKam = false; const double* S = Insel->Welt.Start; Auto.Stellen(S[0], S[1], S[2]); Auto.Vx = sin(S[2]) * 30; Auto.Vz = cos(S[2]) * 30; Auto.Nitro = .9; Schnitt(); TasteDruecken(EKeys::W, true); TasteDruecken(EKeys::N, true); }, nullptr });
+			L.Add({ .6, [=, this] { Ni(TEXT("Tank 0.9 gedrueckt, darf nicht zuenden")); }, TEXT("n_laedt") }); L.Add({ .1, [=, this] { Auto.Nitro = 1; }, nullptr }); for (int32 i = 0; i < 6; i++) L.Add({ .6, [=, this] { Ni(TEXT("voll gedrueckt")); }, i == 1 ? TEXT("n_an") : nullptr });
+			L.Add({ .1, [=, this] { Auto.Nitro = 1; }, nullptr }); L.Add({ .5, [=, this] { Ni(TEXT("wieder voll")); TasteDruecken(EKeys::N, false); }, nullptr }); L.Add({ .2, [=, this] { Ni(TEXT("losgelassen")); TasteDruecken(EKeys::N, true); }, nullptr }); L.Add({ .4, [=, this] { Ni(TEXT("neu gedrueckt, halb voll, darf nicht zuenden")); Auto.Nitro = 1; TasteDruecken(EKeys::A, true); TasteDruecken(EKeys::SpaceBar, true); }, nullptr });
+			for (int32 i = 0; i < 7; i++) L.Add({ .5, [=, this] { Ni(TEXT("Drift und Nitro zusammen")); }, nullptr }); L.Add({ .1, [=, this] { for (const FKey& K : { EKeys::W, EKeys::N, EKeys::A, EKeys::SpaceBar }) TasteDruecken(K, false); }, nullptr });
+		}
+		if (Teil == 16) // Tastenbelegung ändern'''))

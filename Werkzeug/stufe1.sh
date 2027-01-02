@@ -1,0 +1,1 @@
+cd D:/KazejimaUnreal/Werkzeug; bash kette.sh "-KzWege" en0 || exit 1; bash einbau.sh "" en1; export PARALLEL=1; (bash einbau.sh -KzGarage en3 & bash einbau.sh -KzMiami en4 & wait); grep -aE "Failed to compile|error X|Success -|Failure -" en0.log en1.log en3.log en4.log | cut -c1-220; cat vgl.sh | head -5

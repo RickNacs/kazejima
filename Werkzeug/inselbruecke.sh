@@ -1,0 +1,2 @@
+# Prüflauf Costa Brisa mit der fertigen Anwendung: bash brisafertig.sh <Teil> [Zusatz ...]
+cd D:/KazejimaUnreal/Fertig/Windows; t=$1; shift; timeout 300 ./Kazejima/Binaries/Win64/Kazejima.exe -windowed -ResX=1920 -ResY=1080 -KzLeise -unattended -KzTest -KzBrisa -KzTeil=$t -abslog=D:/KazejimaUnreal/Werkzeug/bfi$t.log "$@" >/dev/null 2>&1; echo "Teil $t Code $?"; grep -aE 'LogKz|Fatal|Assert|Ensure|Failed to' D:/KazejimaUnreal/Werkzeug/bfi$t.log | cut -c30-300 | uniq | head -60

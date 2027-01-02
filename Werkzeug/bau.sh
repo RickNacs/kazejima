@@ -1,0 +1,1 @@
+cd D:/KazejimaUnreal; cmd //c "D:\\games\\UE_5.9\\Engine\\Build\\BatchFiles\\Build.bat KazejimaEditor Win64 Development -Project=D:\\KazejimaUnreal\\Kazejima.uproject -WaitMutex" > Werkzeug/bau.log 2>&1; grep -aE 'error|Result' Werkzeug/bau.log | cut -c1-300 | sort -u | head -30

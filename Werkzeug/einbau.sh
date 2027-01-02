@@ -1,0 +1,2 @@
+# bash einbau.sh <Zusatz> <Logname>: Einbau in eigenem Lauf, z. B. -KzRennenKzMiami e5
+cd D:/KazejimaUnreal; [ -n "$PARALLEL" ] || until [ "$(tasklist | grep -ci "UnrealEditor")" = 0 ]; do sleep 2; done; "D:/games/UE_5.9/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" D:/KazejimaUnreal/Kazejima.uproject -run=KzEinbau $1 -unattended -nopause -nosplash -abslog=D:/KazejimaUnreal/Werkzeug/$2.log >/dev/null 2>&1; echo "$2 Code $?"; grep -aE 'LogKz|Error:|Fatal' Werkzeug/$2.log | cut -c30-260 | head -20
